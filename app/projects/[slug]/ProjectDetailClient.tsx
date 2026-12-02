@@ -26,8 +26,26 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const galleryLen =
+      project.gallery && project.gallery.length > 0 ? project.gallery.length : 1;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLightboxOpen(false);
+        document.body.style.overflow = "";
+      } else if (event.key === "ArrowRight") {
+        setLightboxIndex((prev) => (prev + 1) % galleryLen);
+      } else if (event.key === "ArrowLeft") {
+        setLightboxIndex((prev) => (prev - 1 + galleryLen) % galleryLen);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, project.gallery]);
+
   if (!mounted) {
-    return <div className="min-h-screen bg-[#fafafa] dark:bg-slate-950" />;
+    return <div className="min-h-screen bg-paper" />;
   }
 
   const c = project.content[lang];
@@ -129,21 +147,21 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
     if (!content) return null;
     return (
       <div className="mb-10">
-        <h3 className="display-sm text-base sm:text-lg text-slate-950 dark:text-white uppercase pb-2 border-b border-slate-200 dark:border-slate-800 mb-4 flex items-center justify-between">
+        <h3 className="display-sm text-base sm:text-lg text-ink uppercase pb-2 border-b border-line mb-4 flex items-center justify-between">
           <span>{title}</span>
-          <span className="w-2 h-2 rounded-full bg-sky-500" />
+          <span className="w-2 h-2 rounded-full bg-accent" />
         </h3>
         {Array.isArray(content) ? (
-          <ul className="space-y-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <ul className="space-y-2.5 text-sm sm:text-base text-muted leading-relaxed">
             {content.map((item, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 bg-sky-500 mt-2 shrink-0 rounded-full" />
+                <span className="w-1.5 h-1.5 bg-accent mt-2 shrink-0 rounded-full" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+          <div className="text-sm sm:text-base text-muted leading-relaxed whitespace-pre-wrap">
             {content}
           </div>
         )}
@@ -152,43 +170,43 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#fafafa] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-sky-500 selection:text-white scroll-smooth transition-colors duration-300">
+    <div className="min-h-screen w-full bg-paper font-sans text-ink selection:bg-accent selection:text-accent-ink">
       <Header />
 
       <main className="pb-20">
         {/* Top Breadcrumb & Presentation Bar */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 border-b border-line flex items-center justify-between">
           <Link
-            href="/#projects"
-            className="meta inline-flex items-center gap-2 text-sky-700 dark:text-sky-400 font-bold hover:underline group"
+            href="/projects"
+            className="meta inline-flex items-center gap-2 text-ink font-bold hover:underline group"
           >
             <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
             {t.back}
           </Link>
-          <span className="meta text-slate-500 dark:text-slate-400 hidden sm:inline">
+          <span className="meta text-muted hidden sm:inline">
             ARCHIVE // {project.slug.toUpperCase()}
           </span>
         </div>
 
         {/* Hero Title */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-10 pb-8 border-b border-slate-200 dark:border-slate-800">
+        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 pt-10 pb-8 border-b border-line">
           <div className="max-w-4xl space-y-3">
-            <span className="meta text-sky-700 dark:text-sky-400 font-bold block">
+            <span className="meta text-ink font-bold block">
               {c.category} · {c.period}
             </span>
-            <h1 className="display text-4xl sm:text-5xl md:text-6xl text-slate-950 dark:text-white leading-[0.88]">
+            <h1 className="display text-4xl sm:text-5xl md:text-6xl text-ink leading-[0.88]">
               {c.title}
             </h1>
-            <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 font-normal pt-1">
+            <p className="text-lg sm:text-xl text-muted font-normal pt-1">
               {c.subtitle}
             </p>
           </div>
         </div>
 
         {/* Hero Image Carousel - Full Vivid Color */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-10 border-b border-slate-200 dark:border-slate-800">
+        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-10 border-b border-line">
           <div
-            className="w-full aspect-video sm:aspect-[21/9] bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 overflow-hidden relative group shadow-md"
+            className="w-full aspect-video sm:aspect-[21/9] bg-surface border border-line overflow-hidden relative group"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -216,7 +234,7 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
                     priority={idx === 0}
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                    <Maximize className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 drop-shadow-md scale-50 group-hover:scale-100 transition-all duration-300" />
+                    <Maximize className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" />
                   </div>
                 </div>
               ))}
@@ -227,21 +245,21 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
               <>
                 <button
                   onClick={prevImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white hover:bg-sky-600 hover:text-white transition-colors opacity-0 group-hover:opacity-100 rounded-sm"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-line bg-surface/90 text-ink hover:bg-ink hover:text-paper transition-colors opacity-0 group-hover:opacity-100 rounded-none"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={nextImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white hover:bg-sky-600 hover:text-white transition-colors opacity-0 group-hover:opacity-100 rounded-sm"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-line bg-surface/90 text-ink hover:bg-ink hover:text-paper transition-colors opacity-0 group-hover:opacity-100 rounded-none"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
 
                 {/* Counter Tag */}
-                <div className="absolute bottom-4 left-4 meta border border-sky-300 dark:border-sky-800 bg-white/95 dark:bg-slate-900/95 px-3 py-1.5 text-sky-800 dark:text-sky-300 font-bold rounded-sm shadow-xs">
+                <div className="absolute bottom-4 left-4 meta border border-line bg-surface/95 px-3 py-1.5 text-ink font-bold rounded-none">
                   PLATE {currentImageIndex + 1} / {gallery.length}
                 </div>
               </>
@@ -250,39 +268,39 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
         </div>
 
         {/* Content Layout (Metadata Left, Details Right) */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 grid lg:grid-cols-[1fr_2.4fr] gap-12 lg:gap-16">
+        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 grid lg:grid-cols-[1fr_2.4fr] gap-12 lg:gap-16">
           {/* Metadata Sidebar */}
           <div>
-            <div className="sticky top-28 space-y-6 border border-slate-200 dark:border-slate-800 p-6 bg-white dark:bg-slate-900 shadow-xs">
-              <span className="meta text-sky-700 dark:text-sky-400 font-bold block border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="sticky top-28 space-y-6 border border-line p-6 bg-surface">
+              <span className="meta text-ink font-bold block border-b border-line pb-2">
                 PROJECT METRICS
               </span>
 
               <div>
-                <p className="meta text-slate-500 dark:text-slate-400 mb-1">{t.role}</p>
-                <p className="display-sm text-base text-slate-950 dark:text-white">{c.role}</p>
+                <p className="meta text-muted mb-1">{t.role}</p>
+                <p className="display-sm text-base text-ink">{c.role}</p>
               </div>
 
               <div>
-                <p className="meta text-slate-500 dark:text-slate-400 mb-1">{t.category}</p>
-                <p className="display-sm text-base text-slate-950 dark:text-white">{c.category}</p>
+                <p className="meta text-muted mb-1">{t.category}</p>
+                <p className="display-sm text-base text-ink">{c.category}</p>
               </div>
 
               <div>
-                <p className="meta text-slate-500 dark:text-slate-400 mb-1">{t.period}</p>
-                <p className="display-sm text-base text-slate-950 dark:text-white">{c.period}</p>
+                <p className="meta text-muted mb-1">{t.period}</p>
+                <p className="display-sm text-base text-ink">{c.period}</p>
               </div>
 
               <div>
-                <p className="meta text-slate-500 dark:text-slate-400 mb-1">{t.status}</p>
-                <span className="meta border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-0.5 text-sky-800 dark:text-sky-300 font-bold inline-block mt-1 rounded-xs">
+                <p className="meta text-muted mb-1">{t.status}</p>
+                <span className="meta border border-line bg-surface px-2.5 py-0.5 text-ink font-bold inline-block mt-1 rounded-none">
                   {c.status}
                 </span>
               </div>
 
               {"link" in project && project.link && (
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-                  <p className="meta text-sky-700 dark:text-sky-400 font-bold mb-2">EXPERIENCE LINK</p>
+                <div className="pt-2 border-t border-line">
+                  <p className="meta text-ink font-bold mb-2">EXPERIENCE LINK</p>
                   <a
                     href={project.link}
                     target="_blank"
@@ -299,13 +317,13 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-                <p className="meta text-slate-500 dark:text-slate-400 mb-2">{t.tools}</p>
+              <div className="pt-2 border-t border-line">
+                <p className="meta text-muted mb-2">{t.tools}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag, i) => (
                     <span
                       key={i}
-                      className="meta px-2.5 py-1 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] rounded-xs font-semibold"
+                      className="meta px-2.5 py-1 border border-line bg-surface text-muted text-[10px] rounded-none font-semibold"
                     >
                       {tag}
                     </span>
@@ -317,6 +335,7 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
 
           {/* Main Content Area */}
           <div>
+            <h2 className="sr-only">{lang === "en" ? "Project details" : "Detail proyek"}</h2>
             {renderSection(t.overview, c.overview)}
             {renderSection(t.context, c.context)}
             {renderSection(t.contribution, c.contribution)}
@@ -326,15 +345,15 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
             {/* Gallery Grid - Full Color */}
             {project.gallery && project.gallery.length > 0 && (
               <div className="mb-12">
-                <h3 className="display-sm text-base sm:text-lg text-slate-950 dark:text-white uppercase pb-2 border-b border-slate-200 dark:border-slate-800 mb-4 flex items-center justify-between">
+                <h3 className="display-sm text-base sm:text-lg text-ink uppercase pb-2 border-b border-line mb-4 flex items-center justify-between">
                   <span>GALLERY PLATES</span>
-                  <span className="w-2 h-2 rounded-full bg-sky-500" />
+                  <span className="w-2 h-2 rounded-full bg-accent" />
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {project.gallery.map((img, i) => (
                     <div
                       key={i}
-                      className="relative aspect-video border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden cursor-pointer group shadow-xs hover:border-sky-500 transition-colors"
+                      className="relative aspect-video border border-line bg-surface overflow-hidden cursor-pointer group hover:border-ink transition-colors"
                       onClick={() => openLightbox(i)}
                     >
                       <Image
@@ -349,7 +368,7 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
                         referrerPolicy="no-referrer"
                       />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                        <Maximize className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 drop-shadow-md scale-50 group-hover:scale-100 transition-all duration-300" />
+                        <Maximize className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" />
                       </div>
                     </div>
                   ))}
@@ -365,13 +384,13 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
 
       {/* Related Projects - Full Color */}
       {relatedProjects.length > 0 && (
-        <section className="bg-slate-50/60 dark:bg-slate-900/60 py-16 md:py-20 border-t border-slate-200 dark:border-slate-800">
-          <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
-            <div className="flex items-center justify-between pb-3 mb-8 border-b border-slate-200 dark:border-slate-800">
-              <span className="meta text-sky-700 dark:text-sky-400 font-bold">
+        <section className="bg-surface py-16 md:py-20 border-t border-line">
+          <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12">
+            <div className="flex items-center justify-between pb-3 mb-8 border-b border-line">
+              <span className="meta text-ink font-bold">
                 {t.related}
               </span>
-              <span className="meta text-slate-500 dark:text-slate-400">
+              <span className="meta text-muted">
                 EXPLORE MORE
               </span>
             </div>
@@ -383,9 +402,9 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
                   <Link
                     href={`/projects/${rp.slug}`}
                     key={rp.id}
-                    className="group flex flex-col border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-500 transition-colors shadow-xs"
+                    className="group flex flex-col border border-line bg-surface hover:border-ink transition-colors"
                   >
-                    <div className="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden border-b border-slate-200 dark:border-slate-800">
+                    <div className="relative aspect-[16/10] w-full bg-surface overflow-hidden border-b border-line">
                       <Image
                         src={rp.image}
                         alt={rpC.title}
@@ -399,13 +418,13 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
                       />
                     </div>
                     <div className="p-5 flex flex-col flex-1">
-                      <p className="meta text-slate-500 dark:text-slate-400 text-[10px] mb-1">
+                      <p className="meta text-muted text-[10px] mb-1">
                         {rpC.category}
                       </p>
-                      <h4 className="display-sm text-lg text-slate-950 dark:text-white line-clamp-2 leading-snug mb-3 group-hover:text-sky-600 dark:group-hover:text-sky-400 group-hover:underline transition-colors">
+                      <h3 className="display-sm text-lg text-ink line-clamp-2 leading-snug mb-3 group-hover:underline transition-colors">
                         {rpC.title}
-                      </h4>
-                      <span className="mt-auto meta text-sky-600 dark:text-sky-400 font-bold inline-flex items-center gap-1 group-hover:underline">
+                      </h3>
+                      <span className="mt-auto meta text-ink font-bold inline-flex items-center gap-1 group-hover:underline">
                         {t.viewCase}
                       </span>
                     </div>
@@ -421,7 +440,12 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
 
       {/* Lightbox Modal */}
       {lightboxOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project image viewer"
+        >
           {/* Top Controls */}
           <div className="absolute top-0 left-0 w-full p-4 flex items-center justify-between z-[110]">
             <div className="meta text-white text-xs opacity-75">
@@ -446,7 +470,7 @@ export function ProjectDetailClient({ project, relatedProjects }: { project: Pro
             {({ zoomIn, zoomOut, resetTransform }) => (
               <>
                 {/* Bottom Zoom Controls */}
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 z-[110]">
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 px-4 py-2 bg-black/70 border border-white/20 z-[110]">
                   <button onClick={() => zoomOut()} className="p-2 text-white/80 hover:text-white transition-colors" aria-label="Zoom out">
                     <ZoomOut className="w-5 h-5" />
                   </button>

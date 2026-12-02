@@ -2,9 +2,39 @@
 @import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --paper: #f4f4ef;
+  --surface: #ffffff;
+  --ink: #101112;
+  --muted: #5f6368;
+  --line: #d9dad3;
+  --accent: #c8f04b;
+  --accent-ink: #101112;
+}
+
+.dark {
+  --paper: #0b0c0d;
+  --surface: #131516;
+  --ink: #f0f1ea;
+  --muted: #a3a79f;
+  --line: #272a2b;
+  --accent: #c8f04b;
+  --accent-ink: #0b0c0d;
+}
+
 @theme inline {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), "Helvetica Neue", Arial, sans-serif;
+  --font-label: var(--font-label), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
 }
 
 @layer base {
@@ -13,12 +43,29 @@
   }
 
   body {
+    background-color: var(--paper);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: #0284c7;
-    color: #ffffff;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -37,158 +84,107 @@
 }
 
 @layer components {
-  /* Ultra-black wide grotesque display type */
   .display {
     font-family: var(--font-display);
-    font-weight: 900;
-    font-variation-settings: "wdth" 108, "wght" 900;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
     text-transform: uppercase;
-    letter-spacing: -0.03em;
-    line-height: 0.86;
   }
 
   .display-sm {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings: "wdth" 104, "wght" 800;
-    text-transform: uppercase;
+    font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 0.95;
+    line-height: 1.05;
+    text-transform: uppercase;
   }
 
-  /* Slide-header / footer metadata: small, tracked, uppercase */
   .meta {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-variation-settings: "wdth" 100, "wght" 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-size: 11px;
     line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
-  /* Tactile Button System with rich modern color options */
+  .label {
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     white-space: nowrap;
-    padding: 0.95rem 1.6rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-variation-settings: "wdth" 100, "wght" 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    border: 1px solid transparent;
+    padding: 0.85rem 1.35rem;
+    font-family: var(--font-label);
+    font-weight: 600;
     font-size: 11px;
-    transition: all 0.2s ease;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
   }
 
   .btn-solid {
-    background-color: #0f172a;
-    color: #ffffff;
-    border: 1px solid #0f172a;
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
   }
 
   .btn-solid:hover {
-    background-color: #0284c7;
-    border-color: #0284c7;
-    color: #ffffff;
-  }
-
-  :where(.dark) .btn-solid {
-    background-color: #ffffff;
-    color: #0f172a;
-    border-color: #ffffff;
-  }
-
-  :where(.dark) .btn-solid:hover {
-    background-color: #38bdf8;
-    border-color: #38bdf8;
-    color: #0f172a;
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .btn-outline {
     background-color: transparent;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
+    border-color: var(--line);
+    color: var(--ink);
   }
 
   .btn-outline:hover {
-    border-color: #0284c7;
-    color: #0284c7;
-    background-color: rgba(2, 132, 199, 0.05);
+    border-color: var(--ink);
+    background-color: var(--surface);
   }
 
-  :where(.dark) .btn-outline {
-    color: #f8fafc;
-    border-color: #334155;
-  }
-
-  :where(.dark) .btn-outline:hover {
-    border-color: #38bdf8;
-    color: #38bdf8;
-    background-color: rgba(56, 189, 248, 0.08);
-  }
-
-  /* Tactile Chips */
   .chip {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    border: 1px solid #e2e8f0;
-    padding: 0.75rem 1rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-variation-settings: "wdth" 100, "wght" 600;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    padding: 0.5rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 11px;
-    line-height: 1.3;
-    background-color: #ffffff;
-    color: #334155;
-    transition: all 0.2s ease;
+    color: var(--ink);
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      color 0.18s ease;
   }
 
   .chip:hover {
-    border-color: #0284c7;
-    color: #0284c7;
-    background-color: #f0f9ff;
+    border-color: var(--ink);
   }
 
-  :where(.dark) .chip {
-    background-color: #0f172a;
-    border-color: #1e293b;
-    color: #cbd5e1;
-  }
-
-  :where(.dark) .chip:hover {
-    border-color: #38bdf8;
-    color: #38bdf8;
-    background-color: rgba(56, 189, 248, 0.1);
-  }
-
-  .chip-solid {
-    background-color: #0f172a;
-    color: #ffffff;
-    border: 1px solid #0f172a;
-  }
-
-  .chip-solid:hover {
-    background-color: #0284c7;
-    border-color: #0284c7;
-  }
-
-  :where(.dark) .chip-solid {
-    background-color: #1e293b;
-    color: #f8fafc;
-    border-color: #334155;
-  }
-
-  :where(.dark) .chip-solid:hover {
-    background-color: #38bdf8;
-    color: #0f172a;
-    border-color: #38bdf8;
+  .chip-accent {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
 }

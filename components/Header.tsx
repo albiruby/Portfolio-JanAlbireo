@@ -1,158 +1,146 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Moon, Sun, Menu, X, ArrowUpRight } from "lucide-react";
+import { Download, Menu, Moon, Sun, X } from "lucide-react";
 import { useAppContext } from "./Providers";
 import { content } from "@/lib/i18n";
 
 const NAV = [
-  { id: "home", labelKey: "home" },
-  { id: "work", labelKey: "work" },
-  { id: "about", labelKey: "about" },
-  { id: "skills", labelKey: "skills" },
-  { id: "education", labelKey: "education" },
-  { id: "contact", labelKey: "contact" },
+  { id: "home", labelKey: "home", href: "/" },
+  { id: "work", labelKey: "work", href: "/projects" },
+  { id: "about", labelKey: "about", href: "/about" },
+  { id: "skills", labelKey: "skills", href: "/skills" },
+  { id: "education", labelKey: "education", href: "/education" },
+  { id: "contact", labelKey: "contact", href: "/contact" },
 ] as const;
+
+const CV_URL =
+  "https://drive.google.com/file/d/1sBHN8_QaZRGmizCfE9HebSMYU1p-yPzo/view?usp=drive_link";
 
 export function Header() {
   const { lang, theme, toggleLang, toggleTheme } = useAppContext();
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
   const t = content[lang];
 
-  const hrefFor = (id: string) =>
-    id === "home" ? "/#home" : id === "work" ? "/#projects" : `/#${id}`;
+  const isActive = (id: string) => {
+    if (id === "home") return pathname === "/";
+    if (id === "work") return pathname.startsWith("/projects");
+    return pathname === `/${id}`;
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#fafafa]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
-      {/* Top Presentation Meta Strip (Style from Image 2 with Color) */}
-      <div className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 text-[10px] sm:text-[11px] py-1.5 px-5 sm:px-8 lg:px-12">
-        <div className="mx-auto w-full max-w-[1440px] flex items-center justify-between tracking-[0.16em] uppercase">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-            <span className="meta text-sky-700 dark:text-sky-400 font-bold">
-              CREATIVE PRESENTATION // JAN ALBIREO
-            </span>
-          </div>
-          <span className="meta text-slate-500 dark:text-slate-400 hidden sm:inline">
-            POLITEKNIK NEGERI JAKARTA · D4 TEKNIK MULTIMEDIA DIGITAL
-          </span>
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-paper">
+      <div className="border-b border-line">
+        <div className="mx-auto flex h-8 w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <p className="meta text-[9px] text-muted">JAN ALBIREO / PORTFOLIO 2026</p>
+          <p className="meta hidden text-[9px] text-muted sm:block">BOGOR · DEPOK · JAKARTA</p>
+          <p className="meta hidden items-center gap-2 text-[9px] text-ink sm:flex">
+            <span className="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />
+            OPEN TO PROFESSIONAL COLLABORATION
+          </p>
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
-      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-6">
-        <Link
-          href="/"
-          className="flex items-center gap-3 shrink-0 group"
-          title="Jan Albireo Portfolio"
-        >
-          <span className="display text-3xl md:text-4xl leading-none text-slate-950 dark:text-white tracking-tighter group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-            JA<span className="text-sky-600 dark:text-sky-400">.</span>
+      <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 md:h-[76px] lg:px-12">
+        <Link href="/" className="group flex items-center gap-3" title="Jan Albireo Portfolio">
+          <span className="display text-[1.8rem] leading-none">
+            JA<span className="text-muted transition-colors group-hover:text-ink">.</span>
           </span>
-          <div className="hidden sm:flex flex-col border-l border-slate-300 dark:border-slate-700 pl-3">
-            <span className="meta text-[11px] font-bold text-slate-950 dark:text-white leading-tight">
-              JAN ALBIREO
-            </span>
-            <span className="meta text-[9px] text-sky-700 dark:text-sky-400 font-bold leading-tight">
-              INTERACTIVE MEDIA
-            </span>
-          </div>
+          <span className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
+          <span className="hidden flex-col sm:flex">
+            <span className="label text-[10px] leading-tight">JAN ALBIREO</span>
+            <span className="meta text-[9px] leading-tight text-muted">INTERACTIVE MEDIA</span>
+          </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
           {NAV.map((item) => (
-            <a
+            <Link
               key={item.id}
-              href={hrefFor(item.id)}
-              className="meta px-3 py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-sky-50 dark:hover:bg-slate-900 rounded-md transition-colors"
+              href={item.href}
+              aria-current={isActive(item.id) ? "page" : undefined}
+              className={`label text-[11px] underline-offset-4 transition-colors hover:text-ink hover:underline ${
+                isActive(item.id) ? "text-ink underline" : "text-muted"
+              }`}
             >
               {t.nav[item.labelKey]}
-            </a>
+            </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Language toggle */}
-          <div className="flex items-center border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-md overflow-hidden">
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center border border-line">
             <button
               onClick={() => toggleLang("en")}
               aria-label="Switch to English"
-              className={`meta px-2.5 py-1.5 transition-colors ${
-                lang === "en"
-                  ? "bg-sky-600 text-white font-bold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              aria-pressed={lang === "en"}
+              className={`label px-2.5 py-1.5 text-[10px] transition-colors ${
+                lang === "en" ? "bg-ink text-paper" : "text-muted hover:text-ink"
               }`}
             >
               EN
             </button>
-            <span className="w-px self-stretch bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+            <span className="h-full w-px self-stretch bg-line" aria-hidden="true" />
             <button
               onClick={() => toggleLang("id")}
-              aria-label="Switch to Indonesia"
-              className={`meta px-2.5 py-1.5 transition-colors ${
-                lang === "id"
-                  ? "bg-sky-600 text-white font-bold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              aria-label="Switch to Indonesian"
+              aria-pressed={lang === "id"}
+              className={`label px-2.5 py-1.5 text-[10px] transition-colors ${
+                lang === "id" ? "bg-ink text-paper" : "text-muted hover:text-ink"
               }`}
             >
               ID
             </button>
           </div>
 
-          {/* Theme toggle */}
           <button
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-sky-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors rounded-md shrink-0"
-            aria-label="Toggle theme"
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            className="flex h-8 w-8 items-center justify-center border border-line text-muted transition-colors hover:border-ink hover:text-ink"
           >
-            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
           </button>
 
-          {/* Download CV - Desktop */}
-          <a
-            href="https://drive.google.com/file/d/1sBHN8_QaZRGmizCfE9HebSMYU1p-yPzo/view?usp=drive_link"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden lg:inline-flex btn btn-solid"
-          >
-            {t.nav.downloadCV} <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
+          <a href={CV_URL} target="_blank" rel="noreferrer" className="btn btn-solid hidden lg:inline-flex">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.nav.downloadCV}
           </a>
 
-          {/* Mobile menu toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden w-9 h-9 flex items-center justify-center border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-950 dark:text-white hover:border-sky-500 transition-colors rounded-md shrink-0"
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            className="flex h-8 w-8 items-center justify-center border border-line text-ink lg:hidden"
           >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile dropdown */}
       {menuOpen && (
-        <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-[#fafafa] dark:bg-slate-950 px-5 py-5 flex flex-col gap-4">
-          <nav className="grid grid-cols-2 gap-2">
+        <div className="border-t border-line bg-paper lg:hidden">
+          <nav className="mx-auto flex w-full max-w-[1400px] flex-col px-5 py-2 sm:px-8" aria-label="Mobile">
             {NAV.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={hrefFor(item.id)}
+                href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="chip"
+                aria-current={isActive(item.id) ? "page" : undefined}
+                className={`label border-b border-line py-3 text-[11px] transition-colors hover:text-ink ${
+                  isActive(item.id) ? "text-ink" : "text-muted"
+                }`}
               >
                 {t.nav[item.labelKey]}
-              </a>
+              </Link>
             ))}
+            <a href={CV_URL} target="_blank" rel="noreferrer" className="btn btn-solid my-4 w-full">
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.nav.downloadCV}
+            </a>
           </nav>
-          <a
-            href="https://drive.google.com/file/d/1sBHN8_QaZRGmizCfE9HebSMYU1p-yPzo/view?usp=drive_link"
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-solid w-full"
-          >
-            {t.nav.downloadCV} <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-          </a>
         </div>
       )}
     </header>

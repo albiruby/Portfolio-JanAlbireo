@@ -22,7 +22,7 @@ export const projectsData = [
         period: "2026",
         role: "Watch Face Developer / UI Designer",
         overview:
-          "A Garmin Connect IQ watch face collection that brings three Indonesian batik motifs — Kawung, Megamendung, and Parang — to the wrist through a living-pattern animation that awakens as the day's goal progresses.",
+          "A Garmin Connect IQ watch face collection that brings three Indonesian batik motifs (Kawung, Megamendung, and Parang) to the wrist through a living-pattern animation that awakens as the day's goal progresses.",
         context:
           "Batik patterns are usually static ornaments. This project translates them into a functional watch face: the motif grows through four stages as the step goal advances, while time, date, and activity metrics stay readable on round AMOLED and MIP displays.",
         contribution:
@@ -56,7 +56,7 @@ export const projectsData = [
         period: "2026",
         role: "Watch Face Developer / UI Designer",
         overview:
-          "Koleksi watch face Garmin Connect IQ yang membawa tiga motif batik Indonesia — Kawung, Megamendung, dan Parang — ke pergelangan tangan melalui animasi living pattern yang hidup seiring progres target harian.",
+          "Koleksi watch face Garmin Connect IQ yang membawa tiga motif batik Indonesia (Kawung, Megamendung, dan Parang) ke pergelangan tangan melalui animasi living pattern yang hidup seiring progres target harian.",
         context:
           "Motif batik umumnya hanya ornamen statis. Proyek ini menerjemahkannya menjadi watch face fungsional: motif tumbuh melalui empat tahap seiring bertambahnya langkah, sementara waktu, tanggal, dan metrik aktivitas tetap terbaca di layar AMOLED dan MIP.",
         contribution:
@@ -111,7 +111,7 @@ export const projectsData = [
         overview:
           "A pixel-art pocket aquarium for Garmin smartwatches: collect and care for fish, decorate the tank, and earn coins from real runs and steps.",
         context:
-          "Most watch apps are tools, not worlds. Fish Tank turns daily activity into a game loop — runs and steps fund the aquarium, which then grows through care, collection, and weekly events.",
+          "Most watch apps are tools, not worlds. Fish Tank turns daily activity into a game loop: runs and steps fund the aquarium, which then grows through care, collection, and weekly events.",
         contribution:
           "Worked on the game systems, the run-to-earn economy, the 36-species collection and breeding system, the pixel-art UI, multi-device scaling, and the event system.",
         keyFeatures: [
@@ -128,7 +128,7 @@ export const projectsData = [
           "Built the pixel-art tank renderer and the adaptive frame-rate system.",
           "Implemented fish species, habitats, quests, and mini-games.",
           "Added events, trophies, and the glance view.",
-          "Scaled layouts and bitmap fonts across 218–454 px round displays.",
+          "Scaled layouts and bitmap fonts across 218-454 px round displays.",
         ],
         tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Pixelify Sans", "Garmin Activity API"],
         outcome:
@@ -146,7 +146,7 @@ export const projectsData = [
         overview:
           "Akuarium saku bergaya pixel-art untuk smartwatch Garmin: koleksi dan rawat ikan, dekorasi tank, serta kumpulkan koin dari lari dan langkah nyata.",
         context:
-          "Sebagian besar aplikasi jam adalah alat, bukan dunia. Fish Tank mengubah aktivitas harian menjadi game loop — lari dan langkah membiayai akuarium, yang kemudian tumbuh melalui perawatan, koleksi, dan event mingguan.",
+          "Sebagian besar aplikasi jam adalah alat, bukan dunia. Fish Tank mengubah aktivitas harian menjadi game loop: lari dan langkah membiayai akuarium, yang kemudian tumbuh melalui perawatan, koleksi, dan event mingguan.",
         contribution:
           "Mengerjakan sistem game, ekonomi run-to-earn, sistem koleksi dan breeding 36 spesies, UI pixel-art, scaling multi-device, dan sistem event.",
         keyFeatures: [
@@ -163,7 +163,7 @@ export const projectsData = [
           "Membangun renderer tank pixel-art dan sistem frame-rate adaptif.",
           "Mengimplementasikan spesies ikan, habitat, quest, dan mini-game.",
           "Menambahkan event, trophy, dan tampilan glance.",
-          "Menyesuaikan layout dan bitmap font untuk layar bulat 218–454 px.",
+          "Menyesuaikan layout dan bitmap font untuk layar bulat 218-454 px.",
         ],
         tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Pixelify Sans", "Garmin Activity API"],
         outcome:
@@ -197,7 +197,7 @@ export const projectsData = [
         overview:
           "An activity goal watch face built around a single idea: every move counts. It visualises daily step goals with a precise track, needle, and overshoot lap, plus six face presets and four visual looks.",
         context:
-          "Goal watch faces often show a generic progress ring. This project treats the goal as an instrument — a 300° track with a 10% scale, a needle at the exact position, and a separate inner lap for overshoot beyond 100%.",
+          "Goal watch faces often show a generic progress ring. This project treats the goal as an instrument: a 300° track with a 10% scale, a needle at the exact position, and a separate inner lap for overshoot beyond 100%.",
         contribution:
           "Worked on the split-instrument layout, six face presets, the goal-track renderer, the metric provider, always-on behaviour, the settings system, and 15 unit tests.",
         keyFeatures: [
@@ -232,7 +232,7 @@ export const projectsData = [
         overview:
           "Watch face target aktivitas yang dibangun di atas satu ide: setiap gerakan berarti. Target langkah harian divisualisasikan dengan track presisi, jarum, dan lap overshoot, plus enam preset tampilan dan empat gaya visual.",
         context:
-          "Watch face bertema target sering hanya menampilkan progress ring generik. Proyek ini memperlakukan target sebagai instrumen — track 300° dengan skala 10%, jarum di posisi tepat, dan lap dalam terpisah untuk overshoot di atas 100%.",
+          "Watch face bertema target sering hanya menampilkan progress ring generik. Proyek ini memperlakukan target sebagai instrumen: track 300° dengan skala 10%, jarum di posisi tepat, dan lap dalam terpisah untuk overshoot di atas 100%.",
         contribution:
           "Mengerjakan layout split-instrument, enam preset tampilan, renderer goal track, metric provider, perilaku always-on, sistem settings, dan 15 unit test.",
         keyFeatures: [
@@ -456,7 +456,7 @@ export const projectsData = [
         period: "2026",
         role: "Connect IQ Developer / Product & Motion Designer",
         overview:
-          "A guided recovery and breathing companion for Garmin watches: six modules, 33 sessions, animated exercise figures, and optional heart-rate and HRV comparison — fully offline.",
+          "A guided recovery and breathing companion for Garmin watches: six modules, 33 sessions, animated exercise figures, and optional heart-rate and HRV comparison, fully offline.",
         context:
           "Recovery is often an afterthought in training apps. Restora turns it into a guided session on the wrist: breathe, move, and restore with a visual pacer, haptic cues, and clear labels for every number.",
         contribution:
@@ -491,7 +491,7 @@ export const projectsData = [
         period: "2026",
         role: "Connect IQ Developer / Product & Motion Designer",
         overview:
-          "Pendamping recovery dan pernapasan terpandu untuk jam Garmin: enam modul, 33 sesi, figur latihan beranimasi, serta perbandingan detak jantung dan HRV opsional — sepenuhnya offline.",
+          "Pendamping recovery dan pernapasan terpandu untuk jam Garmin: enam modul, 33 sesi, figur latihan beranimasi, serta perbandingan detak jantung dan HRV opsional, sepenuhnya offline.",
         context:
           "Recovery sering menjadi hal terakhir dalam aplikasi latihan. Restora menjadikannya sesi terpandu di pergelangan tangan: bernapas, bergerak, dan pulih dengan pacer visual, isyarat haptic, dan label jelas untuk setiap angka.",
         contribution:
@@ -639,7 +639,7 @@ export const projectsData = [
     content: {
       en: {
         title: "Melodi Alam",
-        subtitle: "Music Media Platform — Stories & Watch",
+        subtitle: "Music Media Platform: Stories & Watch",
         category: "Internship Project",
         status: "Live Platform",
         period: "2026",
@@ -682,7 +682,7 @@ export const projectsData = [
       },
       id: {
         title: "Melodi Alam",
-        subtitle: "Platform Media Musik — Stories & Watch",
+        subtitle: "Platform Media Musik: Stories & Watch",
         category: "Internship Project",
         status: "Platform Live",
         period: "2026",
@@ -1205,7 +1205,7 @@ export const projectsData = [
         category: "Academic Project",
         subtitle: "Web-Based Circuit Simulation",
         status: "Simulation Prototype",
-        period: "2024 – 2025",
+        period: "2024 - 2025",
         role: "IoT Simulation Contributor",
         overview:
           "An academic IoT simulation project using Arduino, ESP32, and the Wokwi platform to explore embedded system logic and digital interactions.",
@@ -1245,7 +1245,7 @@ export const projectsData = [
         category: "Academic Project",
         subtitle: "Simulasi Rangkaian Berbasis Web",
         status: "Simulation Prototype",
-        period: "2024 – 2025",
+        period: "2024 - 2025",
         role: "IoT Simulation Contributor",
         overview:
           "Proyek simulasi IoT akademik menggunakan Arduino, ESP32, dan platform Wokwi untuk eksplorasi logika sistem tertanam.",

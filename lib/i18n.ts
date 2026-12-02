@@ -58,7 +58,7 @@ export const content = {
         "* AI tools are used as supporting resources for research, debugging, ideation, and documentation, with manual review and validation.",
     },
     internship: {
-      section: "INTERNSHIP EXPERIENCE // 2026",
+      section: "06 / INTERNSHIP EXPERIENCE",
       title: "Internship Experience",
       description:
         "Currently completing a three-month industry placement with Samsara Group and INFIA Pariwara, developing production web platforms: a multi-brand company profile website and an editorial music media platform.",
@@ -71,12 +71,12 @@ export const content = {
       ],
     },
     work: {
-      section: "02 / SELECTED WORK",
+      section: "04 / SELECTED WORK",
       subtitle: "Selected project-based experiences in interactive media, Roblox development, web platforms, Android implementation, Garmin wearable apps, and academic multimedia production.",
       contributionLabel: "Contribution:",
     },
     skills: {
-      section: "04 / TOOLKIT",
+      section: "07 / TOOLKIT",
       title: "Expertise & Toolkit",
       categories: [
         {
@@ -157,11 +157,11 @@ export const content = {
         "Digital media, interactive products, gaming ecosystem, creative IP, sports technology, running and endurance sports, streaming platforms, user experience, and entertainment technology.",
     },
     education: {
-      section: "05 / ACADEMIC",
+      section: "08 / ACADEMIC",
       title: "Academic Trajectory",
       items: [
         {
-          period: "Sep 2023 – Present",
+          period: "Sep 2023 - Present",
           badge: "Current Study",
           degree:
             "D4 / Applied Bachelor Degree in Teknik Multimedia Digital",
@@ -172,7 +172,7 @@ export const content = {
             "Interactive Multimedia, UI/UX Design, 3D Modeling and Animation, Game Development, Web Programming, Mobile Programming, Database, Embedded System, IoT, Digital Multimedia Production.",
         },
         {
-          period: "2020 – 2023",
+          period: "2020 - 2023",
           badge: "Senior High School",
           degree: "Senior High School",
           school: "SMA Regina Pacis Bogor",
@@ -214,7 +214,7 @@ export const content = {
       title: "Academic Team Experience",
       items: [
         {
-          period: "2023 – Present",
+          period: "2023 - Present",
           title: "Semester-Based Multimedia Projects",
           role: "Project Contributor / Team Coordinator",
           location: "Politeknik Negeri Jakarta",
@@ -228,7 +228,7 @@ export const content = {
       ],
     },
     contact: {
-      section: "06 / CONTACT",
+      section: "09 / CONTACT",
       title: "Get in touch",
       subtitle:
         "I am currently on an industry placement and open to professional collaboration, freelance projects, and interactive digital development.",
@@ -308,7 +308,7 @@ export const content = {
         "* AI tools digunakan sebagai sumber pendukung untuk riset, debugging, ideasi, dan dokumentasi, dengan review dan validasi manual.",
     },
     internship: {
-      section: "PENGALAMAN MAGANG // 2026",
+      section: "06 / PENGALAMAN MAGANG",
       title: "Pengalaman Magang",
       description:
         "Sedang menjalani magang industri tiga bulan di Samsara Group dan INFIA Pariwara, mengerjakan web platform produksi: website profil perusahaan multi-brand dan platform media musik editorial.",
@@ -321,12 +321,12 @@ export const content = {
       ],
     },
     work: {
-      section: "02 / KARYA PILIHAN",
+      section: "04 / KARYA PILIHAN",
       subtitle: "Pengalaman berbasis proyek pilihan dalam media interaktif, pengembangan Roblox, web platform, implementasi Android, aplikasi wearable Garmin, dan produksi multimedia akademik.",
       contributionLabel: "Kontribusi:",
     },
     skills: {
-      section: "04 / KEAHLIAN",
+      section: "07 / KEAHLIAN",
       title: "Keahlian & Toolkit",
       categories: [
         {
@@ -407,11 +407,11 @@ export const content = {
         "Digital media, interactive products, gaming ecosystem, creative IP, sports technology, running and endurance sports, streaming platforms, user experience, and entertainment technology.",
     },
     education: {
-      section: "05 / PENDIDIKAN",
+      section: "08 / PENDIDIKAN",
       title: "Riwayat Akademik",
       items: [
         {
-          period: "Sep 2023 – Present",
+          period: "Sep 2023 - Present",
           badge: "Pendidikan Saat Ini",
           degree: "D4 / Sarjana Terapan Teknik Multimedia Digital",
           school: "Politeknik Negeri Jakarta",
@@ -421,7 +421,7 @@ export const content = {
             "Interactive Multimedia, UI/UX Design, 3D Modeling and Animation, Game Development, Web Programming, Mobile Programming, Database, Embedded System, IoT, Digital Multimedia Production.",
         },
         {
-          period: "2020 – 2023",
+          period: "2020 - 2023",
           badge: "Senior High School",
           degree: "Sekolah Menengah Atas",
           school: "SMA Regina Pacis Bogor",
@@ -463,7 +463,7 @@ export const content = {
       title: "Pengalaman Tim Akademik",
       items: [
         {
-          period: "2023 – Present",
+          period: "2023 - Present",
           title: "Semester-Based Multimedia Projects",
           role: "Project Contributor / Team Coordinator",
           location: "Politeknik Negeri Jakarta",
@@ -477,7 +477,7 @@ export const content = {
       ],
     },
     contact: {
-      section: "06 / KONTAK",
+      section: "09 / KONTAK",
       title: "Hubungi Saya",
       subtitle:
         "Saat ini saya sedang menjalani magang industri dan terbuka untuk kolaborasi profesional, proyek freelance, serta pengembangan digital interaktif.",
