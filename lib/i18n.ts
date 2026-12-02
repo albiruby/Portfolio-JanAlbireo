@@ -35,7 +35,7 @@ export const content = {
       {
         title: "Featured Projects",
         description:
-          "Roblox, web prototypes, Android app, and multimedia-based academic projects.",
+          "Roblox, web platforms, Android app, Garmin watch apps, and multimedia-based academic projects.",
       },
       {
         title: "Interactive Media Focus",
@@ -72,7 +72,7 @@ export const content = {
     },
     work: {
       section: "02 / SELECTED WORK",
-      subtitle: "Selected project-based experiences in interactive media, Roblox development, educational games, web prototypes, Android implementation, and academic multimedia production.",
+      subtitle: "Selected project-based experiences in interactive media, Roblox development, web platforms, Android implementation, Garmin wearable apps, and academic multimedia production.",
       contributionLabel: "Contribution:",
     },
     skills: {
@@ -103,6 +103,18 @@ export const content = {
             "Java",
             "Kotlin",
             "Android Studio",
+          ],
+        },
+        {
+          name: "Wearable & Watch Apps",
+          items: [
+            "Garmin Connect IQ",
+            "Monkey C",
+            "Garmin Simulator",
+            "Watch Faces",
+            "Data Fields",
+            "Wearable UI",
+            "Pixel Art",
           ],
         },
         {
@@ -273,7 +285,7 @@ export const content = {
       {
         title: "Proyek Utama",
         description:
-          "Roblox, prototipe web, aplikasi Android, dan proyek akademik berbasis multimedia.",
+          "Roblox, web platform, aplikasi Android, aplikasi jam Garmin, dan proyek akademik berbasis multimedia.",
       },
       {
         title: "Fokus Media Interaktif",
@@ -310,7 +322,7 @@ export const content = {
     },
     work: {
       section: "02 / KARYA PILIHAN",
-      subtitle: "Pengalaman berbasis proyek pilihan dalam media interaktif, pengembangan Roblox, game edukasi, prototipe web, implementasi Android, dan produksi multimedia akademik.",
+      subtitle: "Pengalaman berbasis proyek pilihan dalam media interaktif, pengembangan Roblox, web platform, implementasi Android, aplikasi wearable Garmin, dan produksi multimedia akademik.",
       contributionLabel: "Kontribusi:",
     },
     skills: {
@@ -341,6 +353,18 @@ export const content = {
             "Java",
             "Kotlin",
             "Android Studio",
+          ],
+        },
+        {
+          name: "Wearable & Watch Apps",
+          items: [
+            "Garmin Connect IQ",
+            "Monkey C",
+            "Garmin Simulator",
+            "Watch Faces",
+            "Data Fields",
+            "Wearable UI",
+            "Pixel Art",
           ],
         },
         {

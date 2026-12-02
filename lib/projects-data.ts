@@ -1,5 +1,526 @@
 export const projectsData = [
   {
+    id: 10,
+    slug: "batik-watchface",
+    image: "/batik-cover.png",
+    gallery: [
+      "/batik-cover.png",
+      "/batik-plate-1.png",
+      "/batik-plate-2.png",
+      "/batik-plate-3.png",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Watch Face", "Motion Design", "Local Heritage"],
+      id: ["Garmin Connect IQ", "Monkey C", "Watch Face", "Motion Design", "Local Heritage"],
+    },
+    content: {
+      en: {
+        title: "Batik Watchface",
+        subtitle: "Nusantara Batik Watch Face Collection",
+        category: "Personal Project",
+        status: "Simulator Verified",
+        period: "2026",
+        role: "Watch Face Developer / UI Designer",
+        overview:
+          "A Garmin Connect IQ watch face collection that brings three Indonesian batik motifs — Kawung, Megamendung, and Parang — to the wrist through a living-pattern animation that awakens as the day's goal progresses.",
+        context:
+          "Batik patterns are usually static ornaments. This project translates them into a functional watch face: the motif grows through four stages as the step goal advances, while time, date, and activity metrics stay readable on round AMOLED and MIP displays.",
+        contribution:
+          "Worked on the concept, the pattern rendering system, the living-pattern animation logic, multi-device layouts, custom colour variants, and unit tests for the pattern state machine.",
+        keyFeatures: [
+          "Three batik variants: Kawung, Megamendung, and Parang",
+          "Living pattern that evolves through four stages with daily goal progress",
+          "Layouts for FR165, Venu 3, Fenix 7 (MIP), Instinct 3, and Venu X1",
+          "Custom palettes: indigo Kawung, red digital Parang, and sogan Megamendung",
+          "Always-on and low-power display modes",
+          "Unit tests covering the living-pattern state logic",
+        ],
+        process: [
+          "Researched batik motif geometry and defined a four-stage pattern progression.",
+          "Built the pattern renderer and animation logic in Monkey C.",
+          "Adapted layouts across round AMOLED, MIP, monochrome, and rectangular displays.",
+          "Added custom colour variants and always-on behaviour.",
+          "Verified builds and pattern states in the Garmin simulator.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Pridi Font", "Batik Pattern Reference"],
+        outcome:
+          "A three-variant watch face suite running on multiple Garmin devices, with the motif reacting to daily activity while keeping the dial legible.",
+        learning:
+          "This project taught me to keep animation budgets small, design for MIP and AMOLED constraints, and translate a cultural visual language into a usable interface.",
+      },
+      id: {
+        title: "Batik Watchface",
+        subtitle: "Koleksi Watch Face Batik Nusantara",
+        category: "Personal Project",
+        status: "Terverifikasi di Simulator",
+        period: "2026",
+        role: "Watch Face Developer / UI Designer",
+        overview:
+          "Koleksi watch face Garmin Connect IQ yang membawa tiga motif batik Indonesia — Kawung, Megamendung, dan Parang — ke pergelangan tangan melalui animasi living pattern yang hidup seiring progres target harian.",
+        context:
+          "Motif batik umumnya hanya ornamen statis. Proyek ini menerjemahkannya menjadi watch face fungsional: motif tumbuh melalui empat tahap seiring bertambahnya langkah, sementara waktu, tanggal, dan metrik aktivitas tetap terbaca di layar AMOLED dan MIP.",
+        contribution:
+          "Mengerjakan konsep, sistem rendering motif, logika animasi living pattern, tata letak multi-device, varian warna kustom, dan unit test untuk state machine motif.",
+        keyFeatures: [
+          "Tiga varian batik: Kawung, Megamendung, dan Parang",
+          "Living pattern yang berevolusi melalui empat tahap mengikuti progres target harian",
+          "Tata letak untuk FR165, Venu 3, Fenix 7 (MIP), Instinct 3, dan Venu X1",
+          "Palet kustom: Kawung indigo, Parang digital merah, dan Megamendung sogan",
+          "Mode always-on dan low-power",
+          "Unit test untuk logika state living pattern",
+        ],
+        process: [
+          "Meneliti geometri motif batik dan menyusun progresi motif empat tahap.",
+          "Membangun renderer motif dan logika animasi dengan Monkey C.",
+          "Mengadaptasi tata letak untuk layar AMOLED bulat, MIP, monokrom, dan persegi.",
+          "Menambahkan varian warna kustom dan perilaku always-on.",
+          "Memverifikasi build dan state motif di simulator Garmin.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Pridi Font", "Batik Pattern Reference"],
+        outcome:
+          "Rangkaian watch face tiga varian yang berjalan di beberapa perangkat Garmin, dengan motif yang bereaksi terhadap aktivitas harian tanpa mengorbankan keterbacaan.",
+        learning:
+          "Proyek ini mengajarkan saya menjaga budget animasi tetap kecil, mendesain untuk batasan MIP dan AMOLED, serta menerjemahkan bahasa visual budaya menjadi antarmuka yang fungsional.",
+      },
+    },
+  },
+  {
+    id: 11,
+    slug: "fish-tank-app",
+    image: "/fishtank-cover.jpg",
+    gallery: [
+      "/fishtank-cover.jpg",
+      "/fishtank-1.jpg",
+      "/fishtank-2.jpg",
+      "/fishtank-3.jpg",
+      "/fishtank-4.jpg",
+      "/fishtank-5.jpg",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Game Design", "Pixel Art", "Activity Sync"],
+      id: ["Garmin Connect IQ", "Monkey C", "Game Design", "Pixel Art", "Activity Sync"],
+    },
+    content: {
+      en: {
+        title: "Fish Tank App",
+        subtitle: "Pocket Aquarium for Garmin",
+        category: "Personal Project",
+        status: "Active Development",
+        period: "2026",
+        role: "Connect IQ Developer / Game Designer",
+        overview:
+          "A pixel-art pocket aquarium for Garmin smartwatches: collect and care for fish, decorate the tank, and earn coins from real runs and steps.",
+        context:
+          "Most watch apps are tools, not worlds. Fish Tank turns daily activity into a game loop — runs and steps fund the aquarium, which then grows through care, collection, and weekly events.",
+        contribution:
+          "Worked on the game systems, the run-to-earn economy, the 36-species collection and breeding system, the pixel-art UI, multi-device scaling, and the event system.",
+        keyFeatures: [
+          "36 fish species across 5 habitats, with evolution, breeding, and shiny variants",
+          "Run-to-earn economy linked to Garmin activity history (100 m = 1 coin, max 300/day)",
+          "Care loop: feeding, cleaning, habitat synergy, 16 decorations, and five tank levels",
+          "Expeditions plus Bubble Pop, Treasure Dive, and Fish Racing mini-games",
+          "Daily and weekly quests, 33 trophies, and a private Aquarium League",
+          "15 yearly events with auto-computed dates and weekly rotating themes",
+          "Adaptive 15/12/10/7.5 fps rendering across 59 supported devices",
+        ],
+        process: [
+          "Designed the collection, economy, and care loop around Garmin activity data.",
+          "Built the pixel-art tank renderer and the adaptive frame-rate system.",
+          "Implemented fish species, habitats, quests, and mini-games.",
+          "Added events, trophies, and the glance view.",
+          "Scaled layouts and bitmap fonts across 218–454 px round displays.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Pixelify Sans", "Garmin Activity API"],
+        outcome:
+          "A large-scale watch game with 36 species, five habitats, mini-games, and yearly events, running across 59 Garmin devices.",
+        learning:
+          "This project deepened my understanding of game economy design, performance budgeting on watch hardware, and building content that stays fresh without app updates.",
+      },
+      id: {
+        title: "Fish Tank App",
+        subtitle: "Akuarium Saku untuk Garmin",
+        category: "Personal Project",
+        status: "Dalam Pengembangan",
+        period: "2026",
+        role: "Connect IQ Developer / Game Designer",
+        overview:
+          "Akuarium saku bergaya pixel-art untuk smartwatch Garmin: koleksi dan rawat ikan, dekorasi tank, serta kumpulkan koin dari lari dan langkah nyata.",
+        context:
+          "Sebagian besar aplikasi jam adalah alat, bukan dunia. Fish Tank mengubah aktivitas harian menjadi game loop — lari dan langkah membiayai akuarium, yang kemudian tumbuh melalui perawatan, koleksi, dan event mingguan.",
+        contribution:
+          "Mengerjakan sistem game, ekonomi run-to-earn, sistem koleksi dan breeding 36 spesies, UI pixel-art, scaling multi-device, dan sistem event.",
+        keyFeatures: [
+          "36 spesies ikan di 5 habitat, dengan evolusi, breeding, dan varian shiny",
+          "Ekonomi run-to-earn dari riwayat aktivitas Garmin (100 m = 1 koin, maks 300/hari)",
+          "Siklus perawatan: makan, bersih, habitat synergy, 16 dekorasi, dan lima level tank",
+          "Ekspedisi serta mini-game Bubble Pop, Treasure Dive, dan Fish Racing",
+          "Quest harian dan mingguan, 33 trophy, dan Aquarium League pribadi",
+          "15 event tahunan dengan tanggal otomatis dan tema bergilir tiap minggu",
+          "Rendering adaptif 15/12/10/7,5 fps di 59 perangkat yang didukung",
+        ],
+        process: [
+          "Merancang koleksi, ekonomi, dan siklus perawatan di atas data aktivitas Garmin.",
+          "Membangun renderer tank pixel-art dan sistem frame-rate adaptif.",
+          "Mengimplementasikan spesies ikan, habitat, quest, dan mini-game.",
+          "Menambahkan event, trophy, dan tampilan glance.",
+          "Menyesuaikan layout dan bitmap font untuk layar bulat 218–454 px.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Pixelify Sans", "Garmin Activity API"],
+        outcome:
+          "Game jam berskala besar dengan 36 spesies, lima habitat, mini-game, dan event tahunan, berjalan di 59 perangkat Garmin.",
+        learning:
+          "Proyek ini memperdalam pemahaman saya tentang desain ekonomi game, pengelolaan performa di hardware jam, dan membangun konten yang tetap segar tanpa update aplikasi.",
+      },
+    },
+  },
+  {
+    id: 12,
+    slug: "goals-watchface",
+    image: "/goals-cover.png",
+    gallery: [
+      "/goals-cover.png",
+      "/goals-plate-1.png",
+      "/goals-plate-2.png",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Watch Face", "Data Visualization", "Always-On"],
+      id: ["Garmin Connect IQ", "Monkey C", "Watch Face", "Data Visualization", "Always-On"],
+    },
+    content: {
+      en: {
+        title: "Goals Watchface",
+        subtitle: "PULSEFORM Activity Goal Watch Face",
+        category: "Personal Project",
+        status: "Simulator Verified",
+        period: "2026",
+        role: "Watch Face Developer / Product Designer",
+        overview:
+          "An activity goal watch face built around a single idea: every move counts. It visualises daily step goals with a precise track, needle, and overshoot lap, plus six face presets and four visual looks.",
+        context:
+          "Goal watch faces often show a generic progress ring. This project treats the goal as an instrument — a 300° track with a 10% scale, a needle at the exact position, and a separate inner lap for overshoot beyond 100%.",
+        contribution:
+          "Worked on the split-instrument layout, six face presets, the goal-track renderer, the metric provider, always-on behaviour, the settings system, and 15 unit tests.",
+        keyFeatures: [
+          "300° goal track with 10% scale, needle, and completion marker",
+          "Overshoot lap: 150% draws half a lap past the target",
+          "Five visual states driven by percentage: START, BUILDING, NEAR, COMPLETED, OVER",
+          "Six presets: Balanced, Minimal, Data Dense, Dial, Horizon, and Stack",
+          "Four looks (Carbon, Reflective, Field, Signal) with eight accent colours",
+          "Always-on display with burn-in shift, under 5% lit pixels",
+          "25 validated settings and 15 passing unit tests",
+        ],
+        process: [
+          "Defined the split-instrument layout and the goal-track visual language.",
+          "Built the goal maths and rendering engine with exact overshoot behaviour.",
+          "Implemented six presets and four visual looks with accessible contrast.",
+          "Added always-on, settings validation, and the metric provider.",
+          "Ran the layout audit and unit tests in the simulator.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Barlow Fonts", "Unit Testing"],
+        outcome:
+          "A simulator-verified watch face with six presets, exact goal mathematics, and an audited layout with zero element collisions.",
+        learning:
+          "This project sharpened my approach to data visualisation at small sizes, accessible contrast, and testing rendering logic with automated checks.",
+      },
+      id: {
+        title: "Goals Watchface",
+        subtitle: "Watch Face Target Aktivitas PULSEFORM",
+        category: "Personal Project",
+        status: "Terverifikasi di Simulator",
+        period: "2026",
+        role: "Watch Face Developer / Product Designer",
+        overview:
+          "Watch face target aktivitas yang dibangun di atas satu ide: setiap gerakan berarti. Target langkah harian divisualisasikan dengan track presisi, jarum, dan lap overshoot, plus enam preset tampilan dan empat gaya visual.",
+        context:
+          "Watch face bertema target sering hanya menampilkan progress ring generik. Proyek ini memperlakukan target sebagai instrumen — track 300° dengan skala 10%, jarum di posisi tepat, dan lap dalam terpisah untuk overshoot di atas 100%.",
+        contribution:
+          "Mengerjakan layout split-instrument, enam preset tampilan, renderer goal track, metric provider, perilaku always-on, sistem settings, dan 15 unit test.",
+        keyFeatures: [
+          "Track target 300° dengan skala 10%, jarum, dan penanda selesai",
+          "Lap overshoot: 150% menggambar setengah lap melewati target",
+          "Lima state visual berdasarkan persentase: START, BUILDING, NEAR, COMPLETED, OVER",
+          "Enam preset: Balanced, Minimal, Data Dense, Dial, Horizon, dan Stack",
+          "Empat gaya (Carbon, Reflective, Field, Signal) dengan delapan warna aksen",
+          "Always-on display dengan pergeseran anti burn-in, di bawah 5% piksel menyala",
+          "25 setting tervalidasi dan 15 unit test lulus",
+        ],
+        process: [
+          "Menentukan layout split-instrument dan bahasa visual goal track.",
+          "Membangun perhitungan target dan engine rendering dengan perilaku overshoot presisi.",
+          "Mengimplementasikan enam preset dan empat gaya visual dengan kontras aksesibel.",
+          "Menambahkan always-on, validasi setting, dan metric provider.",
+          "Menjalankan layout audit dan unit test di simulator.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Barlow Fonts", "Unit Testing"],
+        outcome:
+          "Watch face terverifikasi simulator dengan enam preset, matematika target presisi, dan layout teraudit tanpa tabrakan elemen.",
+        learning:
+          "Proyek ini mempertajam pendekatan saya pada visualisasi data di ukuran kecil, kontras aksesibel, dan pengujian logika rendering dengan pengecekan otomatis.",
+      },
+    },
+  },
+  {
+    id: 13,
+    slug: "pawtrail",
+    image: "/pawtrail-cover.jpg",
+    gallery: [
+      "/pawtrail-cover.jpg",
+      "/pawtrail-1.jpg",
+      "/pawtrail-2.jpg",
+      "/pawtrail-3.jpg",
+      "/pawtrail-4.jpg",
+      "/pawtrail-5.jpg",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Game Design", "Pixel Art", "Localization"],
+      id: ["Garmin Connect IQ", "Monkey C", "Game Design", "Pixel Art", "Localization"],
+    },
+    content: {
+      en: {
+        title: "PawTrail",
+        subtitle: "Cozy Cat Sanctuary for Your Wrist",
+        category: "Personal Project",
+        status: "Active Development",
+        period: "2026",
+        role: "Connect IQ Developer / Pixel Artist",
+        overview:
+          "A cozy cat sanctuary on your wrist: adopt cats, care for them, decorate five room habitats, and let real runs and steps bring new cats home.",
+        context:
+          "PawTrail is a ground-up Monkey C app designed for round AMOLED watches. The goal was a calm, expressive game that fits a 454 px screen and still runs smoothly at 15 fps.",
+        contribution:
+          "Worked on the seven-frame quadruped animation, the platform jump graph, daily interactions, menus, mini-games, events, and English/Indonesian localization.",
+        keyFeatures: [
+          "36 cat species across 5 room habitats, each with its own 7-colour palette",
+          "True seven-frame quadruped animation: idle, walk, sleep, and leap",
+          "Six-platform jump graph: floor, rug, shelf, window sill, and cat tree",
+          "Daily care: feed, groom, play with yarn or laser, and pet",
+          "12 menus, 3 mini-games, build mode with 16 furniture items and 6 themes",
+          "Daily/weekly quests, 33 trophies, and a personal weekly Paw League",
+          "15 auto-computed yearly events, EN + ID localization, and a glance view",
+        ],
+        process: [
+          "Designed the room, cat, and animation systems for small AMOLED screens.",
+          "Built the pixel renderer and the seven-frame animation pipeline.",
+          "Implemented interactions, menus, mini-games, and the build mode.",
+          "Added quests, events, and localization for English and Indonesian.",
+          "Prepared store artwork and iterated on the v2.8 events patch.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Garmin Simulator", "Localization"],
+        outcome:
+          "A complete cozy game with 36 cats, five habitats, mini-games, and a yearly event system, prepared for the Connect IQ Store.",
+        learning:
+          "This project strengthened my pixel-art production workflow, animation timing on low-power hardware, and my ability to ship content through versioned patches.",
+      },
+      id: {
+        title: "PawTrail",
+        subtitle: "Suaka Kucing Cozy di Pergelangan Tangan",
+        category: "Personal Project",
+        status: "Dalam Pengembangan",
+        period: "2026",
+        role: "Connect IQ Developer / Pixel Artist",
+        overview:
+          "Suaka kucing cozy di pergelangan tangan: adopsi kucing, rawat mereka, dekorasi lima habitat ruangan, dan biarkan lari serta langkah nyata membawa kucing baru pulang.",
+        context:
+          "PawTrail adalah aplikasi Monkey C yang dibangun dari nol untuk jam AMOLED bulat. Tujuannya adalah game yang tenang dan ekspresif, muat di layar 454 px, dan tetap berjalan mulus di 15 fps.",
+        contribution:
+          "Mengerjakan animasi quadruped tujuh frame, jump graph antar platform, interaksi harian, menu, mini-game, event, dan lokalisasi Inggris/Indonesia.",
+        keyFeatures: [
+          "36 spesies kucing di 5 habitat ruangan, masing-masing dengan palet 7 warna",
+          "Animasi quadruped tujuh frame: idle, jalan, tidur, dan lompat",
+          "Jump graph enam platform: lantai, karpet, rak, ambang jendela, dan cat tree",
+          "Perawatan harian: makan, groom, main yarn atau laser, dan pet",
+          "12 menu, 3 mini-game, build mode dengan 16 furnitur dan 6 tema",
+          "Quest harian/mingguan, 33 trophy, dan Paw League mingguan pribadi",
+          "15 event tahunan otomatis, lokalisasi EN + ID, dan tampilan glance",
+        ],
+        process: [
+          "Merancang sistem ruangan, kucing, dan animasi untuk layar AMOLED kecil.",
+          "Membangun renderer pixel dan pipeline animasi tujuh frame.",
+          "Mengimplementasikan interaksi, menu, mini-game, dan build mode.",
+          "Menambahkan quest, event, dan lokalisasi Inggris serta Indonesia.",
+          "Menyiapkan artwork store dan mengiterasi patch event v2.8.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Pixel Art", "Garmin Simulator", "Localization"],
+        outcome:
+          "Game cozy lengkap dengan 36 kucing, lima habitat, mini-game, dan sistem event tahunan, siap untuk Connect IQ Store.",
+        learning:
+          "Proyek ini memperkuat alur produksi pixel-art saya, timing animasi di hardware hemat daya, dan kemampuan merilis konten melalui patch berversi.",
+      },
+    },
+  },
+  {
+    id: 14,
+    slug: "racepilot",
+    image: "/racepilot-cover.jpg",
+    gallery: [
+      "/racepilot-cover.jpg",
+      "/racepilot-plate-1.png",
+      "/racepilot-plate-2.png",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Data Field", "GPS", "Sports Technology"],
+      id: ["Garmin Connect IQ", "Monkey C", "Data Field", "GPS", "Sports Technology"],
+    },
+    content: {
+      en: {
+        title: "RacePilot",
+        subtitle: "Race-Pacing Data Field for Garmin",
+        category: "Personal Project",
+        status: "Build v2.2.1",
+        period: "2026",
+        role: "Connect IQ Developer / Sports Data Designer",
+        overview:
+          "A race-pacing data field that answers the one question runners ask mid-race: will I hit my target finish time, and what pace do I need now?",
+        context:
+          "Standard data fields show current pace, not the projection. RacePilot projects finish time in real time, shows how far ahead or behind you are, and calculates the pace required to hit the goal.",
+        contribution:
+          "Worked on the pacing engine, GPS and treadmill modes, layout rendering, FIT integration, and the multi-device store assets.",
+        keyFeatures: [
+          "Live projected finish, ahead/behind delta, and need pace",
+          "Four layouts: Standard HUD, Delta, Grid, and Focus",
+          "Outdoor GPS with spike rejection, corner protection, and tunnel hold",
+          "Track mode with per-lap pace and treadmill calibration",
+          "46 race presets from 5K to marathon, plus custom targets",
+          "Projected metrics recorded to Garmin Connect charts",
+          "23/23 runtime unit tests passing",
+        ],
+        process: [
+          "Modelled the pacing math and confidence behaviour for live projections.",
+          "Implemented GPS, track, and treadmill modes with recovery handling.",
+          "Built four layouts and the progress-ring renderer.",
+          "Added FIT contributions, themes, and settings.",
+          "Prepared store metadata, hero artwork, and multi-device screenshots.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "FIT SDK", "Unit Testing"],
+        outcome:
+          "A v2.2.1 build with four layouts, three run modes, 46 race presets, and store-ready assets awaiting hardware testing.",
+        learning:
+          "This project taught me to design for glanceability during effort, to handle noisy GPS data, and to keep projection logic testable.",
+      },
+      id: {
+        title: "RacePilot",
+        subtitle: "Data Field Pacing Balapan untuk Garmin",
+        category: "Personal Project",
+        status: "Build v2.2.1",
+        period: "2026",
+        role: "Connect IQ Developer / Sports Data Designer",
+        overview:
+          "Data field pacing balapan yang menjawab satu pertanyaan pelari di tengah lomba: apakah saya akan mencapai target finish, dan berapa pace yang saya butuhkan sekarang?",
+        context:
+          "Data field standar menampilkan pace saat ini, bukan proyeksi. RacePilot memproyeksikan waktu finish secara real-time, menunjukkan seberapa jauh di depan atau belakang, dan menghitung pace yang dibutuhkan untuk mencapai target.",
+        contribution:
+          "Mengerjakan engine pacing, mode GPS dan treadmill, rendering layout, integrasi FIT, serta aset store multi-device.",
+        keyFeatures: [
+          "Proyeksi finish live, delta ahead/behind, dan need pace",
+          "Empat layout: Standard HUD, Delta, Grid, dan Focus",
+          "GPS outdoor dengan spike rejection, corner protection, dan tunnel hold",
+          "Mode track dengan pace per lap dan kalibrasi treadmill",
+          "46 preset balapan dari 5K sampai maraton, plus target kustom",
+          "Metrik proyeksi tercatat ke grafik Garmin Connect",
+          "23/23 unit test runtime lulus",
+        ],
+        process: [
+          "Memodelkan matematika pacing dan perilaku confidence untuk proyeksi live.",
+          "Mengimplementasikan mode GPS, track, dan treadmill dengan penanganan recovery.",
+          "Membangun empat layout dan renderer progress ring.",
+          "Menambahkan kontribusi FIT, tema, dan setting.",
+          "Menyiapkan metadata store, artwork hero, dan screenshot multi-device.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "FIT SDK", "Unit Testing"],
+        outcome:
+          "Build v2.2.1 dengan empat layout, tiga mode lari, 46 preset balapan, dan aset store yang siap menunggu pengujian hardware.",
+        learning:
+          "Proyek ini mengajarkan saya mendesain agar mudah dibaca saat kelelahan, menangani data GPS yang berisik, dan menjaga logika proyeksi tetap teruji.",
+      },
+    },
+  },
+  {
+    id: 15,
+    slug: "restora",
+    image: "/restora-cover.png",
+    gallery: [
+      "/restora-cover.png",
+      "/restora-hero.png",
+      "/restora-plate-1.png",
+    ],
+    tags: {
+      en: ["Garmin Connect IQ", "Monkey C", "Health & Fitness", "Motion Design", "Haptics"],
+      id: ["Garmin Connect IQ", "Monkey C", "Health & Fitness", "Motion Design", "Haptics"],
+    },
+    content: {
+      en: {
+        title: "Restora",
+        subtitle: "Guided Recovery & Breathing Companion",
+        category: "Personal Project",
+        status: "Store Preparation",
+        period: "2026",
+        role: "Connect IQ Developer / Product & Motion Designer",
+        overview:
+          "A guided recovery and breathing companion for Garmin watches: six modules, 33 sessions, animated exercise figures, and optional heart-rate and HRV comparison — fully offline.",
+        context:
+          "Recovery is often an afterthought in training apps. Restora turns it into a guided session on the wrist: breathe, move, and restore with a visual pacer, haptic cues, and clear labels for every number.",
+        contribution:
+          "Worked on the session engine, the breathing pacer, the motion and anatomy figure system, history, settings, and the store design system.",
+        keyFeatures: [
+          "Six modules and 33 guided sessions: Breathe, Mind, Circulate, Mobility, Sleep, and Recover",
+          "Animated anatomy figures for 36 movements",
+          "Visual breathing pacer with box, 4-7-8, and custom patterns",
+          "Haptic cues for exercise changes and session transitions",
+          "Optional heart-rate and HRV (RMSSD) comparison",
+          "History for the last 20 sessions plus a weekly overview",
+          "Fully offline, button-first, with labelled data (Garmin vs RESTORA CALC)",
+        ],
+        process: [
+          "Defined the session model and the six recovery modules.",
+          "Built the breathing engine, timer, and haptic feedback.",
+          "Created the animated anatomy figure system and design tokens.",
+          "Added history, settings, and heart-rate/HRV comparison.",
+          "Prepared the store listing, screenshots, and privacy documentation.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Motion Design", "Design Tokens"],
+        outcome:
+          "A complete recovery app with 33 sessions and a store-ready listing, running fully offline on the watch.",
+        learning:
+          "This project improved my ability to design calm, low-distraction interfaces, structure health content responsibly, and keep animation separate from timing logic.",
+      },
+      id: {
+        title: "Restora",
+        subtitle: "Pendamping Recovery & Pernapasan Terpandu",
+        category: "Personal Project",
+        status: "Persiapan Store",
+        period: "2026",
+        role: "Connect IQ Developer / Product & Motion Designer",
+        overview:
+          "Pendamping recovery dan pernapasan terpandu untuk jam Garmin: enam modul, 33 sesi, figur latihan beranimasi, serta perbandingan detak jantung dan HRV opsional — sepenuhnya offline.",
+        context:
+          "Recovery sering menjadi hal terakhir dalam aplikasi latihan. Restora menjadikannya sesi terpandu di pergelangan tangan: bernapas, bergerak, dan pulih dengan pacer visual, isyarat haptic, dan label jelas untuk setiap angka.",
+        contribution:
+          "Mengerjakan session engine, breathing pacer, sistem motion dan figur anatomi, riwayat, setting, dan design system untuk store.",
+        keyFeatures: [
+          "Enam modul dan 33 sesi terpandu: Breathe, Mind, Circulate, Mobility, Sleep, dan Recover",
+          "Figur anatomi beranimasi untuk 36 gerakan",
+          "Pacer pernapasan visual dengan box, 4-7-8, dan pola kustom",
+          "Isyarat haptic saat ganti gerakan dan transisi sesi",
+          "Perbandingan detak jantung dan HRV (RMSSD) opsional",
+          "Riwayat 20 sesi terakhir plus ringkasan mingguan",
+          "Sepenuhnya offline, button-first, dengan data berlabel (Garmin vs RESTORA CALC)",
+        ],
+        process: [
+          "Menentukan model sesi dan enam modul recovery.",
+          "Membangun engine pernapasan, timer, dan feedback haptic.",
+          "Membuat sistem figur anatomi beranimasi dan design token.",
+          "Menambahkan riwayat, setting, dan perbandingan detak jantung/HRV.",
+          "Menyiapkan listing store, screenshot, dan dokumentasi privasi.",
+        ],
+        tools: ["Garmin Connect IQ SDK", "Monkey C", "Garmin Simulator", "Motion Design", "Design Tokens"],
+        outcome:
+          "Aplikasi recovery lengkap dengan 33 sesi dan listing store yang siap, berjalan sepenuhnya offline di jam.",
+        learning:
+          "Proyek ini meningkatkan kemampuan saya mendesain antarmuka yang tenang dan minim distraksi, menyusun konten kesehatan secara bertanggung jawab, serta memisahkan animasi dari logika timing.",
+      },
+    },
+  },
+  {
     id: 8,
     slug: "samsara-group-website",
     link: "https://samsaragroup.vercel.app",
