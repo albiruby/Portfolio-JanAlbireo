@@ -259,7 +259,7 @@ export default function PortfolioPage() {
           </div>
 
           {/* 2-Column Grid in Full Color (No monochrome / grayscale!) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-14">
             {projectsData.map((project, idx) => {
               const projectContent = project.content[lang];
               const projectTags = project.tags[lang];
@@ -308,16 +308,16 @@ export default function PortfolioPage() {
                       </div>
 
                       {/* Project Meta Below Image (Edison Palmer style: Title on left, Tags on right) */}
-                      <div className="pt-4 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                      <div className="pt-4 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:gap-4 xl:flex-col xl:items-start xl:gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                         <div>
-                          <h3 className="display-sm text-xl lg:text-2xl text-slate-950 dark:text-white leading-tight group-hover:text-sky-600 dark:group-hover:text-sky-400 group-hover:underline decoration-1 underline-offset-4 transition-colors">
+                          <h3 className="display-sm text-xl lg:text-2xl xl:text-xl text-slate-950 dark:text-white leading-tight group-hover:text-sky-600 dark:group-hover:text-sky-400 group-hover:underline decoration-1 underline-offset-4 transition-colors">
                             {projectContent.title}
                           </h3>
                           <p className="meta text-slate-500 dark:text-slate-400 text-[10px] mt-1">
                             {projectContent.category} · {projectContent.period}
                           </p>
                         </div>
-                        <div className="text-left lg:text-right lg:shrink-0">
+                        <div className="text-left lg:text-right lg:shrink-0 xl:text-left xl:shrink">
                           <span className="meta text-slate-500 dark:text-slate-400 text-[10px] block font-medium">
                             {displayTags}
                           </span>
