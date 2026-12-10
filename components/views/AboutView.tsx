@@ -86,7 +86,7 @@ export function AboutView() {
                   key={snap.title}
                   className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 border-b border-ink py-5 sm:grid-cols-[3rem_minmax(0,0.9fr)_minmax(0,1.1fr)]"
                 >
-                  <span className="display text-3xl text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-pixel text-3xl leading-none text-accent">{String(i + 1).padStart(2, "0")}</span>
                   <h4 className="display-sm text-2xl">{snap.title}</h4>
                   <p className="col-start-2 text-sm leading-relaxed text-muted sm:col-start-auto">
                     {snap.description}

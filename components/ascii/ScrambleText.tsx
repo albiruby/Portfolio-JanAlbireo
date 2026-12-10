@@ -9,6 +9,8 @@ type ScrambleTextProps = {
   text: string;
   /** Decode once when the component mounts. */
   onMount?: boolean;
+  /** Decode once when the text first scrolls into view. */
+  onView?: boolean;
   className?: string;
 };
 
@@ -16,7 +18,7 @@ type ScrambleTextProps = {
  * Monospace text that decodes from random glyphs, left to right. Replays when the
  * nearest link or button is hovered. Screen readers only get the real text.
  */
-export function ScrambleText({ text, onMount = false, className = "" }: ScrambleTextProps) {
+export function ScrambleText({ text, onMount = false, onView = false, className = "" }: ScrambleTextProps) {
   // A scrambled frame while decoding; null means "show the real text".
   const [frame, setFrame] = useState<string | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
@@ -52,11 +54,25 @@ export function ScrambleText({ text, onMount = false, className = "" }: Scramble
     host.addEventListener("mouseenter", run);
     if (onMount) run();
 
+    let io: IntersectionObserver | null = null;
+    if (onView) {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io?.disconnect();
+          run();
+        },
+        { rootMargin: "0px 0px -15% 0px" }
+      );
+      io.observe(el);
+    }
+
     return () => {
+      io?.disconnect();
       cancelAnimationFrame(raf);
       host.removeEventListener("mouseenter", run);
     };
-  }, [text, onMount]);
+  }, [text, onMount, onView]);
 
   return (
     <span ref={ref} className={className}>

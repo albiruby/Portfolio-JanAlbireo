@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "@/components/Providers";
-import { loadImage, optimizedSrc, readCssVar, sampleLuminance } from "@/lib/raster";
+import { loadImage, optimizedSrc, prefersReducedMotion, readCssVar, sampleLuminance } from "@/lib/raster";
 
 type HalftoneImageProps = {
   src: string;
@@ -19,8 +19,9 @@ type HalftoneImageProps = {
 };
 
 /**
- * A photo printed as a halftone dot screen. The colour original sits underneath and
- * shows through when the nearest `.group` ancestor is hovered or focused.
+ * A colour photo that "comes off the press": when it first scrolls into view a halftone
+ * plate of the same image covers it, then a scan bar wipes the plate away top to bottom.
+ * After that the photo stays plainly visible. Reduced motion skips the plate entirely.
  */
 export function HalftoneImage({
   src,
@@ -35,6 +36,8 @@ export function HalftoneImage({
   const { theme } = useAppContext();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // plate: halftone covers the photo; printing: the wipe is running; done: photo only.
+  const [stage, setStage] = useState<"plate" | "printing" | "done">("plate");
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -43,7 +46,11 @@ export function HalftoneImage({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // Reduced motion: the plate is hidden by CSS, so there is nothing to print.
+    if (prefersReducedMotion()) return;
+
     let cancelled = false;
+    let timer = 0;
     let img: HTMLImageElement | null = null;
     const darkMode = theme === "dark";
 
@@ -90,22 +97,27 @@ export function HalftoneImage({
             img = loaded;
             draw();
             ro.observe(wrap);
+            // Hold the plate briefly so the print reads, then run the wipe once.
+            timer = window.setTimeout(() => setStage("printing"), 260);
           })
           .catch(() => {
             // Without a dot screen the colour photo underneath simply shows.
-            canvas.style.display = "none";
+            if (!cancelled) setStage("done");
           });
       },
-      { rootMargin: "200px" }
+      { rootMargin: "0px 0px -12% 0px" }
     );
     io.observe(wrap);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       io.disconnect();
       ro.disconnect();
     };
   }, [src, focusX, focusY, pitch, tone, theme]);
+
+  const printing = stage === "printing";
 
   return (
     <div ref={wrapRef} className="absolute inset-0 overflow-hidden bg-surface">
@@ -115,14 +127,27 @@ export function HalftoneImage({
         fill
         sizes={sizes}
         priority={priority}
-        className="object-cover"
+        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
         style={{ objectPosition: `${focusX * 100}% ${focusY * 100}%` }}
       />
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full transition-opacity duration-300 ease-out group-hover:opacity-0 group-focus-visible:opacity-0"
-      />
+      {/* A fine dot screen over the photo keeps the print texture without hiding it. */}
+      <div aria-hidden="true" className="print-screen pointer-events-none absolute inset-0" />
+      {stage !== "done" && (
+        <>
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            onTransitionEnd={() => setStage("done")}
+            className="absolute inset-0 h-full w-full bg-surface transition-[clip-path] motion-reduce:hidden duration-[1100ms] ease-[cubic-bezier(.6,0,.2,1)]"
+            style={{ clipPath: printing ? "inset(100% 0 0 0)" : "inset(0 0 0 0)" }}
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 h-[3px] bg-accent motion-reduce:hidden transition-[top,opacity] duration-[1100ms] ease-[cubic-bezier(.6,0,.2,1)]"
+            style={{ top: printing ? "100%" : "0%", opacity: printing ? 1 : 0 }}
+          />
+        </>
+      )}
     </div>
   );
 }

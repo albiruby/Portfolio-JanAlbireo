@@ -7,9 +7,12 @@ import { CV_URL } from "@/lib/site";
 import { useAppContext } from "@/components/Providers";
 import { PageFrame } from "@/components/PageFrame";
 import { ProjectCard } from "@/components/ProjectCard";
+import { AsciiBezel } from "@/components/ascii/AsciiBezel";
 import { AsciiRule } from "@/components/ascii/AsciiRule";
 import { BitmapIcon, type BitmapIconName } from "@/components/ascii/BitmapIcon";
+import { MisregisteredTitle } from "@/components/ascii/MisregisteredTitle";
 import { PortraitPlate } from "@/components/ascii/PortraitPlate";
+import { RotatingSeal } from "@/components/ascii/RotatingSeal";
 import { ScrambleText } from "@/components/ascii/ScrambleText";
 
 // Semester -> cap, featured work (mostly Garmin) -> watch, Roblox focus -> game, agency placement -> web.
@@ -47,11 +50,11 @@ export function HomeView() {
 
           <div className="grid items-start gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
             <div>
-              <h1 className="display text-[clamp(4.6rem,15vw,13.5rem)]">
+              <MisregisteredTitle className="display text-[clamp(4.6rem,15vw,13.5rem)]">
                 Jan
                 <br />
                 <em className="text-accent">Albireo</em>
-              </h1>
+              </MisregisteredTitle>
 
               <p className="label mt-8 text-[13px] text-ink">
                 <ScrambleText text={t.hero.role2.toUpperCase()} onMount />
@@ -79,7 +82,11 @@ export function HomeView() {
               </ul>
             </div>
 
-            <div className="mx-auto w-full max-w-[460px] lg:mx-0 lg:mt-3">
+            <div className="crop-marks relative mx-auto w-full max-w-[460px] lg:mx-0 lg:mt-3">
+              <RotatingSeal
+                text={en ? "JAN ALBIREO · INTERACTIVE MEDIA · BOGOR · 2026 · " : "JAN ALBIREO · MEDIA INTERAKTIF · BOGOR · 2026 · "}
+                className="absolute top-[58%] -left-4 z-10 w-24 sm:-left-12 sm:w-28"
+              />
               <PortraitPlate
                 figure="FIG. 01 / SELF PORTRAIT"
                 caption={en ? "21 GLYPHS · 1 PHOTO" : "21 GLIF · 1 FOTO"}
@@ -95,7 +102,9 @@ export function HomeView() {
       <section className="dot-field border-b border-ink">
         <div className="mx-auto w-full max-w-[1400px] px-5 py-12 sm:px-8 md:py-16 lg:px-12">
           <div className="mb-6 flex items-baseline justify-between gap-4">
-            <p className="meta text-ink">02 / {en ? "AT A GLANCE" : "SEKILAS"}</p>
+            <p className="meta text-ink">
+              <ScrambleText onView text={`02 / ${en ? "AT A GLANCE" : "SEKILAS"}`} />
+            </p>
             <p className="meta text-muted">{en ? "SERIES 2026" : "SERI 2026"}</p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -111,7 +120,7 @@ export function HomeView() {
                   >
                     <div className="flex items-start justify-between">
                       <BitmapIcon name={STAMP_ICONS[i]} className={`h-7 w-7 ${hot ? "" : "text-accent"}`} />
-                      <span className="display text-3xl">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-pixel text-3xl leading-none">{String(i + 1).padStart(2, "0")}</span>
                     </div>
                     <h2 className="display-sm mt-6 text-2xl">{snap.title}</h2>
                     <p className={`mt-2 text-sm leading-relaxed ${hot ? "" : "text-muted"}`}>
@@ -131,7 +140,9 @@ export function HomeView() {
       {/* PROFILE STATEMENT */}
       <section className="border-b border-ink">
         <div className="mx-auto grid w-full max-w-[1400px] gap-6 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-[0.25fr_1fr] lg:gap-12 lg:px-12">
-          <p className="meta text-ink">03 / {en ? "PROFILE" : "PROFIL"}</p>
+          <p className="meta text-ink">
+              <ScrambleText onView text={`03 / ${en ? "PROFILE" : "PROFIL"}`} />
+            </p>
           <p className="display-sm text-[clamp(1.9rem,4.2vw,3.6rem)] leading-[1.08]">
             {en ? (
               <>
@@ -157,7 +168,9 @@ export function HomeView() {
         <div className="mx-auto w-full max-w-[1400px] px-5 py-16 sm:px-8 md:py-24 lg:px-12">
           <div className="mb-10 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
             <div>
-              <p className="meta text-ink">04 / {en ? "WORK" : "KARYA"}</p>
+              <p className="meta text-ink">
+              <ScrambleText onView text={`04 / ${en ? "WORK" : "KARYA"}`} />
+            </p>
               <h2 className="display mt-4 text-[clamp(3rem,8vw,6.5rem)]">
                 {en ? (
                   <>
@@ -177,7 +190,7 @@ export function HomeView() {
               {en ? "SHOWING" : "MENAMPILKAN"} {String(featured.length).padStart(2, "0")} /{" "}
               {String(projectsData.length).padStart(2, "0")}
               <br />
-              {en ? "HOVER TO DEVELOP THE PRINT" : "ARAHKAN KURSOR UNTUK MELIHAT WARNA"}
+              {en ? "EACH COVER PRINTS AS IT SCROLLS IN" : "SETIAP SAMPUL TERCETAK SAAT MUNCUL"}
             </p>
           </div>
 
@@ -199,7 +212,9 @@ export function HomeView() {
       <section className="border-b border-ink">
         <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-12">
           <div>
-            <p className="meta text-ink">05 / {en ? "INDEX" : "INDEKS"}</p>
+            <p className="meta text-ink">
+              <ScrambleText onView text={`05 / ${en ? "INDEX" : "INDEKS"}`} />
+            </p>
             <h2 className="display mt-4 text-[clamp(2.8rem,6vw,4.8rem)]">
               {en ? (
                 <>
@@ -216,6 +231,11 @@ export function HomeView() {
                 ? "Every page of the portfolio, from projects to direct contact."
                 : "Semua halaman portofolio, dari karya sampai kontak langsung."}
             </p>
+            <AsciiBezel
+              label={en ? "FIG. 03 / BEZEL" : "FIG. 03 / BEZEL"}
+              hint={en ? "DRAG TO TURN" : "GESER UNTUK MEMUTAR"}
+              className="mt-10 max-w-[420px]"
+            />
           </div>
 
           <nav aria-label={en ? "Site index" : "Indeks situs"}>
@@ -226,7 +246,7 @@ export function HomeView() {
                     href={item.href}
                     className="group flex items-center gap-4 border-b border-ink py-4 transition-colors hover:bg-ink hover:text-paper"
                   >
-                    <span className="meta w-8 shrink-0 pl-1 text-muted group-hover:text-paper/70">
+                    <span className="font-pixel w-8 shrink-0 pl-1 text-lg text-muted group-hover:text-paper/70">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <BitmapIcon name={item.icon} className="h-4 w-4 shrink-0 text-accent" />
@@ -252,7 +272,9 @@ export function HomeView() {
           <AsciiRule pattern="/\" className="text-accent-ink/30" />
           <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="meta">06 / {en ? "CONTACT" : "KONTAK"}</p>
+              <p className="meta">
+              <ScrambleText onView text={`06 / ${en ? "CONTACT" : "KONTAK"}`} />
+            </p>
               <h2 className="display mt-4 text-[clamp(3rem,9vw,7.5rem)]">
                 {en ? (
                   <>
@@ -272,7 +294,7 @@ export function HomeView() {
             </div>
             <Link
               href="/contact"
-              className="btn w-fit border-accent-ink bg-accent-ink text-accent hover:bg-transparent hover:text-accent-ink"
+              className="press-black btn w-fit border-accent-ink bg-accent-ink text-accent hover:bg-transparent hover:text-accent-ink"
             >
               {en ? "Contact me" : "Hubungi saya"}
             </Link>

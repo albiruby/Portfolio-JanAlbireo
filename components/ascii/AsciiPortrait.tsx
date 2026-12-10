@@ -12,8 +12,8 @@ import {
 
 // The portrait is a printed plate: dark ink on paper in both themes, so the dark hair
 // and shirt that carry the likeness stay dense. Inverting for dark mode produced a weak negative.
-const PLATE_INK = "#121211";
-const PLATE_ACCENT = "#c22f17";
+const PLATE_INK = "#000000";
+const PLATE_ACCENT = "#ff5d73";
 
 // Sparse to dense. Index 0 is blank paper.
 const RAMP = " .'`,:;-~=+*cxoa#%&$@";
@@ -84,7 +84,7 @@ export function AsciiPortrait({
     let revealStart = 0;
     const reduced = prefersReducedMotion();
     const pointer = { x: -9999, y: -9999, active: false };
-    const fontFamily = readCssVar("--font-code", canvas) || "monospace";
+    const fontFamily = readCssVar("--nf-mono", canvas) || "monospace";
     const ink = PLATE_INK;
     const accent = PLATE_ACCENT;
 
@@ -238,7 +238,7 @@ export function AsciiPortrait({
   }, [src, focusX, focusY, fontSize, gamma, zoom, sharpness, vignette]);
 
   return (
-    <div ref={wrapRef} className={`relative h-full w-full bg-[#f4f2ec] ${className}`}>
+    <div ref={wrapRef} className={`relative h-full w-full bg-white ${className}`}>
       <canvas ref={canvasRef} role="img" aria-label={alt} className="absolute inset-0" />
       {!ready && (
         <p className="meta absolute inset-0 flex items-center justify-center text-[#5e5c56]" aria-hidden="true">

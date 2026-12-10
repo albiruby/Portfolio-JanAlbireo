@@ -1,20 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { Instrument_Serif, Montserrat, Pixelify_Sans, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/Providers";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// Montserrat: geometric body text, wide enough to sit under a condensed serif display.
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--nf-body", display: "swap" });
+// Pixelify Sans: the bitmap voice for numbers, clock and seal, matching the 1-bit icons.
+const pixel = Pixelify_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--nf-pixel",
+  display: "swap",
+});
 const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--nf-serif",
   display: "swap",
 });
-const plexMono = IBM_Plex_Mono({
+// Roboto Mono: catalogue-style meta labels.
+const robotoMono = Roboto_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-code",
+  variable: "--nf-mono",
   display: "swap",
 });
 
@@ -53,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="w-full overflow-x-clip scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${geist.variable} ${serif.variable} ${plexMono.variable} min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased`}
+        className={`${montserrat.variable} ${serif.variable} ${robotoMono.variable} ${pixel.variable} min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased`}
         suppressHydrationWarning
       >
         <AppProviders>{children}</AppProviders>

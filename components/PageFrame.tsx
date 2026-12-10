@@ -2,6 +2,7 @@
 
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { RegistrationCursor } from "./ascii/RegistrationCursor";
 
 export function PageFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export function PageFrame({ children }: { children: React.ReactNode }) {
       <Header />
       <main>{children}</main>
       <Footer />
+      <RegistrationCursor />
     </div>
   );
 }

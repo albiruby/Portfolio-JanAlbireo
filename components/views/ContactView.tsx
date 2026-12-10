@@ -45,7 +45,7 @@ export function ContactView() {
             <p className="meta text-muted">{t.contact.directEmail}</p>
             <a
               href={`mailto:${EMAIL}`}
-              className="display mt-3 block text-[clamp(1.75rem,4vw,3.4rem)] leading-[1.05] [overflow-wrap:anywhere] underline decoration-1 underline-offset-[0.12em] transition-colors hover:text-accent"
+              className="display mt-1 block py-2 text-[clamp(1.75rem,4vw,3.4rem)] leading-[1.05] [overflow-wrap:anywhere] underline decoration-1 underline-offset-[0.12em] transition-colors hover:text-accent"
             >
               {/* Prefer breaking before the @ rather than mid-word on narrow screens. */}
               {EMAIL.split("@")[0]}
@@ -79,7 +79,7 @@ export function ContactView() {
                     {...(ch.external ? { target: "_blank", rel: "noreferrer" } : {})}
                     className="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-ink py-5 transition-colors hover:bg-ink hover:text-paper"
                   >
-                    <span className="meta pl-1 text-muted group-hover:text-paper/70">
+                    <span className="font-pixel pl-1 text-lg text-muted group-hover:text-paper/70">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span>

@@ -25,14 +25,16 @@ export function ProjectCard({ project, index, lang }: ProjectCardProps) {
       className="group flex h-full flex-col border border-ink bg-surface transition-shadow duration-200 hover:shadow-[6px_6px_0_0_var(--accent)] focus-visible:shadow-[6px_6px_0_0_var(--accent)]"
     >
       <div className="flex items-center justify-between gap-3 border-b border-ink px-3 py-2">
-        <span className="meta text-ink">No. {String(index + 1).padStart(2, "0")}</span>
+        <span className="meta flex items-baseline gap-1 text-ink">
+          No.<span className="font-pixel text-sm leading-none">{String(index + 1).padStart(2, "0")}</span>
+        </span>
         <span className="meta flex items-center gap-1.5 text-muted">
           <BitmapIcon name={visual.icon} className="h-3 w-3 text-accent" />
           {visual.medium}
         </span>
       </div>
 
-      <div className="relative aspect-[4/3] w-full border-b border-ink">
+      <div className="relative aspect-[16/9] w-full border-b border-ink">
         <HalftoneImage
           src={project.image}
           alt={c.title}

@@ -49,7 +49,7 @@ export function SkillsView() {
               className="grid gap-4 border-b border-ink py-7 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] md:gap-10"
             >
               <div className="flex items-start gap-4">
-                <span className="display text-4xl text-accent sm:text-5xl">{String(idx + 1).padStart(2, "0")}</span>
+                <span className="font-pixel text-4xl leading-none text-accent sm:text-5xl">{String(idx + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="display-sm text-[1.8rem] sm:text-[2.1rem]">{cat.name}</h3>
                   <p className="meta mt-1 flex items-center gap-2 text-muted">

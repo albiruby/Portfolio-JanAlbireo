@@ -2,16 +2,42 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useAppContext } from "./Providers";
 import { content } from "@/lib/i18n";
 import { CV_URL, NAV } from "@/lib/site";
+import { LocalClock } from "./ascii/LocalClock";
 import { ScrambleText } from "./ascii/ScrambleText";
+import { ScrollProgress } from "./ascii/ScrollProgress";
+import { CommandPalette, OPEN_PALETTE_EVENT } from "./CommandPalette";
 
 export function Header() {
   const { lang, theme, toggleLang, toggleTheme } = useAppContext();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  // Ctrl/Cmd+K anywhere, or "/" when not typing, opens the index.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest("input, textarea, [contenteditable=true]");
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      } else if (e.key === "/" && !typing) {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    const onOpen = () => setPaletteOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
+    };
+  }, []);
   const pathname = usePathname();
   const t = content[lang];
   const en = lang === "en";
@@ -28,7 +54,9 @@ export function Header() {
       <div className="press-black bg-ink text-paper">
         <div className="mx-auto flex h-7 w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <p className="meta text-[10px]">PORTFOLIO 2026 / {en ? "INTERACTIVE MEDIA" : "MEDIA INTERAKTIF"}</p>
-          <p className="meta hidden text-[10px] sm:block">BOGOR · DEPOK · JAKARTA</p>
+          <p className="meta hidden items-center gap-2 text-[10px] sm:flex">
+            BOGOR · DEPOK · JAKARTA <span className="text-paper/40" aria-hidden="true">/</span> <LocalClock />
+          </p>
           <p className="meta hidden items-center gap-2 text-[10px] md:flex">
             <span className="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />
             {en ? "OPEN TO PROFESSIONAL COLLABORATION" : "TERBUKA UNTUK KOLABORASI PROFESIONAL"}
@@ -55,7 +83,7 @@ export function Header() {
                   active ? "bg-ink text-paper" : "text-muted hover:text-ink"
                 }`}
               >
-                <span className={active ? "text-paper/60" : "text-muted"} aria-hidden="true">
+                <span className={`font-pixel text-[13px] ${active ? "text-paper/60" : "text-muted"}`} aria-hidden="true">
                   {String(i).padStart(2, "0")}{" "}
                 </span>
                 <ScrambleText text={t.nav[item.labelKey].toUpperCase()} />
@@ -65,6 +93,14 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => setPaletteOpen(true)}
+            aria-label={en ? "Find anything (Ctrl+K)" : "Cari apa saja (Ctrl+K)"}
+            aria-haspopup="dialog"
+            className="label hidden h-8 items-center gap-2 border border-ink px-2.5 text-[10px] text-ink transition-colors hover:bg-ink hover:text-paper lg:flex"
+          >
+            {en ? "FIND" : "CARI"} <span className="font-pixel text-[12px] text-accent">/</span>
+          </button>
           <div className="flex items-center border border-ink">
             {(["en", "id"] as const).map((code) => (
               <button
@@ -118,7 +154,7 @@ export function Header() {
                   aria-current={active ? "page" : undefined}
                   className="flex items-baseline gap-4 border-b border-line py-3.5"
                 >
-                  <span className={`meta w-6 ${active ? "text-accent" : "text-muted"}`}>
+                  <span className={`font-pixel w-6 text-base ${active ? "text-accent" : "text-muted"}`}>
                     {String(i).padStart(2, "0")}
                   </span>
                   <span className={`display text-3xl ${active ? "text-ink" : "text-muted"}`}>
@@ -127,12 +163,23 @@ export function Header() {
                 </Link>
               );
             })}
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                setPaletteOpen(true);
+              }}
+              className="btn btn-outline mt-4 w-full"
+            >
+              {en ? "Find a page or project" : "Cari halaman atau proyek"}
+            </button>
             <a href={CV_URL} target="_blank" rel="noreferrer" className="btn btn-solid my-4 w-full">
               {t.nav.downloadCV} ↗
             </a>
           </nav>
         </div>
       )}
+      <ScrollProgress />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
     </header>
   );
 }

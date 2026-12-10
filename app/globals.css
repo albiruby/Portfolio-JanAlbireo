@@ -3,36 +3,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Print-room palette: warm newsprint, carbon ink, one vermilion accent.
+  Palette: black, white, charcoal #494949, grey #7c7a7a, bubblegum pink #ff5d73.
   Everything that looks like texture is built from dots, characters or grid cells.
 */
 :root {
-  --paper: #eeece5;
-  --surface: #f7f6f1;
-  --ink: #121211;
-  --muted: #5e5c56;
-  --line: #cbc7bc;
-  /* #c22f17 keeps small accent text at 4.78:1 on paper; cream text on it reads at 5.23:1. */
-  --accent: #c22f17;
-  --accent-ink: #f7f6f1;
-  --dot: rgba(18, 18, 17, 0.14);
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --ink: #000000;
+  --muted: #494949; /* charcoal: 8.97:1 on white */
+  --line: #7c7a7a; /* grey: rules and borders */
+  --accent: #ff5d73; /* bubblegum: fills, plates, marks */
+  --accent-ink: #000000; /* black on bubblegum: 7.06:1 */
+  /* Bubblegum is 2.97:1 on white, too light for small text; this deeper pink reads at 4.89:1. */
+  --accent-text: #d1334f;
+  --dot: rgba(0, 0, 0, 0.13);
 }
 
 .dark {
-  --paper: #0d0d0c;
-  --surface: #161614;
-  --ink: #ecebe4;
-  --muted: #a09d93;
-  --line: #2e2d2a;
-  --accent: #ff5536;
-  --accent-ink: #0d0d0c;
-  --dot: rgba(236, 235, 228, 0.12);
+  --paper: #000000;
+  --surface: #000000;
+  --ink: #ffffff;
+  --muted: #7c7a7a; /* grey: 4.8:1 on black */
+  --line: #494949;
+  --accent: #ff5d73; /* 7.06:1 on black, so text can use it directly */
+  --accent-ink: #000000;
+  --accent-text: #ff5d73;
+  --dot: rgba(255, 255, 255, 0.12);
+}
+
+/* Small pink text on white uses the deeper pink; on black plates the bubblegum stays. */
+html:not(.dark) .text-accent:not(.press-black, .press-black *),
+html:not(.dark) .hover\:text-accent:hover:not(.press-black, .press-black *) {
+  color: var(--accent-text);
 }
 
 @theme inline {
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-serif), "Times New Roman", serif;
-  --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--nf-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--nf-serif), "Times New Roman", serif;
+  --font-mono: var(--nf-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-pixel: var(--nf-pixel), var(--nf-mono), monospace;
 
   --color-paper: var(--paper);
   --color-surface: var(--surface);
@@ -70,7 +79,7 @@
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-text);
     outline-offset: 3px;
   }
 
@@ -92,7 +101,7 @@
 @layer components {
   /* Editorial serif headline. <em> inside switches to italic. */
   .display {
-    font-family: var(--font-display);
+    font-family: var(--nf-serif), "Times New Roman", serif;
     font-weight: 400;
     letter-spacing: -0.025em;
     line-height: 0.88;
@@ -104,14 +113,14 @@
   }
 
   .display-sm {
-    font-family: var(--font-display);
+    font-family: var(--nf-serif), "Times New Roman", serif;
     font-weight: 400;
     letter-spacing: -0.01em;
     line-height: 1.05;
   }
 
   .meta {
-    font-family: var(--font-mono);
+    font-family: var(--nf-mono), ui-monospace, monospace;
     font-weight: 400;
     font-size: 11px;
     line-height: 1.5;
@@ -120,7 +129,7 @@
   }
 
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--nf-mono), ui-monospace, monospace;
     font-weight: 500;
     font-size: 11px;
     line-height: 1.4;
@@ -136,7 +145,7 @@
     white-space: nowrap;
     border: 1px solid transparent;
     padding: 0.9rem 1.25rem;
-    font-family: var(--font-mono);
+    font-family: var(--nf-mono), ui-monospace, monospace;
     font-weight: 500;
     font-size: 11px;
     letter-spacing: 0.1em;
@@ -175,7 +184,7 @@
     align-items: center;
     border: 1px solid var(--line);
     padding: 0.35rem 0.55rem;
-    font-family: var(--font-mono);
+    font-family: var(--nf-mono), ui-monospace, monospace;
     font-size: 10px;
     line-height: 1.2;
     letter-spacing: 0.08em;
@@ -186,8 +195,9 @@
   /* Press-black blocks (masthead strip, footer) stay black in both themes, so dark mode
      never flips them into a bright slab. */
   .press-black {
-    --ink: #121211;
-    --paper: #eeece5;
+    --ink: #000000;
+    --paper: #ffffff;
+    --muted: #7c7a7a;
   }
 
   .dark footer.press-black {
@@ -198,6 +208,85 @@
   .dot-field {
     background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
     background-size: 7px 7px;
+  }
+
+  /* Second plate of a misregistered heading: every glyph in one flat plate colour. */
+  .misreg-ghost,
+  .misreg-ghost * {
+    color: var(--accent) !important;
+  }
+  .misreg-ghost {
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+  }
+  .dark .misreg-ghost {
+    mix-blend-mode: screen;
+    opacity: 0.4;
+  }
+
+  /* Registration mark cursor: a ring with crosshair hairlines, centred on the pointer. */
+  .reg-mark-inner {
+    position: absolute;
+    left: -14px;
+    top: -14px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--accent);
+    border-radius: 9999px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) center / 1px 44px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) center / 44px 1px no-repeat;
+    overflow: visible;
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+  }
+  .reg-mark[data-hot="1"] .reg-mark-inner {
+    transform: scale(1.7) rotate(45deg);
+  }
+
+  /* ASCII rules type themselves across in character-sized steps. */
+  .rule-type {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 900ms steps(48, end);
+  }
+  .rule-type[data-typed="true"] {
+    clip-path: inset(0 0 0 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rule-type {
+      clip-path: none;
+      transition: none;
+    }
+  }
+
+  /* Printer's crop marks just outside an element's corners: marks the plate as a print. */
+  .crop-marks::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    pointer-events: none;
+    --c: var(--muted);
+    background:
+      linear-gradient(var(--c), var(--c)) left top / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) left top / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) right top / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) right top / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) left bottom / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) left bottom / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) right bottom / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) right bottom / 1px 9px no-repeat;
+  }
+
+  /* Fine print screen laid over cover photos: texture only, the photo stays readable. */
+  .print-screen {
+    background-image: radial-gradient(rgba(0, 0, 0, 0.5) 0.7px, transparent 1.1px);
+    background-size: 4px 4px;
+    mix-blend-mode: multiply;
+    opacity: 0.35;
+    transition: opacity 300ms ease-out;
+  }
+  .group:hover .print-screen,
+  .group:focus-visible .print-screen {
+    opacity: 0;
   }
 
   .dot-field-accent {
@@ -216,4 +305,45 @@
         no-repeat;
   }
 
+}
+
+/* Printing the portfolio gives a clean paper copy: ink on white, no chrome or effects. */
+@media print {
+  :root,
+  .dark {
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --ink: #000000;
+    --muted: #333333;
+    --line: #999999;
+  }
+  /* Only the site header and footer; page title headers stay in the copy. */
+  header.sticky,
+  footer,
+  .reg-mark,
+  canvas,
+  .print-screen,
+  [role="group"],
+  .btn {
+    display: none !important;
+  }
+  .dot-field,
+  .dot-field-accent {
+    background-image: none !important;
+  }
+  .bg-accent {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  section,
+  article,
+  li,
+  figure {
+    break-inside: avoid;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9px;
+    word-break: break-all;
+  }
 }
