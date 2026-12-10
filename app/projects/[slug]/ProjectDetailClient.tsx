@@ -2,524 +2,460 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, RefreshCcw, Maximize, ArrowUpRight } from "lucide-react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, RefreshCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { PageFrame } from "@/components/PageFrame";
+import { ProjectCard } from "@/components/ProjectCard";
 import { useAppContext } from "@/components/Providers";
+import { AsciiRule } from "@/components/ascii/AsciiRule";
+import { BitmapIcon } from "@/components/ascii/BitmapIcon";
+import { projectVisual } from "@/lib/project-visuals";
 import { projectsData } from "@/lib/projects-data";
-import { useEffect, useState } from "react";
-import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
-type Project = typeof projectsData[0];
+type Project = (typeof projectsData)[number];
 
-export function ProjectDetailClient({ project, relatedProjects }: { project: Project; relatedProjects: Project[] }) {
+const DICT = {
+  en: {
+    back: "All work",
+    role: "Role",
+    period: "Period",
+    category: "Category",
+    status: "Status",
+    tools: "Tools & tech",
+    related: "More work",
+    overview: "Overview",
+    context: "Context",
+    contribution: "Contribution",
+    keyFeatures: "Key features",
+    process: "Process",
+    gallery: "Plates",
+    outcome: "Outcome",
+    learning: "Learning",
+    specs: "Spec sheet",
+    play: "Play on Roblox",
+    visit: "Visit live site",
+    openPlate: "Open plate",
+    plate: "Plate",
+  },
+  id: {
+    back: "Semua karya",
+    role: "Peran",
+    period: "Periode",
+    category: "Kategori",
+    status: "Status",
+    tools: "Alat & teknologi",
+    related: "Karya lainnya",
+    overview: "Ringkasan",
+    context: "Konteks",
+    contribution: "Kontribusi",
+    keyFeatures: "Fitur utama",
+    process: "Proses",
+    gallery: "Pelat",
+    outcome: "Hasil",
+    learning: "Pembelajaran",
+    specs: "Lembar spesifikasi",
+    play: "Main di Roblox",
+    visit: "Kunjungi situs",
+    openPlate: "Buka pelat",
+    plate: "Pelat",
+  },
+} as const;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function ProjectDetailClient({
+  project,
+  relatedProjects,
+}: {
+  project: Project;
+  relatedProjects: Project[];
+}) {
   const { lang } = useAppContext();
-  const [mounted, setMounted] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [current, setCurrent] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState(0);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const galleryLen =
-      project.gallery && project.gallery.length > 0 ? project.gallery.length : 1;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setLightboxOpen(false);
-        document.body.style.overflow = "";
-      } else if (event.key === "ArrowRight") {
-        setLightboxIndex((prev) => (prev + 1) % galleryLen);
-      } else if (event.key === "ArrowLeft") {
-        setLightboxIndex((prev) => (prev - 1 + galleryLen) % galleryLen);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen, project.gallery]);
-
-  if (!mounted) {
-    return <div className="min-h-screen bg-paper" />;
-  }
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const c = project.content[lang];
-  const tags = project.tags[lang];
-  const gallery = project.gallery && project.gallery.length > 0 ? project.gallery : [project.image];
+  const t = DICT[lang];
+  const visual = projectVisual(project.slug);
+  const gallery: readonly string[] =
+    project.gallery && project.gallery.length > 0 ? project.gallery : [project.image];
+  const fileNo = pad(projectsData.findIndex((p) => p.id === project.id) + 1);
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % gallery.length);
+  const step = (delta: number) => setCurrent((prev) => (prev + delta + gallery.length) % gallery.length);
+
+  const closeLightbox = useCallback(() => {
+    setLightbox(null);
+    openerRef.current?.focus();
+  }, []);
+
+  const openLightbox = (index: number, opener: HTMLElement) => {
+    openerRef.current = opener;
+    setLightbox(index);
   };
 
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe) {
-      nextImage();
-    } else if (isRightSwipe) {
-      prevImage();
-    }
-  };
-
-  const openLightbox = (index: number) => {
-    setLightboxIndex(index);
-    setLightboxOpen(true);
-    // eslint-disable-next-line react-hooks/immutability
+  // Lightbox: lock page scroll, focus the close control, keyboard navigation.
+  useEffect(() => {
+    if (lightbox === null) return;
+    const len = gallery.length;
     document.body.style.overflow = "hidden";
-  };
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeLightbox();
+      else if (event.key === "ArrowRight") setLightbox((i) => (i === null ? i : (i + 1) % len));
+      else if (event.key === "ArrowLeft") setLightbox((i) => (i === null ? i : (i - 1 + len) % len));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightbox, gallery.length, closeLightbox]);
 
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-    document.body.style.overflow = "";
-  };
+  const sections: { title: string; body?: string | readonly string[] }[] = [
+    { title: t.overview, body: c.overview },
+    { title: t.context, body: "context" in c ? c.context : undefined },
+    { title: t.contribution, body: "contribution" in c ? c.contribution : undefined },
+    { title: t.keyFeatures, body: "keyFeatures" in c ? c.keyFeatures : undefined },
+    { title: t.process, body: "process" in c ? c.process : undefined },
+  ];
+  const closing: { title: string; body?: string | readonly string[] }[] = [
+    { title: t.outcome, body: "outcome" in c ? c.outcome : undefined },
+    { title: t.learning, body: "learning" in c ? c.learning : undefined },
+  ];
 
-  const nextLightboxImage = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setLightboxIndex((prev) => (prev + 1) % gallery.length);
-  };
-
-  const prevLightboxImage = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setLightboxIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
-  };
-
-  const dict = {
-    en: {
-      back: "Back to complete work",
-      role: "Role",
-      period: "Period",
-      category: "Category",
-      status: "Status",
-      related: "Related Projects",
-      overview: "Overview",
-      context: "Context",
-      contribution: "Contribution",
-      keyFeatures: "Key Features",
-      process: "Process",
-      tools: "Tools & Tech",
-      outcome: "Outcome",
-      learning: "Learning",
-      viewCase: "View case study →"
-    },
-    id: {
-      back: "Kembali ke semua karya",
-      role: "Peran",
-      period: "Periode",
-      category: "Kategori",
-      status: "Status",
-      related: "Proyek Terkait",
-      overview: "Ringkasan",
-      context: "Konteks",
-      contribution: "Kontribusi",
-      keyFeatures: "Fitur Utama",
-      process: "Proses",
-      tools: "Alat & Teknologi",
-      outcome: "Hasil",
-      learning: "Pembelajaran",
-      viewCase: "Lihat detail proyek →"
-    }
-  };
-
-  const t = dict[lang];
-
-  const renderSection = (title: string, content?: string | string[]) => {
-    if (!content) return null;
+  let sectionNo = 0;
+  const renderSection = ({ title, body }: { title: string; body?: string | readonly string[] }) => {
+    if (!body || (Array.isArray(body) && body.length === 0)) return null;
+    sectionNo += 1;
     return (
-      <div className="mb-10">
-        <h3 className="display-sm text-base sm:text-lg text-ink uppercase pb-2 border-b border-line mb-4 flex items-center justify-between">
-          <span>{title}</span>
-          <span className="w-2 h-2 rounded-full bg-accent" />
-        </h3>
-        {Array.isArray(content) ? (
-          <ul className="space-y-2.5 text-sm sm:text-base text-muted leading-relaxed">
-            {content.map((item, i) => (
-              <li key={i} className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 bg-accent mt-2 shrink-0 rounded-full" />
+      <section key={title} className="grid gap-3 border-t border-ink py-8 md:grid-cols-[180px_minmax(0,1fr)] md:gap-8">
+        <h2 className="meta text-ink">
+          <span className="text-accent">§{pad(sectionNo)}</span> {title}
+        </h2>
+        {Array.isArray(body) ? (
+          <ul className="space-y-2.5 text-[15px] leading-relaxed text-muted sm:text-base">
+            {body.map((item, i) => (
+              <li key={i} className="grid grid-cols-[1.25rem_1fr]">
+                <span className="meta pt-1 text-accent" aria-hidden="true">
+                  +
+                </span>
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="text-sm sm:text-base text-muted leading-relaxed whitespace-pre-wrap">
-            {content}
-          </div>
+          <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-muted sm:text-base">
+            {body as string}
+          </p>
         )}
-      </div>
+      </section>
     );
   };
 
-  return (
-    <div className="min-h-screen w-full bg-paper font-sans text-ink selection:bg-accent selection:text-accent-ink">
-      <Header />
+  const imageFocus = { objectPosition: `${visual.focusX * 100}% ${visual.focusY * 100}%` };
+  const link = "link" in project ? project.link : undefined;
 
-      <main className="pb-20">
-        {/* Top Breadcrumb & Presentation Bar */}
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 border-b border-line flex items-center justify-between">
-          <Link
-            href="/projects"
-            className="meta inline-flex items-center gap-2 text-ink font-bold hover:underline group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+  return (
+    <PageFrame>
+      {/* Slug line */}
+      <div className="border-b border-ink">
+        <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <Link href="/projects" className="label inline-flex min-h-11 items-center gap-2 text-ink hover:text-accent">
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {t.back}
           </Link>
-          <span className="meta text-muted hidden sm:inline">
-            ARCHIVE // {project.slug.toUpperCase()}
+          <span className="meta hidden text-muted sm:inline">
+            FILE NO. {fileNo} / {project.slug.toUpperCase()}
           </span>
         </div>
+      </div>
 
-        {/* Hero Title */}
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 pt-10 pb-8 border-b border-line">
-          <div className="max-w-4xl space-y-3">
-            <span className="meta text-ink font-bold block">
-              {c.category} · {c.period}
-            </span>
-            <h1 className="display text-4xl sm:text-5xl md:text-6xl text-ink leading-[0.88]">
-              {c.title}
-            </h1>
-            <p className="text-lg sm:text-xl text-muted font-normal pt-1">
-              {c.subtitle}
-            </p>
-          </div>
+      {/* Title */}
+      <header className="dot-field border-b border-ink">
+        <div className="mx-auto w-full max-w-[1400px] px-5 pt-10 pb-10 sm:px-8 md:pt-14 lg:px-12">
+          <p className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink">
+            <BitmapIcon name={visual.icon} className="h-3.5 w-3.5 text-accent" />
+            <span>{visual.medium}</span>
+            <span className="text-muted">/</span>
+            <span>{c.category}</span>
+            <span className="text-muted">/</span>
+            <span>{c.period}</span>
+          </p>
+          <h1 className="display mt-6 max-w-[14ch] text-[clamp(3.2rem,9vw,8rem)]">{c.title}</h1>
+          <p className="mt-5 max-w-[56ch] text-lg leading-snug text-muted sm:text-xl">{c.subtitle}</p>
         </div>
+      </header>
 
-        {/* Hero Image Carousel - Full Vivid Color */}
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-10 border-b border-line">
+      {/* Carousel */}
+      <section
+        aria-roledescription="carousel"
+        aria-label={`${c.title}, ${t.gallery}`}
+        className="mx-auto w-full max-w-[1400px] px-5 py-10 sm:px-8 lg:px-12"
+      >
+        <div className="border border-ink bg-surface">
+          <div className="flex items-center justify-between gap-3 border-b border-ink px-3 py-2">
+            <span className="meta text-ink" aria-live="polite">
+              {t.plate.toUpperCase()} {pad(current + 1)} / {pad(gallery.length)}
+            </span>
+            {gallery.length > 1 && (
+              <div className="flex">
+                <button
+                  onClick={() => step(-1)}
+                  aria-label="Previous image"
+                  className="flex h-11 w-11 items-center justify-center border border-ink text-ink transition-colors hover:bg-ink hover:text-paper"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  onClick={() => step(1)}
+                  aria-label="Next image"
+                  className="-ml-px flex h-11 w-11 items-center justify-center border border-ink text-ink transition-colors hover:bg-ink hover:text-paper"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+
           <div
-            className="w-full aspect-video sm:aspect-[21/9] bg-surface border border-line overflow-hidden relative group"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
+            className="relative aspect-video w-full overflow-hidden sm:aspect-[21/9]"
+            onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchStart === null) return;
+              const distance = touchStart - e.changedTouches[0].clientX;
+              if (distance > 50) step(1);
+              else if (distance < -50) step(-1);
+              setTouchStart(null);
+            }}
           >
             <div
-              className="flex w-full h-full transition-transform duration-500 ease-out"
-              style={{ transform: `translateX(-${currentImageIndex * 100}%)` }}
+              className="flex h-full w-full transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${current * 100}%)` }}
             >
               {gallery.map((img, idx) => (
-                <div
-                  key={idx}
-                  className="w-full h-full shrink-0 relative cursor-pointer"
-                  onClick={() => openLightbox(idx)}
+                <button
+                  key={img}
+                  type="button"
+                  onClick={(e) => openLightbox(idx, e.currentTarget)}
+                  aria-label={`${t.openPlate} ${idx + 1}`}
+                  tabIndex={idx === current ? 0 : -1}
+                  className="relative h-full w-full shrink-0 cursor-zoom-in"
                 >
                   <Image
                     src={img}
-                    alt={`${c.title} - Plate ${idx + 1}`}
+                    alt={`${c.title}, ${t.plate.toLowerCase()} ${idx + 1}`}
                     fill
-                    className={`object-cover ${
-                      ["trackstudio-tracklabid", "university-website-redesign-android-app", "runcard-studio"].includes(project.slug) && idx === 0
-                        ? "object-left"
-                        : "object-center"
-                    }`}
-                    referrerPolicy="no-referrer"
+                    sizes="(min-width: 1400px) 1300px, 100vw"
                     priority={idx === 0}
+                    className="object-cover"
+                    style={idx === 0 ? imageFocus : undefined}
                   />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                    <Maximize className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" />
-                  </div>
-                </div>
+                </button>
               ))}
             </div>
+          </div>
 
-            {/* Navigation Arrows */}
-            {gallery.length > 1 && (
-              <>
+          {gallery.length > 1 && (
+            <div className="flex gap-px overflow-x-auto border-t border-ink bg-ink">
+              {gallery.map((img, idx) => (
                 <button
-                  onClick={prevImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-line bg-surface/90 text-ink hover:bg-ink hover:text-paper transition-colors opacity-0 group-hover:opacity-100 rounded-none"
-                  aria-label="Previous image"
+                  key={img}
+                  type="button"
+                  onClick={() => setCurrent(idx)}
+                  aria-label={`${t.plate} ${idx + 1}`}
+                  aria-current={idx === current ? "true" : undefined}
+                  className={`relative h-16 w-24 shrink-0 bg-surface transition-opacity sm:h-20 sm:w-32 ${
+                    idx === current ? "opacity-100" : "opacity-45 hover:opacity-80"
+                  }`}
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <Image src={img} alt="" fill sizes="128px" className="object-cover" />
+                  {idx === current && (
+                    <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" aria-hidden="true" />
+                  )}
                 </button>
-                <button
-                  onClick={nextImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-line bg-surface/90 text-ink hover:bg-ink hover:text-paper transition-colors opacity-0 group-hover:opacity-100 rounded-none"
-                  aria-label="Next image"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
-                {/* Counter Tag */}
-                <div className="absolute bottom-4 left-4 meta border border-line bg-surface/95 px-3 py-1.5 text-ink font-bold rounded-none">
-                  PLATE {currentImageIndex + 1} / {gallery.length}
+      {/* Body */}
+      <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-5 pb-20 sm:px-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14 lg:px-12">
+        <aside>
+          <div className="border border-ink bg-surface lg:sticky lg:top-28">
+            <p className="meta border-b border-ink px-4 py-2 text-ink">{t.specs}</p>
+            <dl className="px-4">
+              {[
+                { k: t.role, v: c.role },
+                { k: t.category, v: c.category },
+                { k: t.period, v: c.period },
+                { k: t.status, v: c.status },
+              ].map((row) => (
+                <div key={row.k} className="border-b border-dashed border-line py-3 last:border-b-0">
+                  <dt className="meta text-muted">{row.k}</dt>
+                  <dd className="mt-1 text-sm leading-snug text-ink">{row.v}</dd>
                 </div>
-              </>
+              ))}
+            </dl>
+            <div className="border-t border-ink px-4 py-4">
+              <p className="meta mb-2 text-muted">{t.tools}</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {project.tags[lang].map((tag) => (
+                  <li key={tag} className="chip">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {link && (
+              <div className="border-t border-ink p-4">
+                <a href={link} target="_blank" rel="noreferrer" className="btn btn-solid w-full">
+                  {link.includes("roblox.com") ? t.play : t.visit} ↗
+                </a>
+              </div>
             )}
           </div>
-        </div>
+        </aside>
 
-        {/* Content Layout (Metadata Left, Details Right) */}
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 grid lg:grid-cols-[1fr_2.4fr] gap-12 lg:gap-16">
-          {/* Metadata Sidebar */}
-          <div>
-            <div className="sticky top-28 space-y-6 border border-line p-6 bg-surface">
-              <span className="meta text-ink font-bold block border-b border-line pb-2">
-                PROJECT METRICS
-              </span>
+        <article>
+          {sections.map(renderSection)}
 
-              <div>
-                <p className="meta text-muted mb-1">{t.role}</p>
-                <p className="display-sm text-base text-ink">{c.role}</p>
-              </div>
-
-              <div>
-                <p className="meta text-muted mb-1">{t.category}</p>
-                <p className="display-sm text-base text-ink">{c.category}</p>
-              </div>
-
-              <div>
-                <p className="meta text-muted mb-1">{t.period}</p>
-                <p className="display-sm text-base text-ink">{c.period}</p>
-              </div>
-
-              <div>
-                <p className="meta text-muted mb-1">{t.status}</p>
-                <span className="meta border border-line bg-surface px-2.5 py-0.5 text-ink font-bold inline-block mt-1 rounded-none">
-                  {c.status}
-                </span>
-              </div>
-
-              {"link" in project && project.link && (
-                <div className="pt-2 border-t border-line">
-                  <p className="meta text-ink font-bold mb-2">EXPERIENCE LINK</p>
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-solid w-full text-center"
-                  >
-                    <span>
-                      {project.link.includes("roblox.com")
-                        ? "PLAY EXPERIENCE"
-                        : "VISIT PROJECT"}
-                    </span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-line">
-                <p className="meta text-muted mb-2">{t.tools}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {tags.map((tag, i) => (
-                    <span
-                      key={i}
-                      className="meta px-2.5 py-1 border border-line bg-surface text-muted text-[10px] rounded-none font-semibold"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Main Content Area */}
-          <div>
-            <h2 className="sr-only">{lang === "en" ? "Project details" : "Detail proyek"}</h2>
-            {renderSection(t.overview, c.overview)}
-            {renderSection(t.context, c.context)}
-            {renderSection(t.contribution, c.contribution)}
-            {renderSection(t.keyFeatures, c.keyFeatures)}
-            {renderSection(t.process, c.process)}
-
-            {/* Gallery Grid - Full Color */}
-            {project.gallery && project.gallery.length > 0 && (
-              <div className="mb-12">
-                <h3 className="display-sm text-base sm:text-lg text-ink uppercase pb-2 border-b border-line mb-4 flex items-center justify-between">
-                  <span>GALLERY PLATES</span>
-                  <span className="w-2 h-2 rounded-full bg-accent" />
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {project.gallery.map((img, i) => (
-                    <div
-                      key={i}
-                      className="relative aspect-video border border-line bg-surface overflow-hidden cursor-pointer group hover:border-ink transition-colors"
-                      onClick={() => openLightbox(i)}
+          {project.gallery && project.gallery.length > 1 && (
+            <section className="grid gap-3 border-t border-ink py-8 md:grid-cols-[180px_minmax(0,1fr)] md:gap-8">
+              <h2 className="meta text-ink">
+                <span className="text-accent">§{pad(++sectionNo)}</span> {t.gallery}
+              </h2>
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {project.gallery.map((img, i) => (
+                  <li key={img}>
+                    <button
+                      type="button"
+                      onClick={(e) => openLightbox(i, e.currentTarget)}
+                      aria-label={`${t.openPlate} ${i + 1}`}
+                      className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden border border-ink bg-surface"
                     >
                       <Image
                         src={img}
-                        alt="Project plate"
+                        alt=""
                         fill
-                        className={`object-cover group-hover:scale-105 transition-transform duration-500 ${
-                          ["trackstudio-tracklabid", "university-website-redesign-android-app", "runcard-studio"].includes(project.slug) && i === 0
-                            ? "object-left"
-                            : "object-center"
-                        }`}
-                        referrerPolicy="no-referrer"
+                        sizes="(min-width: 1024px) 35vw, 92vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                        <Maximize className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {renderSection(t.outcome, c.outcome)}
-            {renderSection(t.learning, c.learning)}
-          </div>
-        </div>
-      </main>
-
-      {/* Related Projects - Full Color */}
-      {relatedProjects.length > 0 && (
-        <section className="bg-surface py-16 md:py-20 border-t border-line">
-          <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12">
-            <div className="flex items-center justify-between pb-3 mb-8 border-b border-line">
-              <span className="meta text-ink font-bold">
-                {t.related}
-              </span>
-              <span className="meta text-muted">
-                EXPLORE MORE
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedProjects.map((rp) => {
-                const rpC = rp.content[lang];
-                return (
-                  <Link
-                    href={`/projects/${rp.slug}`}
-                    key={rp.id}
-                    className="group flex flex-col border border-line bg-surface hover:border-ink transition-colors"
-                  >
-                    <div className="relative aspect-[16/10] w-full bg-surface overflow-hidden border-b border-line">
-                      <Image
-                        src={rp.image}
-                        alt={rpC.title}
-                        fill
-                        className={`object-cover transition duration-700 ease-out group-hover:scale-105 ${
-                          ["trackstudio-tracklabid", "university-website-redesign-android-app", "runcard-studio"].includes(rp.slug)
-                            ? "object-left"
-                            : "object-center"
-                        }`}
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                    <div className="p-5 flex flex-col flex-1">
-                      <p className="meta text-muted text-[10px] mb-1">
-                        {rpC.category}
-                      </p>
-                      <h3 className="display-sm text-lg text-ink line-clamp-2 leading-snug mb-3 group-hover:underline transition-colors">
-                        {rpC.title}
-                      </h3>
-                      <span className="mt-auto meta text-ink font-bold inline-flex items-center gap-1 group-hover:underline">
-                        {t.viewCase}
+                      <span className="meta absolute top-0 left-0 bg-ink px-2 py-1 text-paper">
+                        {pad(i + 1)}
                       </span>
-                    </div>
-                  </Link>
-                );
-              })}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {closing.map(renderSection)}
+          <AsciiRule className="text-line" />
+        </article>
+      </div>
+
+      {relatedProjects.length > 0 && (
+        <section className="dot-field border-t border-ink">
+          <div className="mx-auto w-full max-w-[1400px] px-5 py-16 sm:px-8 md:py-20 lg:px-12">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <h2 className="display text-[clamp(2.6rem,6vw,4.5rem)]">{t.related}</h2>
+              <Link href="/projects" className="label inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline">
+                {t.back}
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedProjects.map((rp) => (
+                <ProjectCard
+                  key={rp.id}
+                  project={rp}
+                  index={projectsData.findIndex((p) => p.id === rp.id)}
+                  lang={lang}
+                />
+              ))}
             </div>
           </div>
         </section>
       )}
 
-      <Footer />
-
-      {/* Lightbox Modal */}
-      {lightboxOpen && (
+      {lightbox !== null && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95"
+          className="fixed inset-0 z-[100] bg-black/95"
           role="dialog"
           aria-modal="true"
-          aria-label="Project image viewer"
+          aria-label={`${c.title}, ${t.plate.toLowerCase()} ${lightbox + 1}`}
         >
-          {/* Top Controls */}
-          <div className="absolute top-0 left-0 w-full p-4 flex items-center justify-between z-[110]">
-            <div className="meta text-white text-xs opacity-75">
-              PLATE {lightboxIndex + 1} / {gallery.length}
-            </div>
+          <div className="absolute top-0 left-0 z-[110] flex w-full items-center justify-between p-4">
+            <p className="meta text-white/80">
+              {t.plate.toUpperCase()} {pad(lightbox + 1)} / {pad(gallery.length)}
+            </p>
             <button
+              ref={closeRef}
               onClick={closeLightbox}
-              className="p-2 text-white/70 hover:text-white border border-white/20 hover:border-white transition-colors"
-              aria-label="Close lightbox"
+              className="flex h-11 w-11 items-center justify-center border border-white/30 text-white transition-colors hover:border-white"
+              aria-label="Close image viewer"
             >
-              <X className="w-6 h-6" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <TransformWrapper
-            initialScale={1}
-            minScale={1}
-            maxScale={4}
-            centerOnInit
-            centerZoomedOut
-          >
+          <TransformWrapper key={lightbox} initialScale={1} minScale={1} maxScale={4} centerOnInit centerZoomedOut>
             {({ zoomIn, zoomOut, resetTransform }) => (
               <>
-                {/* Bottom Zoom Controls */}
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 px-4 py-2 bg-black/70 border border-white/20 z-[110]">
-                  <button onClick={() => zoomOut()} className="p-2 text-white/80 hover:text-white transition-colors" aria-label="Zoom out">
-                    <ZoomOut className="w-5 h-5" />
+                <div className="absolute bottom-6 left-1/2 z-[110] flex -translate-x-1/2 items-center border border-white/30 bg-black/70">
+                  <button onClick={() => zoomOut()} className="flex h-11 w-11 items-center justify-center text-white/80 hover:text-white" aria-label="Zoom out">
+                    <ZoomOut className="h-5 w-5" aria-hidden="true" />
                   </button>
-                  <button onClick={() => resetTransform()} className="p-2 text-white/80 hover:text-white transition-colors" aria-label="Reset zoom">
-                    <RefreshCcw className="w-4 h-4" />
+                  <button onClick={() => resetTransform()} className="flex h-11 w-11 items-center justify-center text-white/80 hover:text-white" aria-label="Reset zoom">
+                    <RefreshCcw className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <button onClick={() => zoomIn()} className="p-2 text-white/80 hover:text-white transition-colors" aria-label="Zoom in">
-                    <ZoomIn className="w-5 h-5" />
+                  <button onClick={() => zoomIn()} className="flex h-11 w-11 items-center justify-center text-white/80 hover:text-white" aria-label="Zoom in">
+                    <ZoomIn className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
-
-                <div className="absolute inset-0 w-full h-full flex items-center justify-center text-center cursor-grab active:cursor-grabbing">
-                  <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div className="relative w-screen h-screen">
-                      <Image
-                        src={gallery[lightboxIndex]}
-                        alt="Enlarged view"
-                        fill
-                        className="object-contain"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  </TransformComponent>
-                </div>
+                <TransformComponent
+                  wrapperStyle={{ width: "100%", height: "100%" }}
+                  contentStyle={{ width: "100%", height: "100%" }}
+                >
+                  <div className="relative h-screen w-screen">
+                    <Image
+                      src={gallery[lightbox]}
+                      alt={`${c.title}, ${t.plate.toLowerCase()} ${lightbox + 1}`}
+                      fill
+                      sizes="100vw"
+                      className="object-contain"
+                    />
+                  </div>
+                </TransformComponent>
               </>
             )}
           </TransformWrapper>
 
-          {/* Navigation */}
           {gallery.length > 1 && (
             <>
               <button
-                onClick={prevLightboxImage}
-                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white border border-white/20 hover:border-white transition-colors z-[110]"
+                onClick={() => setLightbox((i) => (i === null ? i : (i - 1 + gallery.length) % gallery.length))}
+                className="absolute top-1/2 left-4 z-[110] flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-white/30 text-white transition-colors hover:border-white"
                 aria-label="Previous image"
               >
-                <ChevronLeft className="w-8 h-8" />
+                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
               </button>
               <button
-                onClick={nextLightboxImage}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/70 hover:text-white border border-white/20 hover:border-white transition-colors z-[110]"
+                onClick={() => setLightbox((i) => (i === null ? i : (i + 1) % gallery.length))}
+                className="absolute top-1/2 right-4 z-[110] flex h-12 w-12 -translate-y-1/2 items-center justify-center border border-white/30 text-white transition-colors hover:border-white"
                 aria-label="Next image"
               >
-                <ChevronRight className="w-8 h-8" />
+                <ChevronRight className="h-6 w-6" aria-hidden="true" />
               </button>
             </>
           )}
         </div>
       )}
-    </div>
+    </PageFrame>
   );
 }

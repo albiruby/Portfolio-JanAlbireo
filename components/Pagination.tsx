@@ -28,7 +28,7 @@ export function Pagination({
   return (
     <nav
       aria-label={en ? "Project pagination" : "Navigasi halaman proyek"}
-      className="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between"
+      className="mt-14 flex flex-col gap-4 border-t border-ink pt-6 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="meta text-muted">
         {en ? "SHOWING" : "MENAMPILKAN"} {pad(start)}-{pad(end)} / {pad(totalItems)}
@@ -39,12 +39,12 @@ export function Pagination({
           <Link
             href={navLink(page - 1)}
             rel="prev"
-            className="label border border-line px-3 py-2 transition-colors hover:border-ink"
+            className="label inline-flex min-h-11 items-center border border-ink px-4 transition-colors hover:bg-ink hover:text-paper"
           >
             &larr; {en ? "PREV" : "SEBELUM"}
           </Link>
         ) : (
-          <span className="label cursor-not-allowed border border-line px-3 py-2 text-muted/50" aria-disabled="true">
+          <span className="label inline-flex min-h-11 cursor-not-allowed items-center border border-line px-4 text-muted" aria-disabled="true">
             &larr; {en ? "PREV" : "SEBELUM"}
           </span>
         )}
@@ -54,10 +54,10 @@ export function Pagination({
             key={target}
             href={navLink(target)}
             aria-current={target === page ? "page" : undefined}
-            className={`meta border px-3 py-2 transition-colors ${
+            className={`meta inline-flex min-h-11 min-w-11 items-center justify-center border transition-colors ${
               target === page
                 ? "border-ink bg-ink text-paper"
-                : "border-line text-muted hover:border-ink hover:text-ink"
+                : "border-ink text-ink hover:bg-ink hover:text-paper"
             }`}
           >
             {pad(target)}
@@ -68,12 +68,12 @@ export function Pagination({
           <Link
             href={navLink(page + 1)}
             rel="next"
-            className="label border border-line px-3 py-2 transition-colors hover:border-ink"
+            className="label inline-flex min-h-11 items-center border border-ink px-4 transition-colors hover:bg-ink hover:text-paper"
           >
             {en ? "NEXT" : "BERIKUT"} &rarr;
           </Link>
         ) : (
-          <span className="label cursor-not-allowed border border-line px-3 py-2 text-muted/50" aria-disabled="true">
+          <span className="label inline-flex min-h-11 cursor-not-allowed items-center border border-line px-4 text-muted" aria-disabled="true">
             {en ? "NEXT" : "BERIKUT"} &rarr;
           </span>
         )}

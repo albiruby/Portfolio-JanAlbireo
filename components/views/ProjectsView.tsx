@@ -25,14 +25,25 @@ export function ProjectsView({ page }: { page: number }) {
     <PageFrame>
       <PageHeader
         index={en ? "01 / WORK" : "01 / KARYA"}
-        title={en ? "PROJECTS" : "KARYA"}
+        title={
+          en ? (
+            <>
+              The <em>work</em>
+            </>
+          ) : (
+            <>
+              Arsip <em>karya</em>
+            </>
+          )
+        }
+        icon="watch"
         description={t.work.subtitle}
         aside={`${String(total).padStart(2, "0")} ${en ? "PROJECTS" : "PROYEK"}`}
       />
 
       <section className="mx-auto w-full max-w-[1400px] px-5 py-12 sm:px-8 md:py-16 lg:px-12">
         <h2 className="sr-only">{en ? "Project archive" : "Arsip proyek"}</h2>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {items.map((project, i) => (
             <ProjectCard key={project.id} project={project} index={start + i} lang={lang} />
           ))}

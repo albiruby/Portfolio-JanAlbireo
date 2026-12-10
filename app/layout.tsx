@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat, Red_Hat_Display, Roboto_Mono } from "next/font/google";
+import { Geist, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/Providers";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const redHat = Red_Hat_Display({ subsets: ["latin"], variable: "--font-display", display: "swap" });
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-label", display: "swap" });
-const robotoMono = Roboto_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-code",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portfolio-jan-albireo.vercel.app"),
@@ -41,9 +51,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="w-full overflow-x-hidden scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="w-full overflow-x-clip scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${redHat.variable} ${montserrat.variable} ${robotoMono.variable} min-h-screen w-full overflow-x-hidden bg-paper font-sans text-ink antialiased`}
+        className={`${geist.variable} ${serif.variable} ${plexMono.variable} min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased`}
         suppressHydrationWarning
       >
         <AppProviders>{children}</AppProviders>
