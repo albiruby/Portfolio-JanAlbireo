@@ -39,7 +39,7 @@ html:not(.dark) .hover\:text-accent:hover:not(.press-black, .press-black *) {
 
 @theme inline {
   --font-sans: var(--nf-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--nf-serif), "Times New Roman", serif;
+  --font-display: var(--nf-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--nf-mono), ui-monospace, "SFMono-Regular", monospace;
   --font-pixel: var(--nf-pixel), var(--nf-mono), monospace;
 
@@ -99,12 +99,12 @@ html:not(.dark) .hover\:text-accent:hover:not(.press-black, .press-black *) {
 }
 
 @layer components {
-  /* Editorial serif headline. <em> inside switches to italic. */
+  /* Montserrat headline. <em> inside switches to italic. */
   .display {
-    font-family: var(--nf-serif), "Times New Roman", serif;
-    font-weight: 400;
-    letter-spacing: -0.025em;
-    line-height: 0.88;
+    font-family: var(--nf-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
   }
 
   .display em,
@@ -113,10 +113,10 @@ html:not(.dark) .hover\:text-accent:hover:not(.press-black, .press-black *) {
   }
 
   .display-sm {
-    font-family: var(--nf-serif), "Times New Roman", serif;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.05;
+    font-family: var(--nf-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
   }
 
   .meta {

@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Montserrat, Pixelify_Sans, Roboto_Mono } from "next/font/google";
+import { Montserrat, Pixelify_Sans, Plus_Jakarta_Sans, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/Providers";
 
-// Montserrat: geometric body text, wide enough to sit under a condensed serif display.
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--nf-body", display: "swap" });
+// Plus Jakarta Sans: body text.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--nf-body", display: "swap" });
+// Montserrat: headings and display titles; italic carries the <em> accent words.
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--nf-display",
+  display: "swap",
+});
 // Pixelify Sans: the bitmap voice for numbers, clock and seal, matching the 1-bit icons.
 const pixel = Pixelify_Sans({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--nf-pixel",
-  display: "swap",
-});
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--nf-serif",
   display: "swap",
 });
 // Roboto Mono: catalogue-style meta labels.
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="w-full overflow-x-clip scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${montserrat.variable} ${serif.variable} ${robotoMono.variable} ${pixel.variable} min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased`}
+        className={`${jakarta.variable} ${montserrat.variable} ${robotoMono.variable} ${pixel.variable} min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased`}
         suppressHydrationWarning
       >
         <AppProviders>{children}</AppProviders>
