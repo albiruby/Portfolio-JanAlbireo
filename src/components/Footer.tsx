@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePdf, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
+import { FileText, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { CRAFT, DISCIPLINES, PROFILE } from "@/data/projects";
 import { Mark } from "./Nav";
 
@@ -68,9 +68,9 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href={PROFILE.cv} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
-                  <FilePdf size={14} /> CV
-                </a>
+                <Link href={PROFILE.cv} className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
+                  <FileText size={14} /> CV
+                </Link>
               </li>
             </ul>
           </div>

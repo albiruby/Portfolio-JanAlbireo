@@ -24,7 +24,9 @@ export const PROFILE = {
   /** Set this to a public address to switch the contact CTA to email. */
   email: "",
   linkedin: "https://linkedin.com/in/janalbireogd",
-  cv: "https://drive.google.com/file/d/1sBHN8_QaZRGmizCfE9HebSMYU1p-yPzo/view?usp=drive_link",
+  cv: "/cv",
+  /** Printed from /cv by `pnpm cv:pdf`. */
+  cvFile: "/jan-albireo-cv.pdf",
 };
 
 export const DISCIPLINES: {
@@ -320,7 +322,7 @@ export const COUNTS: Record<Discipline, number> = {
 /* ---------- Pages ---------- */
 
 /** Each page wears its own theme; the home page mixes them all. */
-export type Theme = "night" | "darkroom" | "terminal" | "blueprint" | "viewport" | "arcade" | "riso" | "signal" | "desk";
+export type Theme = "night" | "darkroom" | "terminal" | "blueprint" | "viewport" | "arcade" | "riso" | "signal" | "desk" | "mat";
 
 export const CRAFT: Record<Discipline, { path: string; theme: Theme; short: string }> = {
   web: { path: "/websites", theme: "terminal", short: "Web" },

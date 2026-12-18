@@ -470,3 +470,165 @@ html:has(main[data-theme="desk"][data-night="true"]:not([style*="display: none"]
 .loop-grid[data-step="7"] [data-col="7"] {
   box-shadow: 0 0 0 2px var(--fg);
 }
+
+/* CV (/cv): a sheet of paper on a green cutting mat. */
+html:has(main[data-theme="mat"]:not([style*="display: none"])) {
+  --bg: #0f2c25;
+  --bg-raised: #0b221d;
+  --fg: #eef3ef;
+  --muted: #a3bcb2;
+  --line: rgb(238 243 239 / 0.16);
+  --gold: #f2c14e;
+  --blue: #8fc3ff;
+}
+main[data-theme="mat"] {
+  background-image: radial-gradient(circle, rgb(238 243 239 / 0.2) 1.2px, transparent 1.6px);
+  background-size: 28px 28px;
+  background-position: center top;
+}
+.cv-sheet {
+  --fg: #16211d;
+  --muted: #4f5d57;
+  --line: rgb(22 33 29 / 0.18);
+  --blue: #1f5a9c;
+  container-type: inline-size;
+  background: #fafbf9;
+  color: var(--fg);
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border-radius: 3px;
+  box-shadow: 0 30px 60px -24px rgb(4 16 12 / 0.7);
+  line-height: 1.55;
+}
+.cv-name {
+  font-size: clamp(2.5rem, 8.5cqi, 4.25rem);
+  line-height: 0.95;
+}
+.cv-small {
+  font-size: 0.75rem;
+}
+.cv-profile {
+  margin-top: 2rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+}
+.cv-columns {
+  display: grid;
+  margin-top: 1rem;
+}
+@container (min-width: 720px) {
+  .cv-columns {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+}
+.cv-block {
+  margin-top: 2.25rem;
+}
+.cv-h2 {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.cv-block > :not(.cv-h2) {
+  margin-top: 1.1rem;
+}
+.cv-entries {
+  display: grid;
+  gap: 1.5rem;
+}
+.cv-points {
+  margin-top: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.cv-points li + li {
+  margin-top: 0.25rem;
+}
+.cv-points li::marker {
+  color: var(--muted);
+}
+/* The sheet is laid on the mat when the page opens. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cv-sheet {
+    animation: cv-lay 0.9s var(--ease-out) both;
+  }
+}
+@keyframes cv-lay {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotate(1.6deg);
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm 13mm;
+}
+@media print {
+  html:has(main[data-theme="mat"]) {
+    font-size: 8.6pt;
+    /* A dark colour scheme would print a dark page. */
+    color-scheme: light;
+    background: #fff;
+  }
+  html:has(main[data-theme="mat"]) body {
+    background: none;
+    min-height: 0;
+  }
+  /* Only the sheet goes to paper. */
+  body:has(main[data-theme="mat"]) > :not(main),
+  .cv-screen {
+    display: none !important;
+  }
+  main[data-theme="mat"] {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .cv-layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  .cv-sheet {
+    container-type: normal;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    line-height: 1.42;
+  }
+  .cv-name {
+    font-size: 27pt;
+  }
+  .cv-small {
+    font-size: 7pt;
+  }
+  .cv-profile {
+    margin-top: 1.1rem;
+    max-width: none;
+    font-size: 1rem;
+  }
+  .cv-columns {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    column-gap: 9mm;
+    margin-top: 0;
+  }
+  .cv-block {
+    margin-top: 1.35rem;
+  }
+  .cv-h2 {
+    font-size: 14pt;
+    break-after: avoid;
+  }
+  .cv-block > :not(.cv-h2) {
+    margin-top: 0.6rem;
+  }
+  .cv-entries {
+    gap: 0.8rem;
+  }
+  .cv-points {
+    margin-top: 0.2rem;
+  }
+  .cv-entry {
+    break-inside: avoid;
+  }
+}

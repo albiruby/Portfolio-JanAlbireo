@@ -107,7 +107,6 @@ function PrintPanel() {
 
 const ELSEWHERE = [
   ["LinkedIn", PROFILE.linkedin],
-  ["CV", PROFILE.cv],
   ["GitHub", PROFILE.github],
 ];
 
@@ -131,6 +130,9 @@ function PanelBody({ id, craft }: { id: DeskItem; craft?: Discipline }) {
               {label}
             </a>
           ))}
+          <Link href={PROFILE.cv} className="underline underline-offset-4">
+            CV
+          </Link>
         </p>
         <Link href="/about" className={openLink}>
           More about me <ArrowRight size={14} />

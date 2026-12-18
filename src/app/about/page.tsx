@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FilePdf, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, FileText, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { COUNTS, CRAFT, DISCIPLINES, PROFILE, PROJECTS } from "@/data/projects";
 import { NoteStack } from "@/components/pages/NoteStack";
 import { Thread } from "@/components/pages/Thread";
@@ -117,9 +117,9 @@ export default function AboutPage() {
             <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-fg/30 px-6 py-3 text-sm transition-colors hover:border-fg">
               <LinkedinLogo size={16} /> LinkedIn
             </a>
-            <a href={PROFILE.cv} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-fg/30 px-6 py-3 text-sm transition-colors hover:border-fg">
-              <FilePdf size={16} /> CV
-            </a>
+            <Link href={PROFILE.cv} className="inline-flex items-center gap-2 rounded-full border border-fg/30 px-6 py-3 text-sm transition-colors hover:border-fg">
+              <FileText size={16} /> CV
+            </Link>
           </div>
         </div>
       </section>

@@ -26,6 +26,7 @@ const LINKS = [
   { href: "/desk", label: "Desk" },
   { href: "/lab", label: "Lab" },
   { href: "/about", label: "About" },
+  { href: PROFILE.cv, label: "CV" },
 ];
 
 function isActive(pathname: string, href: string) {

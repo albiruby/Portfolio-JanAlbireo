@@ -3,17 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { COUNTS, DISCIPLINES, PROJECTS } from "@/data/projects";
 import { useReducedMotion } from "@/lib/motion";
+import { DotStage } from "./fx/DotStage";
 
 const TICKS = 48;
-// Each discipline checks in as real texture progress passes its mark (niceunderground boot log).
+/** The counter takes this long even when everything is cached, so each craft gets its moment. */
+const DURATION = 2750;
+/** Four crafts and then the name share the counter evenly. */
+const SHARE = 100 / (DISCIPLINES.length + 1);
+// Each discipline checks in when the counter passes its mark (niceunderground boot log).
 const STEPS = DISCIPLINES.map((d, i) => ({
   id: d.id,
   label: d.label,
   count: COUNTS[d.id],
-  at: Math.round(((i + 1) / DISCIPLINES.length) * 100) - 5,
+  at: Math.round((i + 1) * SHARE),
 }));
 
-/** Preloads the WebGL card textures and reports real progress as a boot log plus tape counter. */
+/**
+ * Preloads the WebGL card textures and reports progress as a boot log plus tape counter. Above it,
+ * dots draw the craft being checked in. The counter never runs ahead of what has really loaded.
+ */
 export function Loader() {
   const reduce = useReducedMotion();
   const [pct, setPct] = useState(0);
@@ -34,7 +42,7 @@ export function Loader() {
       document.documentElement.dataset.ready = "1";
       window.dispatchEvent(new Event("albireo:ready"));
       setDone(true);
-      window.setTimeout(() => setGone(true), 1100);
+      window.setTimeout(() => setGone(true), reduce ? 0 : 1100);
     };
 
     urls.forEach((u) => {
@@ -46,9 +54,12 @@ export function Loader() {
       img.src = u;
     });
 
-    // Ease the shown number toward the real number so it reads like a counter.
-    const step = () => {
-      shown.current += (target - shown.current) * 0.12 + 0.35;
+    let start = 0;
+    const step = (now: number) => {
+      start ||= now;
+      // Ease toward the real number, but no faster than the clock allows.
+      const eased = shown.current + (target - shown.current) * 0.2 + 0.35;
+      shown.current = Math.max(shown.current, Math.min(eased, ((now - start) / DURATION) * 100));
       const v = Math.min(100, Math.floor(shown.current));
       setPct(v);
       if (v >= 100) return window.setTimeout(finish, 250);
@@ -61,7 +72,7 @@ export function Loader() {
     } else raf = requestAnimationFrame(step);
 
     // Never hold the page hostage on a slow network.
-    const cap = window.setTimeout(finish, 4500);
+    const cap = window.setTimeout(finish, 6000);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(cap);
@@ -75,12 +86,13 @@ export function Loader() {
       role="status"
       aria-live="polite"
       aria-label={done ? "Loaded" : `Loading, ${pct}%`}
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-bg px-5 pb-6 md:px-10 md:pb-10"
+      className="fixed inset-0 z-50 flex flex-col bg-bg px-5 pb-6 md:px-10 md:pb-10"
       style={{
         clipPath: done ? "inset(0 0 100% 0)" : "inset(0 0 0% 0)",
         transition: "clip-path 1s cubic-bezier(0.7, 0, 0.16, 1)",
       }}
     >
+      <DotStage figure={Math.min(DISCIPLINES.length, Math.floor(pct / SHARE))} className="mb-6 mt-5 min-h-0 flex-1 md:mt-10" />
       <ul className="mb-6 w-full max-w-sm font-mono text-xs leading-6 text-muted" aria-hidden>
         {STEPS.map((s) => {
           const ok = pct >= s.at;

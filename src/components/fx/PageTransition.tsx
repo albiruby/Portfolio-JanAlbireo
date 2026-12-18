@@ -18,6 +18,7 @@ const INK: Record<string, string> = {
   arcade: "#f2f0e6",
   riso: "#2f55b5",
   signal: "#ff5fa8",
+  mat: "#f2c14e",
 };
 
 /** Ink of the page being opened, so the wipe already tells you where you are going. */
@@ -30,6 +31,7 @@ function inkFor(path: string) {
   if (path.startsWith("/work")) return INK.darkroom;
   if (path === "/about") return INK.riso;
   if (path === "/lab") return INK.signal;
+  if (path === "/cv") return INK.mat;
   return INK.night;
 }
 
