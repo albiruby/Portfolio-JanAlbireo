@@ -1,6 +1,0 @@
-{
-  "name": "Portofolio Pribadi",
-  "description": "Website portofolio yang dapat dikustomisasi dan dipersonalisasi.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

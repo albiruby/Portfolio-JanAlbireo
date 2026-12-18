@@ -1,0 +1,138 @@
+import type { Project } from "./projects";
+
+/** Gallery pictures per project. `kind` decides how the project page lays them out. */
+export type Shot = { src: string; w: number; h: number; kind: "wide" | "phone" | "watch" | "square" | "tall"; alt: string };
+
+const SHOTS: Record<string, Shot[]> = {
+  "samsaragroup": [
+    { src: "/work/shots/samsaragroup-1.webp", w: 1400, h: 942, kind: "wide", alt: "Brands page with the five venues" },
+    { src: "/work/shots/samsaragroup-2.webp", w: 1400, h: 942, kind: "wide", alt: "Svarga brand page" },
+    { src: "/work/shots/samsaragroup-3.webp", w: 1400, h: 942, kind: "wide", alt: "About page" },
+    { src: "/work/shots/samsaragroup-4.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
+    { src: "/work/shots/samsaragroup-5.webp", w: 640, h: 1385, kind: "phone", alt: "Brands page on a phone" },
+    { src: "/work/shots/samsaragroup-6.webp", w: 640, h: 1385, kind: "phone", alt: "Svarga on a phone" },
+  ],
+  "melodialam": [
+    { src: "/work/shots/melodialam-1.webp", w: 1400, h: 933, kind: "wide", alt: "Stories index" },
+    { src: "/work/shots/melodialam-2.webp", w: 1400, h: 933, kind: "wide", alt: "Melodi Samsara live sessions" },
+    { src: "/work/shots/melodialam-3.webp", w: 1400, h: 933, kind: "wide", alt: "Bicara Melodi interviews" },
+    { src: "/work/shots/melodialam-4.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
+    { src: "/work/shots/melodialam-5.webp", w: 640, h: 1385, kind: "phone", alt: "A story on a phone" },
+    { src: "/work/shots/melodialam-6.webp", w: 640, h: 1385, kind: "phone", alt: "Live sessions on a phone" },
+  ],
+  "warna-kasih-abadi": [
+    { src: "/work/shots/warna-kasih-abadi-1.webp", w: 1400, h: 933, kind: "wide", alt: "Colour catalogue with filters" },
+    { src: "/work/shots/warna-kasih-abadi-2.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
+    { src: "/work/shots/warna-kasih-abadi-3.webp", w: 640, h: 1385, kind: "phone", alt: "Catalogue on a phone" },
+  ],
+  "samsara-member": [
+    { src: "/work/shots/samsara-member-1.webp", w: 640, h: 1385, kind: "phone", alt: "Member sign-in on a phone" },
+  ],
+  "track-studio": [
+    { src: "/work/shots/track-studio-1.webp", w: 1400, h: 609, kind: "wide", alt: "Wellness and recovery view" },
+    { src: "/work/shots/track-studio-2.webp", w: 1400, h: 609, kind: "wide", alt: "A single run in detail" },
+    { src: "/work/shots/track-studio-3.webp", w: 1400, h: 609, kind: "wide", alt: "Workout engine" },
+  ],
+  "runcard-studio": [
+    { src: "/work/shots/runcard-studio-1.webp", w: 1400, h: 609, kind: "wide", alt: "Start page" },
+    { src: "/work/shots/runcard-studio-2.webp", w: 1400, h: 609, kind: "wide", alt: "Card templates" },
+    { src: "/work/shots/runcard-studio-3.webp", w: 1400, h: 609, kind: "wide", alt: "Pace band preview" },
+  ],
+  "luma": [
+    { src: "/work/shots/luma-1.webp", w: 1400, h: 933, kind: "wide", alt: "Title screen" },
+    { src: "/work/shots/luma-2.webp", w: 1400, h: 933, kind: "wide", alt: "The Convergence, the hub between worlds" },
+  ],
+  "seamolec-tour": [
+    { src: "/work/shots/seamolec-tour-1.webp", w: 942, h: 462, kind: "wide", alt: "The SEAMOLEC building in Roblox" },
+    { src: "/work/shots/seamolec-tour-2.webp", w: 1400, h: 768, kind: "wide", alt: "Opening menu of the tour" },
+    { src: "/work/shots/seamolec-tour-3.webp", w: 1400, h: 768, kind: "wide", alt: "One of the rooms from above" },
+  ],
+  "edufun-obby": [
+    { src: "/work/shots/edufun-obby-1.webp", w: 1400, h: 768, kind: "wide", alt: "Lava course from the start" },
+    { src: "/work/shots/edufun-obby-2.webp", w: 1400, h: 768, kind: "wide", alt: "Towers along the course" },
+    { src: "/work/shots/edufun-obby-3.webp", w: 1400, h: 768, kind: "wide", alt: "The course from above" },
+  ],
+  "nusantara-batik": [
+    { src: "/work/shots/nusantara-batik-1.webp", w: 535, h: 769, kind: "watch", alt: "Kawung at the start of the day" },
+    { src: "/work/shots/nusantara-batik-2.webp", w: 535, h: 769, kind: "watch", alt: "Kawung at a quarter of the goal" },
+    { src: "/work/shots/nusantara-batik-3.webp", w: 535, h: 769, kind: "watch", alt: "Kawung at half of the goal" },
+    { src: "/work/shots/nusantara-batik-4.webp", w: 535, h: 769, kind: "watch", alt: "Kawung when the goal is reached" },
+  ],
+  "tiny-reef": [
+    { src: "/work/shots/tiny-reef-1.webp", w: 520, h: 520, kind: "watch", alt: "A quiet reef in the morning" },
+    { src: "/work/shots/tiny-reef-2.webp", w: 520, h: 520, kind: "watch", alt: "The reef wakes up" },
+    { src: "/work/shots/tiny-reef-3.webp", w: 520, h: 520, kind: "watch", alt: "A thriving reef" },
+    { src: "/work/shots/tiny-reef-4.webp", w: 520, h: 520, kind: "watch", alt: "Step goal reached" },
+  ],
+  "pulseform": [
+    { src: "/work/shots/pulseform-1.webp", w: 535, h: 769, kind: "watch", alt: "Horizon face" },
+    { src: "/work/shots/pulseform-2.webp", w: 535, h: 769, kind: "watch", alt: "Stack face with big steps" },
+    { src: "/work/shots/pulseform-3.webp", w: 535, h: 769, kind: "watch", alt: "Dial face, reflective look" },
+    { src: "/work/shots/pulseform-4.webp", w: 535, h: 769, kind: "watch", alt: "Balanced face" },
+  ],
+  "racepilot": [
+    { src: "/work/shots/racepilot-1.webp", w: 539, h: 769, kind: "watch", alt: "Gap to the target pace" },
+    { src: "/work/shots/racepilot-2.webp", w: 539, h: 769, kind: "watch", alt: "Projected finish" },
+    { src: "/work/shots/racepilot-3.webp", w: 539, h: 769, kind: "watch", alt: "Four-field grid" },
+  ],
+  "restora": [
+    { src: "/work/shots/restora-1.webp", w: 900, h: 900, kind: "square", alt: "Nine recovery modules" },
+    { src: "/work/shots/restora-2.webp", w: 900, h: 900, kind: "square", alt: "Guided breathing sessions" },
+    { src: "/work/shots/restora-3.webp", w: 900, h: 900, kind: "square", alt: "What to know before a session" },
+    { src: "/work/shots/restora-4.webp", w: 900, h: 900, kind: "square", alt: "Animated movement guide" },
+  ],
+  "watchcraft": [
+    { src: "/work/shots/watchcraft-1.webp", w: 1400, h: 933, kind: "wide", alt: "Dashboard with a live simulator" },
+  ],
+  "fish-tank": [
+    { src: "/work/shots/fish-tank-1.webp", w: 535, h: 769, kind: "watch", alt: "Coins earned from a run" },
+    { src: "/work/shots/fish-tank-2.webp", w: 535, h: 769, kind: "watch", alt: "Fishdex" },
+    { src: "/work/shots/fish-tank-3.webp", w: 535, h: 769, kind: "watch", alt: "Fish shop" },
+    { src: "/work/shots/fish-tank-4.webp", w: 535, h: 769, kind: "watch", alt: "Dive mini game" },
+  ],
+  "pawtrail": [
+    { src: "/work/shots/pawtrail-1.webp", w: 535, h: 769, kind: "watch", alt: "Coins earned from a run" },
+    { src: "/work/shots/pawtrail-2.webp", w: 535, h: 769, kind: "watch", alt: "CatDex" },
+    { src: "/work/shots/pawtrail-3.webp", w: 535, h: 769, kind: "watch", alt: "A cat's profile" },
+    { src: "/work/shots/pawtrail-4.webp", w: 535, h: 769, kind: "watch", alt: "Building the room" },
+  ],
+  "abyssal-living-city": [
+    { src: "/work/shots/abyssal-living-city-1.webp", w: 1000, h: 1000, kind: "square", alt: "Main street under the dome" },
+    { src: "/work/shots/abyssal-living-city-2.webp", w: 1000, h: 1000, kind: "square", alt: "Inside the dome" },
+    { src: "/work/shots/abyssal-living-city-3.webp", w: 1000, h: 1000, kind: "square", alt: "A diver outside the eco dome" },
+    { src: "/work/shots/abyssal-living-city-4.webp", w: 1000, h: 1000, kind: "square", alt: "Clay pass of the whole city" },
+  ],
+  "giant-energy-reactor": [
+    { src: "/work/shots/giant-energy-reactor-1.webp", w: 1000, h: 1000, kind: "square", alt: "Gears and core up close" },
+    { src: "/work/shots/giant-energy-reactor-2.webp", w: 1000, h: 1000, kind: "square", alt: "The full reactor" },
+  ],
+  "tropico": [
+    { src: "/work/shots/tropico-1.webp", w: 960, h: 960, kind: "square", alt: "Blockout of the island" },
+    { src: "/work/shots/tropico-2.webp", w: 1000, h: 1000, kind: "square", alt: "The full diorama" },
+  ],
+  "tropical-island-civilization": [
+    { src: "/work/shots/tropical-island-civilization-1.webp", w: 1000, h: 1000, kind: "square", alt: "The harbour" },
+    { src: "/work/shots/tropical-island-civilization-2.webp", w: 1000, h: 1000, kind: "square", alt: "Rooftops in town" },
+  ],
+  "kamar-kerjaku": [
+    { src: "/work/shots/kamar-kerjaku-1.webp", w: 1300, h: 731, kind: "wide", alt: "The desk" },
+    { src: "/work/shots/kamar-kerjaku-2.webp", w: 1300, h: 731, kind: "wide", alt: "The shelf" },
+    { src: "/work/shots/kamar-kerjaku-3.webp", w: 1300, h: 731, kind: "wide", alt: "The room from above" },
+    { src: "/work/shots/kamar-kerjaku-4.webp", w: 1300, h: 731, kind: "wide", alt: "The window side" },
+  ],
+  "workspace-room": [
+    { src: "/work/shots/workspace-room-1.webp", w: 1300, h: 975, kind: "wide", alt: "The desk up close" },
+    { src: "/work/shots/workspace-room-2.webp", w: 1300, h: 975, kind: "wide", alt: "Clay pass" },
+  ],
+  "paradise-after-dark": [
+    { src: "/work/shots/paradise-after-dark-1.webp", w: 1300, h: 731, kind: "wide", alt: "EEVEE test render" },
+  ],
+  "neon-ritual": [
+    { src: "/work/shots/neon-ritual-1.webp", w: 720, h: 1280, kind: "tall", alt: "The corridor" },
+    { src: "/work/shots/neon-ritual-2.webp", w: 720, h: 1280, kind: "tall", alt: "The stage in full" },
+    { src: "/work/shots/neon-ritual-3.webp", w: 720, h: 1280, kind: "tall", alt: "The chrome ribbon" },
+    { src: "/work/shots/neon-ritual-4.webp", w: 720, h: 1280, kind: "tall", alt: "End frame" },
+  ],
+};
+
+export const shotsOf = (p: Project) => SHOTS[p.slug] ?? [];

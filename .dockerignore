@@ -2,7 +2,9 @@ node_modules
 .next
 .git
 .gitignore
-npm-debug.log*
+.claude
+.playwright-mcp
+riset-motion
+*.log
 README.md
-.env
-.env.local
+.env*

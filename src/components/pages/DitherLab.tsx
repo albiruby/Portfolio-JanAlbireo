@@ -1,0 +1,245 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { DownloadSimple, UploadSimple } from "@phosphor-icons/react";
+import { PROJECTS } from "@/data/projects";
+import { hexToRgb, loadPlate, print, type Plate, type PrintMode } from "@/lib/print";
+
+const MODES: { id: PrintMode; label: string }[] = [
+  { id: "dots", label: "Halftone" },
+  { id: "bitmap", label: "Bayer" },
+  { id: "bars", label: "Bars" },
+  { id: "lines", label: "Lines" },
+  { id: "shapes", label: "Shapes" },
+  { id: "ascii", label: "ASCII" },
+];
+
+const INKS = [
+  { name: "Signal", ink: "#ff5fa8", paper: "#0c0c0e", accent: "#f2f0f4" },
+  { name: "Night", ink: "#e9b44c", paper: "#07080b", accent: "#5b8cff" },
+  { name: "Blueprint", ink: "#e8eef9", paper: "#0b2350", accent: "#e9b44c" },
+  { name: "Riso", ink: "#e8e6e0", paper: "#2f55b5", accent: "#e9a400" },
+  { name: "Phosphor", ink: "#ffcf73", paper: "#050706", accent: "#7fb3ff" },
+];
+
+const START = { mode: "dots" as PrintMode, cell: 8, brightness: 0, contrast: 1.2, colour: 0, invert: false, warm: false };
+const LONG_SIDE = 1600;
+
+function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="flex justify-between text-sm">
+        {label} <span className="font-mono text-xs tabular-nums text-muted">{value}</span>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="mt-2 w-full accent-[var(--gold)]"
+      />
+    </div>
+  );
+}
+
+/** Print any project, or your own picture, and save the result. Everything happens in the browser. */
+export function DitherLab() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [source, setSource] = useState(PROJECTS.find((p) => p.slug === "paradise-after-dark")!.cover);
+  const [own, setOwn] = useState<{ url: string; name: string } | null>(null);
+  const [plate, setPlate] = useState<Plate | null>(null);
+  const [error, setError] = useState("");
+  const [s, setS] = useState(START);
+  const [inks, setInks] = useState(INKS[0]);
+  const set = (patch: Partial<typeof START>) => setS((old) => ({ ...old, ...patch }));
+  const fileId = useId();
+  const sourceId = useId();
+
+  useEffect(() => {
+    let alive = true;
+    loadPlate(source).then(
+      (p) => {
+        if (!alive) return;
+        setPlate(p);
+        setError("");
+      },
+      () => alive && setError("This image could not be opened. Try a JPG, PNG or WebP file."),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [source]);
+
+  // Free the visitor's picture once it is replaced.
+  useEffect(() => () => void (own && URL.revokeObjectURL(own.url)), [own]);
+
+  useEffect(() => {
+    const c = canvas.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx || !plate) return;
+    const k = LONG_SIDE / Math.max(plate.w, plate.h);
+    c.width = Math.round(plate.w * k);
+    c.height = Math.round(plate.h * k);
+    print(ctx, plate, {
+      mode: s.mode,
+      cell: s.cell,
+      brightness: s.brightness,
+      contrast: s.contrast,
+      hue: s.colour,
+      invert: s.invert,
+      warm: s.warm ? 1 : 0,
+      ink: hexToRgb(inks.ink),
+      paper: hexToRgb(inks.paper),
+      accent: hexToRgb(inks.accent),
+    });
+  }, [plate, s, inks]);
+
+  const save = () =>
+    canvas.current?.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `albireo-${s.mode}.png`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, "image/png");
+
+  const colour = (key: "ink" | "paper" | "accent", label: string) => (
+    <label className="flex items-center gap-2 text-sm">
+      <input
+        type="color"
+        value={inks[key]}
+        onChange={(e) => setInks({ ...inks, name: "", [key]: e.target.value })}
+        className="size-9 cursor-pointer rounded border border-line bg-transparent p-0.5"
+      />
+      {label}
+    </label>
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid min-h-[280px] place-items-center self-start rounded-md border border-line bg-raised p-3 md:p-5 lg:sticky lg:top-24">
+        {error ? (
+          <p role="alert" className="max-w-[36ch] text-center">
+            {error}
+          </p>
+        ) : (
+          <canvas ref={canvas} role="img" aria-label={`Image printed as ${s.mode}`} className="max-h-[72vh] w-auto max-w-full" />
+        )}
+      </div>
+
+      <div className="space-y-7">
+        <div>
+          <label htmlFor={sourceId} className="text-sm">
+            Picture
+          </label>
+          <select
+            id={sourceId}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            className="mt-2 w-full rounded-md border border-line bg-raised px-3 py-2.5 text-sm text-fg"
+          >
+            {own && <option value={own.url}>{own.name}</option>}
+            {PROJECTS.map((p) => (
+              <option key={p.slug} value={p.cover}>
+                {p.title}
+              </option>
+            ))}
+          </select>
+          <label
+            htmlFor={fileId}
+            className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-line px-3 py-2.5 text-sm transition-colors focus-within:border-gold hover:border-fg/40"
+          >
+            <UploadSimple size={16} /> Use your own
+            <input
+              id={fileId}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const url = URL.createObjectURL(f);
+                setOwn({ url, name: f.name });
+                setSource(url);
+              }}
+            />
+          </label>
+          <p className="mt-2 text-xs text-muted">Your picture stays on this device.</p>
+        </div>
+
+        <fieldset>
+          <legend className="text-sm">Style</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={s.mode === m.id}
+                onClick={() => set({ mode: m.id })}
+                className={`rounded-md border px-3 py-2 text-sm transition-colors ${
+                  s.mode === m.id ? "border-gold bg-gold text-bg" : "border-line hover:border-fg/40"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="space-y-5">
+          <Slider label="Cell size" value={s.cell} min={3} max={32} step={1} onChange={(cell) => set({ cell })} />
+          <Slider label="Brightness" value={s.brightness} min={-0.5} max={0.5} step={0.01} onChange={(brightness) => set({ brightness })} />
+          <Slider label="Contrast" value={s.contrast} min={0.4} max={3} step={0.05} onChange={(contrast) => set({ contrast })} />
+          <Slider label="Photo colour" value={s.colour} min={0} max={1} step={0.05} onChange={(colour) => set({ colour })} />
+        </div>
+
+        <fieldset>
+          <legend className="text-sm">Inks</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {INKS.map((k) => (
+              <button
+                key={k.name}
+                type="button"
+                aria-label={`${k.name} inks`}
+                aria-pressed={inks.name === k.name}
+                onClick={() => setInks(k)}
+                className={`size-10 rounded-md border-2 ${inks.name === k.name ? "border-fg" : "border-line"}`}
+                style={{ background: `linear-gradient(135deg, ${k.ink} 50%, ${k.paper} 50%)` }}
+              />
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+            {colour("ink", "Ink")}
+            {colour("paper", "Paper")}
+            {colour("accent", "Warm")}
+          </div>
+        </fieldset>
+
+        <div className="space-y-3 text-sm">
+          <label className="flex items-center gap-3">
+            <input type="checkbox" checked={s.warm} onChange={(e) => set({ warm: e.target.checked })} className="size-4 accent-[var(--gold)]" />
+            Print warm light in its own ink
+          </label>
+          <label className="flex items-center gap-3">
+            <input type="checkbox" checked={s.invert} onChange={(e) => set({ invert: e.target.checked })} className="size-4 accent-[var(--gold)]" />
+            Swap light and dark
+          </label>
+        </div>
+
+        <button
+          type="button"
+          onClick={save}
+          disabled={!plate}
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-gold px-4 py-3 font-medium text-bg active:scale-[0.98] disabled:opacity-40"
+        >
+          <DownloadSimple size={18} /> Save PNG
+        </button>
+      </div>
+    </div>
+  );
+}

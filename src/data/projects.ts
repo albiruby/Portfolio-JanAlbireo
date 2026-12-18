@@ -1,0 +1,346 @@
+export type Discipline = "web" | "watch" | "3d" | "game";
+
+export type Project = {
+  slug: string;
+  title: string;
+  discipline: Discipline;
+  summary: string;
+  stack: string[];
+  /** Missing when the code is not public. */
+  repo?: string;
+  live?: string;
+  /** 3:2 cover in /public/work */
+  cover: string;
+  /** 4:3 crop used as a WebGL texture */
+  card: string;
+  featured?: boolean;
+};
+
+const GH = "https://github.com/albiruby";
+
+export const PROFILE = {
+  name: "Jan Albireo",
+  github: GH,
+  /** Set this to a public address to switch the contact CTA to email. */
+  email: "",
+  linkedin: "https://linkedin.com/in/janalbireogd",
+  cv: "https://drive.google.com/file/d/1sBHN8_QaZRGmizCfE9HebSMYU1p-yPzo/view?usp=drive_link",
+};
+
+export const DISCIPLINES: {
+  id: Discipline;
+  label: string;
+  blurb: string;
+  repo: string;
+}[] = [
+  {
+    id: "web",
+    label: "Websites",
+    blurb: "Brand sites, editorial platforms and member apps on Next.js, Sanity and Supabase.",
+    repo: GH,
+  },
+  {
+    id: "watch",
+    label: "Watch faces",
+    blurb: "Garmin Connect IQ watch faces, data fields and device apps written in Monkey C.",
+    repo: `${GH}/garminwatchiqapp`,
+  },
+  {
+    id: "3d",
+    label: "3D worlds",
+    blurb: "Procedural Blender productions built with Python, from island dioramas to interiors.",
+    repo: `${GH}/3D-Model---Blender`,
+  },
+  {
+    id: "game",
+    label: "Games",
+    blurb: "An isometric puzzle adventure for the browser, and two playable worlds on Roblox.",
+    repo: `${GH}/luma-floating-worlds`,
+  },
+];
+
+const w = (slug: string) => ({ cover: `/work/${slug}.webp`, card: `/work/${slug}-card.webp` });
+
+export const PROJECTS: Project[] = [
+  {
+    slug: "samsaragroup",
+    title: "Samsara Group",
+    discipline: "web",
+    summary: "One codebase for five hospitality brands, with content editors working in Sanity.",
+    stack: ["Next.js 16", "Sanity", "Tailwind v4", "Vercel"],
+    repo: `${GH}/samsaragroup-website`,
+    live: "https://samsaragroup.vercel.app",
+    featured: true,
+    ...w("samsaragroup"),
+  },
+  {
+    slug: "melodialam",
+    title: "Melodi Alam",
+    discipline: "web",
+    summary: "An Indonesian music media platform: stories, live sessions, interviews and demo submissions.",
+    stack: ["Next.js", "Sanity", "Playwright"],
+    repo: `${GH}/melodialam-website`,
+    live: "https://melodialam-website.vercel.app",
+    featured: true,
+    ...w("melodialam"),
+  },
+  {
+    slug: "warna-kasih-abadi",
+    title: "Warna Kasih Abadi",
+    discipline: "web",
+    summary: "A paint maker's catalogue with 77 colour codes, line filters and downloadable data sheets.",
+    stack: ["React 19", "Vite", "Tailwind v4"],
+    repo: `${GH}/warna-kasih-abadi-website`,
+    featured: true,
+    ...w("warna-kasih-abadi"),
+  },
+  {
+    slug: "samsara-member",
+    title: "Samsara Membership",
+    discipline: "web",
+    summary: "Member app with phone and PIN sign-in, invitations, outlet packages and an admin area.",
+    stack: ["Next.js 16", "Supabase", "pnpm monorepo"],
+    repo: `${GH}/samsara-member-website`,
+    live: "https://samsara-member-website.vercel.app",
+    ...w("samsara-member"),
+  },
+  {
+    slug: "track-studio",
+    title: "Track.Studio",
+    discipline: "web",
+    summary: "A running dashboard prototype: training load, recovery and workouts on one dark screen.",
+    stack: ["TypeScript", "HTML", "CSS"],
+    ...w("track-studio"),
+  },
+  {
+    slug: "runcard-studio",
+    title: "RunCard Studio",
+    discipline: "web",
+    summary: "Turns a run into a receipt, a race bib or a pace band. Everything stays in the browser.",
+    stack: ["TypeScript", "HTML", "CSS"],
+    ...w("runcard-studio"),
+  },
+  {
+    slug: "nusantara-batik",
+    title: "Nusantara Batik",
+    discipline: "watch",
+    summary: "Kawung, Parang and Mega Mendung patterns that fill in as you walk toward your daily goal.",
+    stack: ["Monkey C", "Connect IQ"],
+    repo: `${GH}/garminwatchiqapp`,
+    featured: true,
+    ...w("nusantara-batik"),
+  },
+  {
+    slug: "tiny-reef",
+    title: "Tiny Reef",
+    discipline: "watch",
+    summary: "A pixel-art aquarium watch face whose reef reacts to your step count.",
+    stack: ["Monkey C", "Pixel art"],
+    repo: `${GH}/garminwatchiqapp`,
+    featured: true,
+    ...w("tiny-reef"),
+  },
+  {
+    slug: "pulseform",
+    title: "Pulseform",
+    discipline: "watch",
+    summary: "Activity-goal watch face with six faces, four looks and a needle on a goal track.",
+    stack: ["Monkey C", "Forerunner 165"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("pulseform"),
+  },
+  {
+    slug: "racepilot",
+    title: "RacePilot",
+    discipline: "watch",
+    summary: "Race-pacing data field: lap pace, projected finish and the pace still needed.",
+    stack: ["Monkey C", "Data field"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("racepilot"),
+  },
+  {
+    slug: "restora",
+    title: "Restora",
+    discipline: "watch",
+    summary: "Guided recovery sessions that run on the watch.",
+    stack: ["Monkey C", "Device app"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("restora"),
+  },
+  {
+    slug: "watchcraft",
+    title: "WatchCraft",
+    discipline: "watch",
+    summary: "A studio for designing watch faces and data fields, from canvas to build.",
+    stack: ["TypeScript", "Connect IQ"],
+    repo: `${GH}/WatchCraft`,
+    ...w("watchcraft"),
+  },
+  {
+    slug: "fish-tank",
+    title: "Fish Tank",
+    discipline: "watch",
+    summary: "A pocket aquarium where your runs turn into coins for the tank.",
+    stack: ["Monkey C", "Device app"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("fish-tank"),
+  },
+  {
+    slug: "aquathlon-165",
+    title: "Aquathlon 165",
+    discipline: "watch",
+    summary: "Swim, transition, run: a multisport app with button-only controls.",
+    stack: ["Monkey C", "Forerunner 165"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("aquathlon-165"),
+  },
+  {
+    slug: "pawtrail",
+    title: "PawTrail",
+    discipline: "watch",
+    summary: "A cozy cat sanctuary: adopt, play, build and join seasonal events.",
+    stack: ["Monkey C", "Device app"],
+    repo: `${GH}/garminwatchiqapp`,
+    ...w("pawtrail"),
+  },
+  {
+    slug: "tropico",
+    title: "Tropico",
+    discipline: "3d",
+    summary: "Low-poly island diorama with five zones, four animals and a lighthouse headland.",
+    stack: ["Blender 5.2", "Python", "EEVEE"],
+    repo: `${GH}/3D-Model---Blender`,
+    featured: true,
+    ...w("tropico"),
+  },
+  {
+    slug: "kamar-kerjaku",
+    title: "Kamar Kerjaku",
+    discipline: "3d",
+    summary: "A bedroom-corner office rebuilt from one photo: 546 objects, no image textures.",
+    stack: ["Blender 5.2", "Cycles"],
+    repo: `${GH}/3D-Model---Blender`,
+    featured: true,
+    ...w("kamar-kerjaku"),
+  },
+  {
+    slug: "abyssal-living-city",
+    title: "Abyssal Living City",
+    discipline: "3d",
+    summary: "A domed city on a procedural seabed: 789 objects, coral, kelp, submarines and signal towers.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("abyssal-living-city"),
+  },
+  {
+    slug: "giant-energy-reactor",
+    title: "Giant Energy Reactor",
+    discipline: "3d",
+    summary: "A hard-surface reactor with a luminous core, containment rings and a structural frame.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("giant-energy-reactor"),
+  },
+  {
+    slug: "neon-ritual",
+    title: "Neon Ritual",
+    discipline: "3d",
+    summary: "A 15-second vertical event ad: chrome ribbon, gothic-industrial stage, original audio.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("neon-ritual"),
+  },
+  {
+    slug: "paradise-after-dark",
+    title: "Paradise After Dark",
+    discipline: "3d",
+    summary: "A 15-second orbit through a lotus pavilion festival courtyard and turquoise lagoon.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("paradise-after-dark"),
+  },
+  {
+    slug: "tropical-island-civilization",
+    title: "Tropical Island Civilization",
+    discipline: "3d",
+    summary: "A miniature island town with ten building types, people, boats, a harbour and a farm.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("tropical-island-civilization"),
+  },
+  {
+    slug: "workspace-room",
+    title: "Workspace Room",
+    discipline: "3d",
+    summary: "A home office modelled from a photo and rendered in a clay pass and a colour pass.",
+    stack: ["Blender", "Python"],
+    repo: `${GH}/3D-Model---Blender`,
+    ...w("workspace-room"),
+  },
+  {
+    slug: "luma",
+    title: "LUMA: Floating Worlds",
+    discipline: "game",
+    summary: "Isometric 3D puzzle adventure: five heroes, six worlds, 60 stages and a stage editor.",
+    stack: ["React 19", "React Three Fiber", "Web Audio"],
+    repo: `${GH}/luma-floating-worlds`,
+    featured: true,
+    ...w("luma"),
+  },
+  {
+    slug: "seamolec-tour",
+    title: "SEAMOLEC Virtual Tour",
+    discipline: "game",
+    summary: "Walk through the SEAMOLEC building in Roblox, with a guide, a minimap and teleports between rooms.",
+    stack: ["Roblox Studio", "Lua"],
+    live: "https://www.roblox.com/share?code=6e51d9cf65594b478be3e676dee14fc8&type=ExperienceDetails&stamp=1779795892280",
+    ...w("seamolec-tour"),
+  },
+  {
+    slug: "edufun-obby",
+    title: "Edufun Obby",
+    discipline: "game",
+    summary: "An obstacle course over lava that mixes jumping with learning.",
+    stack: ["Roblox Studio", "Lua"],
+    live: "https://www.roblox.com/share?code=c2d244ad75d4d44a8570bce48d83ebe5&type=ExperienceDetails&stamp=1779795885281",
+    ...w("edufun-obby"),
+  },
+];
+
+export const FEATURED = PROJECTS.filter((p) => p.featured);
+
+/** Real counts from the repositories (Connect IQ counts every project folder). */
+export const COUNTS: Record<Discipline, number> = {
+  web: 6,
+  watch: 11,
+  "3d": 8,
+  game: 3,
+};
+
+/* ---------- Pages ---------- */
+
+/** Each page wears its own theme; the home page mixes them all. */
+export type Theme = "night" | "darkroom" | "terminal" | "blueprint" | "viewport" | "arcade" | "riso" | "signal" | "desk";
+
+export const CRAFT: Record<Discipline, { path: string; theme: Theme; short: string }> = {
+  web: { path: "/websites", theme: "terminal", short: "Web" },
+  watch: { path: "/watch-faces", theme: "blueprint", short: "Watch" },
+  "3d": { path: "/3d-worlds", theme: "viewport", short: "3D" },
+  game: { path: "/games", theme: "arcade", short: "Games" },
+};
+
+/** What the main button of a project says. */
+export const liveLabel = (p: Project) => (p.discipline === "game" ? "Play on Roblox" : "Visit site");
+
+export const projectPath = (slug: string) => `/work/${slug}`;
+export const getProject = (slug: string) => PROJECTS.find((p) => p.slug === slug);
+export const byDiscipline = (d: Discipline) => PROJECTS.filter((p) => p.discipline === d);
+export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.id === d)!.label;
+
+/** The work index prints nine frames per page: three strips of three. */
+export const PER_PAGE = 9;
+export const PAGE_COUNT = Math.ceil(PROJECTS.length / PER_PAGE);
+export const workPagePath = (n: number) => (n <= 1 ? "/work" : `/work/page/${n}`);
+
+/** A craft label inside a sentence: "All watch faces", but "All 3D worlds". */
+export const inSentence = (label: string) => (label.startsWith("3D") ? label : label.toLowerCase());
