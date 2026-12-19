@@ -17,16 +17,58 @@ const browser = [
 ].find((p) => p && existsSync(p));
 if (!browser) throw new Error("Chrome or Edge not found. Set CHROME_PATH to its program file.");
 
-// Cards are often shown around 450px wide, so the name is large and there is only one more line.
-const CARD = `
-  <div style="position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07080b">
-    <img src="/stills/hero-wide.webp" alt="" style="position:absolute;left:0;top:-32px;width:1200px;max-width:none">
-    <div style="position:absolute;inset:0;background:linear-gradient(50deg,rgb(7 8 11/.82) 30%,transparent 54%)"></div>
-    <div style="position:absolute;left:60px;bottom:56px;color:#ecebe6">
-      <p class="font-display" style="font-family:var(--font-dot);font-size:142px;line-height:.86;margin:0">Jan<br>Albireo</p>
-      <p style="font-family:var(--font-body);font-size:38px;font-weight:500;line-height:1.2;margin:34px 0 0">Websites, watch faces,<br>3D worlds and games</p>
-    </div>
-  </div>`;
+/**
+ * Runs in the page: the dotted name from the loading screen (src/components/fx/DotStage.tsx).
+ * The name stays inside the middle 920px, because LinkedIn can cut the sides off.
+ */
+async function drawCard() {
+  const W = 1200, H = 630, CELL = 7.5, SAMPLES = 4, WIDE = 920;
+  const css = getComputedStyle(document.body);
+  const font = css.fontFamily;
+  await document.fonts.load(`800 100px ${font}`, "Albireo");
+  const cols = W / CELL, rows = H / CELL;
+  const make = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+
+  // The name and its two stars, drawn small. Each cell is then read back as one dot.
+  const small = make(cols * SAMPLES, rows * SAMPLES);
+  const s = small.getContext("2d", { willReadFrequently: true });
+  s.font = `800 10px ${font}`;
+  const full = s.measureText("Albireo").width + 11;
+  const k = ((WIDE / CELL) * SAMPLES) / full;
+  s.translate(small.width / 2, small.height / 2);
+  s.scale(k, k);
+  for (const [color, x, r] of [["#e9b44c", 2.6, 2.6], ["#5b8cff", 7.2, 1.5]]) {
+    s.fillStyle = color;
+    s.beginPath();
+    s.arc(x - full / 2, 0.6, r, 0, Math.PI * 2);
+    s.fill();
+  }
+  s.fillStyle = "#ecebe6";
+  s.textBaseline = "middle";
+  s.fillText("Albireo", 11 - full / 2, 0);
+  const px = s.getImageData(0, 0, small.width, small.height).data;
+
+  const card = make(W, H);
+  const c = card.getContext("2d");
+  c.fillStyle = "#07080b";
+  c.fillRect(0, 0, W, H);
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++) {
+      const sum = [0, 0, 0, 0];
+      for (let i = 0; i < SAMPLES * SAMPLES; i++) {
+        const at = ((y * SAMPLES + Math.floor(i / SAMPLES)) * small.width + x * SAMPLES + (i % SAMPLES)) * 4;
+        for (let n = 0; n < 3; n++) sum[n] += px[at + n] * px[at + 3];
+        sum[3] += px[at + 3];
+      }
+      const size = Math.sqrt(sum[3] / (255 * SAMPLES * SAMPLES));
+      const on = size > 0.03;
+      c.fillStyle = on ? `rgb(${sum.slice(0, 3).map((v) => Math.round(v / sum[3])).join(" ")})` : "rgb(236 235 230 / 0.13)";
+      c.beginPath();
+      c.arc((x + 0.5) * CELL, (y + 0.5) * CELL, on ? size * CELL * 0.47 : 0.7, 0, Math.PI * 2);
+      c.fill();
+    }
+  return card.toDataURL("image/jpeg", 0.92).split(",")[1];
+}
 
 const profile = mkdtempSync(join(tmpdir(), "share-"));
 const chrome = spawn(browser, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
@@ -63,25 +105,13 @@ try {
     return r.result.value;
   };
 
-  await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
   // The CV page is the lightest one that loads the fonts.
   await send("Page.navigate", { url: `${base}/cv` });
   for (let i = 0; !(await run(`location.pathname === "/cv" && document.readyState === "complete"`).catch(() => false)); i++) {
     if (i > 300) throw new Error(`${base}/cv did not load. Start the site first.`);
     await pause(100);
   }
-  await run(`(async () => {
-    document.body.insertAdjacentHTML("beforeend", ${JSON.stringify(CARD)});
-    const card = document.body.lastElementChild;
-    for (const el of [...document.body.children]) if (el !== card) el.style.display = "none";
-    await card.querySelector("img").decode();
-    await Promise.all([...card.querySelectorAll("p")].map((p) => {
-      const s = getComputedStyle(p);
-      return document.fonts.load(s.fontWeight + " " + s.fontSize + " " + s.fontFamily, p.textContent);
-    }));
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  })()`);
-  const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 90 });
+  const data = await run(`(${drawCard})()`);
   writeFileSync(out, Buffer.from(data, "base64"));
   console.log(`${out} (${Math.round(Buffer.byteLength(data, "base64") / 1024)} kB)`);
   await send("Browser.close").catch(() => {});
