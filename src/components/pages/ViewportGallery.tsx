@@ -6,6 +6,7 @@ import { Camera, Cube, Eye, FolderSimple } from "@phosphor-icons/react";
 import { projectPath, type Project } from "@/data/projects";
 import type { PrintMode } from "@/lib/print";
 import { PrintImage } from "../fx/PrintImage";
+import { useWebGL } from "../three/useInView";
 
 type Shading = "solid" | "dots" | "bars" | "lines" | "shapes" | "rendered";
 
@@ -29,6 +30,8 @@ const modeOf = (s: Shading): PrintMode => (s === "solid" || s === "rendered" ? "
 export function ViewportGallery({ projects }: { projects: Project[] }) {
   const [shading, setShading] = useState<Shading>("rendered");
   const [hot, setHot] = useState<string | null>(null);
+  // The print styles come from the print engine, which needs WebGL2.
+  const plain = useWebGL() === false;
 
   return (
     <div className="mx-auto mt-14 grid max-w-[1400px] gap-3 px-5 md:px-10 lg:grid-cols-[260px_1fr]">
@@ -64,7 +67,7 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-raised/90 px-3 py-2">
           <p className="font-mono text-[11px] text-muted">User Perspective</p>
           <div role="group" aria-label="Viewport shading" className="inline-flex flex-wrap rounded border border-line p-0.5 font-mono text-[11px]">
-            {SHADING.map((s) => (
+            {SHADING.filter((s) => !plain || s.id === "solid" || s.id === "rendered").map((s) => (
               <button
                 key={s.id}
                 type="button"

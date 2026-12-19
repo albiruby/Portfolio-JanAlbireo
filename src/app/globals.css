@@ -154,6 +154,95 @@ html.lenis body {
   }
 }
 
+/* The bar print of the worlds section, for browsers without WebGL2. */
+.bar-mask {
+  mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px);
+}
+
+/* Craft stage: four demos share one frame, and only the chosen one is visible. */
+.craft-panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s linear,
+    transform 0.2s linear,
+    visibility 0s 0.2s;
+}
+.craft-panel.is-on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--ease-out) 0.1s,
+    transform 0.6s var(--ease-out) 0.1s;
+}
+.craft-tab::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+.craft-tab.is-on::before {
+  transform: none;
+}
+/* Wireframe cover over each part of the card. It lifts off part by part when the styling lands. */
+.wire-box {
+  position: relative;
+}
+.wire-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--muted);
+  border-radius: 2px;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out);
+  transition-delay: calc(var(--at, 0ms) * 0.12);
+}
+[data-look="wire"] .wire-box::after {
+  opacity: 1;
+}
+.watch-hand {
+  transform-origin: 240px 240px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .typed {
+    animation: typed 1ms linear var(--at) backwards;
+  }
+  .lands {
+    animation: lands 0.5s var(--ease-out) var(--at) backwards;
+  }
+  .watch-hand {
+    transition: transform 0.16s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  .watch-fade {
+    transition: opacity 0.4s var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .craft-panel,
+  .craft-panel.is-on,
+  .craft-tab::before,
+  .wire-box::after {
+    transition: none;
+  }
+}
+@keyframes typed {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lands {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Scanlines on featured covers: a quiet nod to the VHS reference. */
 .scanlines::after {
   content: "";

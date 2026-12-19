@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
 import { getProject, projectPath } from "@/data/projects";
 import { useReducedMotion } from "@/lib/motion";
 import { getPlate, hexToRgb, loadPlate, loopInView, print, sizeCanvas, themeInks, type RGB } from "@/lib/print";
 import { PrintImage } from "./fx/PrintImage";
+import { useWebGL } from "./three/useInView";
 
 // Each world prints on its own shade of night. Gold is kept for whatever glows in the render.
 // `zoom` leaves a little room for the slow push-in.
@@ -30,6 +32,7 @@ export function BarStory() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
+  const gl = useWebGL();
 
   // Fetch the pictures a screen and a half early, so the frame is never empty on arrival.
   useEffect(() => {
@@ -121,6 +124,21 @@ export function BarStory() {
     <section ref={section} aria-labelledby="worlds" className="relative" style={{ height: `${N * 100}vh` }}>
       <div className="sticky top-0 h-[100dvh] overflow-hidden" style={{ background: CHAPTERS[active].paper }}>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
+        {/* Without WebGL2 the same five renders, cut into bars by a plain CSS mask. */}
+        {gl === false && (
+          <div aria-hidden className="bar-mask absolute inset-0">
+            {CHAPTERS.map(({ slug, project }, i) => (
+              <Image
+                key={slug}
+                src={project.cover}
+                alt=""
+                fill
+                sizes="100vw"
+                className={`object-cover transition-opacity duration-700 ${i === active ? "" : "opacity-0"}`}
+              />
+            ))}
+          </div>
+        )}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-bg from-10% via-bg/80 via-50% to-transparent" />
         <div className="relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-5 pb-12 md:px-10 md:pb-16">
           <h2 id="worlds" className="text-lg text-fg/80">

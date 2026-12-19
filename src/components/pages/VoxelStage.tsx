@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "@/lib/motion";
+import { NO_WEBGL, SceneGuard, SceneStill } from "../three/SceneGuard";
 import { useInView, useWebGL } from "../three/useInView";
 import type { VoxelShape } from "../three/VoxelScene";
 
@@ -14,6 +15,7 @@ const SHAPES: { id: VoxelShape; label: string }[] = [
   { id: "website", label: "Website" },
   { id: "gamepad", label: "Gamepad" },
 ];
+const STILLS = SHAPES.map((s) => `voxel-${s.id}`);
 
 /** One pile of cubes, four things it can become: one per craft. */
 export function VoxelStage() {
@@ -22,12 +24,16 @@ export function VoxelStage() {
   const inView = useInView(stage, "100px");
   const gl = useWebGL();
   const reduce = useReducedMotion();
-  if (gl === false) return null;
 
   return (
     <div>
-      <div ref={stage} data-no-halo aria-hidden className="h-[clamp(280px,46vh,460px)] cursor-grab select-none active:cursor-grabbing">
-        {gl && <VoxelScene shape={shape} active={inView} reduce={reduce} />}
+      <div ref={stage} data-no-halo aria-hidden className={`relative h-[clamp(280px,46vh,460px)] select-none ${gl ? "cursor-grab active:cursor-grabbing" : ""}`}>
+        {gl && (
+          <SceneGuard>
+            <VoxelScene shape={shape} active={inView} reduce={reduce} />
+          </SceneGuard>
+        )}
+        {gl === false && <SceneStill names={STILLS} show={`voxel-${shape}`} alt="" sizes="(max-width: 1024px) 92vw, 700px" className="object-contain" />}
       </div>
       <div role="group" aria-label="Build a shape" className="mx-auto mt-4 flex w-fit flex-wrap justify-center rounded border border-line p-0.5 font-mono text-[11px]">
         {SHAPES.map((s) => (
@@ -42,6 +48,7 @@ export function VoxelStage() {
           </button>
         ))}
       </div>
+      {gl === false && <p className="mt-3 text-center text-sm text-muted">{NO_WEBGL}</p>}
     </div>
   );
 }

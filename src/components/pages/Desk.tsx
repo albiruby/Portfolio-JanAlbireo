@@ -25,6 +25,7 @@ import { CRAFT, DISCIPLINES, PROFILE, byDiscipline, inSentence, projectPath, typ
 import { useReducedMotion } from "@/lib/motion";
 import type { PrintMode } from "@/lib/print";
 import { PrintImage } from "../fx/PrintImage";
+import { NO_WEBGL, SceneGuard, StageStill } from "../three/SceneGuard";
 import { useInView, useWebGL } from "../three/useInView";
 import type { DeskItem, DeskThing, DeskView } from "../three/DeskScene";
 import { LoopMaker } from "./LoopMaker";
@@ -75,29 +76,37 @@ const PRINTS: { id: PrintMode; label: string }[] = [
   { id: "dots", label: "Dots" },
   { id: "bitmap", label: "Bitmap" },
 ];
+const STILLS = ["desk-day", "desk-night"];
 const PAPER = { "--print-paper": "#f3f1ea", "--print-ink": "#14203a", "--print-accent": "#e2603a" } as React.CSSProperties;
 
 function PrintPanel() {
+  const gl = useWebGL();
   const [mode, setMode] = useState<PrintMode>("lines");
   return (
     <>
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line" style={PAPER}>
         <PrintImage src="/work/tropico-card.webp" alt="Tropico, printed in one ink" mode={mode} invert cell={mode === "bitmap" ? 2 : 5} sizes="420px" />
       </div>
-      <div role="group" aria-label="Print style" className="mt-4 flex w-fit rounded-full border border-line p-1 text-sm">
-        {PRINTS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={mode === m.id}
-            onClick={() => setMode(m.id)}
-            className={`rounded-full px-4 py-1.5 transition-colors ${mode === m.id ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-4 text-muted">The lab prints any picture this way, including your own.</p>
+      {gl !== false && (
+        <div role="group" aria-label="Print style" className="mt-4 flex w-fit rounded-full border border-line p-1 text-sm">
+          {PRINTS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={mode === m.id}
+              onClick={() => setMode(m.id)}
+              className={`rounded-full px-4 py-1.5 transition-colors ${mode === m.id ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="mt-4 text-muted">
+        {gl === false
+          ? "Printing needs WebGL2, which is not available in this browser right now. The other tools in the lab work without it."
+          : "The lab prints any picture this way, including your own."}
+      </p>
       <Link href="/lab" className={openLink}>
         Open the lab <ArrowRight size={14} />
       </Link>
@@ -233,14 +242,19 @@ export function Desk() {
         <p className="mt-3 max-w-[24ch] leading-snug text-muted">Open things. Some show work, some make noise.</p>
       </header>
 
-      {gl !== false && (
-        <div ref={stage} data-no-halo className="relative h-[46dvh] scroll-mt-16 select-none lg:absolute lg:inset-0 lg:h-auto">
-          {gl && <DeskScene view={view} open={open} hot={hot} night={night} done={done} active={inView} reduce={reduce} onHover={setHot} onPick={pick} onMiss={close} />}
-        </div>
-      )}
+      <div ref={stage} data-no-halo className="relative h-[46dvh] scroll-mt-16 select-none lg:absolute lg:inset-0 lg:h-auto">
+        {gl && (
+          <SceneGuard>
+            <DeskScene view={view} open={open} hot={hot} night={night} done={done} active={inView} reduce={reduce} onHover={setHot} onPick={pick} onMiss={close} />
+          </SceneGuard>
+        )}
+        {gl === false && (
+          <StageStill names={STILLS} show={STILLS[+night]} alt="A drawn desk with a screen, a watch, a handheld and drum pads" smallFit="object-contain" />
+        )}
+      </div>
 
       <div className="relative z-10 px-5 md:px-10 lg:static lg:px-0">
-        {gl && (
+        {gl !== null && (
           <div
             role="group"
             aria-label="Room controls"
@@ -251,23 +265,27 @@ export function Desk() {
             <button type="button" aria-label="Lamp" aria-pressed={night} onClick={() => pick("lamp")} className={round}>
               <Lamp size={18} weight={night ? "fill" : "regular"} />
             </button>
-            <button type="button" aria-label="Zoom out" onClick={() => setZoom(view, view.zoom / 1.25)} className={round}>
-              <Minus size={18} />
-            </button>
-            <button type="button" aria-label="Zoom in" onClick={() => setZoom(view, view.zoom * 1.25)} className={round}>
-              <Plus size={18} />
-            </button>
-            <button
-              type="button"
-              aria-label="Show the whole room"
-              onClick={() => {
-                goHome(view);
-                if (open) close();
-              }}
-              className={round}
-            >
-              <House size={18} />
-            </button>
+            {gl && (
+              <>
+              <button type="button" aria-label="Zoom out" onClick={() => setZoom(view, view.zoom / 1.25)} className={round}>
+                <Minus size={18} />
+              </button>
+              <button type="button" aria-label="Zoom in" onClick={() => setZoom(view, view.zoom * 1.25)} className={round}>
+                <Plus size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label="Show the whole room"
+                onClick={() => {
+                  goHome(view);
+                  if (open) close();
+                }}
+                className={round}
+              >
+                <House size={18} />
+              </button>
+              </>
+            )}
           </div>
         )}
         <div className="lg:absolute lg:bottom-8 lg:left-[var(--edge)] lg:z-10 lg:w-[220px] lg:px-2 lg:pb-5 xl:w-[280px]">
@@ -292,8 +310,9 @@ export function Desk() {
             ))}
           </ul>
           <p className="mt-3 px-4 text-sm text-muted" aria-live="polite">
-            {done ? "You opened everything. Look at the plant." : `${found.size} of ${total} opened`}
+            {done ? (gl ? "You opened everything. Look at the plant." : "You opened everything.") : `${found.size} of ${total} opened`}
           </p>
+          {gl === false && <p className="mt-2 px-4 text-sm text-muted">{NO_WEBGL}</p>}
         </div>
       </div>
 

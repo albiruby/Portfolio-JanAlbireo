@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COUNTS, DISCIPLINES } from "@/data/projects";
-import { PaintOrb } from "./PaintOrb";
+import Link from "next/link";
+import { COUNTS, CRAFT, DISCIPLINES, type Discipline } from "@/data/projects";
+import { EmptyDemo } from "./craft/Bar";
+import { GameDemo } from "./craft/GameDemo";
+import { WatchDemo } from "./craft/WatchDemo";
+import { WebDemo } from "./craft/WebDemo";
+import { WorldDemo } from "./craft/WorldDemo";
 import { Scramble } from "./Scramble";
-import { Pause, Play } from "@phosphor-icons/react";
-import { ScrollTrigger, useReducedMotion } from "@/lib/motion";
+import { useInView } from "./three/useInView";
+import { ArrowRight, Pause, Play } from "@phosphor-icons/react";
+import { useReducedMotion } from "@/lib/motion";
 
 const STACK = [
   "Next.js",
@@ -50,11 +56,26 @@ function Odometer({ value, run }: { value: number; run: boolean }) {
   );
 }
 
+const ALL: Record<Discipline, string> = {
+  web: "All websites",
+  watch: "All watch faces",
+  "3d": "All 3D worlds",
+  game: "All games",
+};
+/** The pointer has to rest this long, so crossing a tab on the way to the stage does not switch it. */
+const REST_MS = 130;
+
 export function Craft() {
   const section = useRef<HTMLElement>(null);
-  const stir = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rest = useRef(0);
   const [run, setRun] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [craft, setCraft] = useState<Discipline>("web");
+  /** How often each demo was opened. A demo mounts on its first visit and then stays. */
+  const [opened, setOpened] = useState<Record<Discipline, number>>({ web: 1, watch: 0, "3d": 0, game: 0 });
+  const onStage = useInView(stage, "0px");
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -70,21 +91,40 @@ export function Craft() {
       { threshold: 0.35 },
     );
     io.observe(el);
-    // Scrolling through the section stirs the paint.
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top bottom",
-      end: "bottom top",
-      scrub: true,
-      onUpdate: (self) => {
-        stir.current = self.progress;
-      },
-    });
     return () => {
       io.disconnect();
-      st.kill();
+      clearTimeout(rest.current);
     };
   }, []);
+
+  const open = (id: Discipline) => {
+    clearTimeout(rest.current);
+    if (id === craft) return;
+    setCraft(id);
+    setOpened((o) => ({ ...o, [id]: o[id] + 1 }));
+  };
+  const hover = (id: Discipline, e: React.PointerEvent) => {
+    clearTimeout(rest.current);
+    if (e.pointerType === "mouse") rest.current = window.setTimeout(() => open(id), REST_MS);
+  };
+  const step = (e: React.KeyboardEvent, i: number) => {
+    const last = DISCIPLINES.length - 1;
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: last }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const n = (to + DISCIPLINES.length) % DISCIPLINES.length;
+    open(DISCIPLINES[n].id);
+    tabs.current[n]?.focus();
+  };
+
+  const demo = (id: Discipline) => {
+    const active = run && onStage && craft === id;
+    if (id === "web") return <WebDemo key={opened.web} />;
+    if (id === "watch") return <WatchDemo active={active} />;
+    if (id === "3d") return <WorldDemo active={active} />;
+    return <GameDemo active={active} />;
+  };
+  const current = DISCIPLINES.find((d) => d.id === craft)!;
 
   return (
     <section
@@ -92,12 +132,26 @@ export function Craft() {
       id="craft"
       className="relative overflow-hidden bg-bg py-28 md:py-40"
     >
-      <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-5 md:grid-cols-[1.05fr_1fr] md:gap-10 md:px-10">
-        <div className="relative order-2 aspect-square w-full max-w-[560px] justify-self-center md:order-1">
-          <PaintOrb stir={stir} className="absolute inset-0 h-full w-full" />
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-5 md:grid-cols-[1.05fr_1fr] md:gap-10 md:px-10 lg:gap-16">
+        <div
+          ref={stage}
+          data-no-halo
+          className="@container order-2 grid w-full max-w-[600px] grid-cols-1 justify-self-center overflow-hidden rounded border border-line bg-raised md:order-1"
+        >
+          {DISCIPLINES.map((d) => (
+            <div
+              key={d.id}
+              id={`craft-panel-${d.id}`}
+              role="tabpanel"
+              aria-labelledby={`craft-tab-${d.id}`}
+              className={`craft-panel flex min-w-0 flex-col justify-between [grid-area:1/1] ${craft === d.id ? "is-on" : ""}`}
+            >
+              {run && opened[d.id] > 0 ? demo(d.id) : <EmptyDemo />}
+            </div>
+          ))}
         </div>
 
-        <div className="order-1 md:order-2">
+        <div className="order-1 min-w-0 md:order-2">
           <h2 className="max-w-[14ch] font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1]">
             <Scramble trigger="view" text="Four crafts, one workbench." />
           </h2>
@@ -106,17 +160,47 @@ export function Craft() {
             details, and work that ships.
           </p>
 
-          <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10">
-            {DISCIPLINES.map((d) => (
-              <div key={d.id}>
-                <dt className="text-sm text-muted">{d.label}</dt>
-                <dd className="mt-2 font-display text-[clamp(3rem,6vw,5.2rem)] leading-none text-fg">
-                  <span className="sr-only">{COUNTS[d.id]}</span>
-                  <Odometer value={COUNTS[d.id]} run={run || reduce} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div role="tablist" aria-label="Crafts" className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 md:mt-12 md:gap-x-8 md:gap-y-8">
+            {DISCIPLINES.map((d, i) => {
+              const on = craft === d.id;
+              return (
+                <button
+                  key={d.id}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  id={`craft-tab-${d.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls={`craft-panel-${d.id}`}
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => open(d.id)}
+                  onPointerMove={(e) => hover(d.id, e)}
+                  onPointerLeave={() => clearTimeout(rest.current)}
+                  onKeyDown={(e) => step(e, i)}
+                  className={`craft-tab relative cursor-pointer border-t border-line pt-3 text-left transition-colors ${on ? "is-on text-fg" : "text-muted hover:text-fg"}`}
+                >
+                  <span className="text-sm">{d.label}</span>
+                  <span className="mt-2 block font-display text-[clamp(2.6rem,5.4vw,4.8rem)] leading-none">
+                    <span className="sr-only">{COUNTS[d.id]}</span>
+                    <Odometer value={COUNTS[d.id]} run={run || reduce} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 min-h-28">
+            <p className="max-w-[46ch] text-sm leading-relaxed text-muted">{current.blurb}</p>
+            <Link
+              href={CRAFT[craft].path}
+              className="group mt-3 inline-flex items-center gap-2 py-1 text-sm text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-gold"
+            >
+              {ALL[craft]}
+              <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
         </div>
       </div>
 

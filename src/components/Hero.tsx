@@ -7,6 +7,7 @@ import { Chars } from "./Chars";
 import { gsap, ScrollTrigger, useReducedMotion } from "@/lib/motion";
 import { startSound, stopSound } from "@/lib/sound";
 import { COUNTS, DISCIPLINES, PROFILE, type Discipline } from "@/data/projects";
+import { SceneGuard, StageStill } from "./three/SceneGuard";
 import { useInView, useWebGL } from "./three/useInView";
 import type { RenderMode } from "./three/HeroScene";
 
@@ -124,16 +125,20 @@ export function Hero() {
         }}
       >
         {gl ? (
-          <HeroScene
-            progress={progress}
-            appear={appear}
-            active={inView}
-            mode={modeRef}
-            hold={hold}
-            reduce={reduce}
-            onHover={onHover}
-            onPick={onPick}
-          />
+          <SceneGuard>
+            <HeroScene
+              progress={progress}
+              appear={appear}
+              active={inView}
+              mode={modeRef}
+              hold={hold}
+              reduce={reduce}
+              onHover={onHover}
+              onPick={onPick}
+            />
+          </SceneGuard>
+        ) : gl === false ? (
+          <StageStill names={["hero"]} show="hero" alt="" />
         ) : (
           <div className="h-full w-full bg-[radial-gradient(60%_50%_at_70%_30%,rgb(233_180_76/0.25),transparent),radial-gradient(120%_60%_at_60%_110%,rgb(91_140_255/0.35),transparent)]" />
         )}

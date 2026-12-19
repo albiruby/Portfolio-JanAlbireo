@@ -18,12 +18,22 @@ export function useInView(ref: RefObject<Element | null>, margin = "200px") {
 }
 
 let webgl: boolean | undefined;
-const noop = () => () => {};
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
 
-/** WebGL availability: null during server render, then true or false on the client. */
+/** Called when a 3D scene could not start after all. Every scene then shows its picture. */
+export function failWebGL() {
+  webgl = false;
+  listeners.forEach((fn) => fn());
+}
+
+/** WebGL2 availability: null during server render, then true or false on the client. */
 export function useWebGL(): boolean | null {
   return useSyncExternalStore(
-    noop,
+    subscribe,
     () => (webgl ??= hasWebGL()),
     () => null,
   );
@@ -31,8 +41,10 @@ export function useWebGL(): boolean | null {
 
 function hasWebGL() {
   try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    // three.js and the print engine both need version 2. The test context is handed back at once.
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }

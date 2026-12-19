@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { PROJECTS, disciplineLabel, projectPath } from "@/data/projects";
 import { useReducedMotion } from "@/lib/motion";
 import { announceLeave } from "../fx/PageTransition";
+import { SceneGuard } from "../three/SceneGuard";
 import { useInView, useWebGL } from "../three/useInView";
 import type { RibbonMotion } from "../three/RibbonScene";
 
@@ -80,7 +81,11 @@ export function Ribbon() {
   return (
     <section aria-label="All projects on a ribbon" className="mt-8">
       <div ref={stage} data-no-halo className="relative h-[clamp(320px,62vh,640px)] cursor-grab touch-pan-y select-none active:cursor-grabbing">
-        {gl && <RibbonScene urls={URLS} motion={motion} reduce={reduce} active={inView} onActive={onActive} />}
+        {gl && (
+          <SceneGuard>
+            <RibbonScene urls={URLS} motion={motion} reduce={reduce} active={inView} onActive={onActive} />
+          </SceneGuard>
+        )}
       </div>
       <div className="mx-auto mt-6 flex max-w-[1400px] items-center justify-between gap-6 px-5 md:px-10">
         <Link href={projectPath(p.slug)} className="group min-w-0">

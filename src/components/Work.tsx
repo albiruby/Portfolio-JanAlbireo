@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { COUNTS, CRAFT, DISCIPLINES, PROJECTS, inSentence } from "@/data/projects";
 import { ScrollTrigger, useReducedMotion } from "@/lib/motion";
+import { SceneGuard } from "./three/SceneGuard";
 import { useInView, useWebGL } from "./three/useInView";
 import { Scramble } from "./Scramble";
 
@@ -79,7 +80,9 @@ export function Work() {
       ) : (
         <div ref={pin} className="relative h-[100dvh] overflow-hidden">
           <div className="absolute inset-0">
-            <WorkScene progress={progress} active={inView} />
+            <SceneGuard>
+              <WorkScene progress={progress} active={inView} />
+            </SceneGuard>
           </div>
 
           <div className="pointer-events-none relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-5 pb-10 md:justify-center md:px-10 md:pb-0">

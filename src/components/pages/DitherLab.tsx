@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { DownloadSimple, UploadSimple } from "@phosphor-icons/react";
 import { PROJECTS } from "@/data/projects";
 import { hexToRgb, loadPlate, print, type Plate, type PrintMode } from "@/lib/print";
+import { useWebGL } from "../three/useInView";
 
 const MODES: { id: PrintMode; label: string }[] = [
   { id: "dots", label: "Halftone" },
@@ -48,6 +49,16 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
 
 /** Print any project, or your own picture, and save the result. Everything happens in the browser. */
 export function DitherLab() {
+  if (useWebGL() === false)
+    return (
+      <p className="max-w-[52ch] rounded-md border border-line bg-raised p-5 text-muted">
+        This tool needs WebGL2, which is not available in this browser right now. The other tools on this page work without it.
+      </p>
+    );
+  return <Printer />;
+}
+
+function Printer() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [source, setSource] = useState(PROJECTS.find((p) => p.slug === "paradise-after-dark")!.cover);
   const [own, setOwn] = useState<{ url: string; name: string } | null>(null);
