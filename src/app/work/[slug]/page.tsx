@@ -148,10 +148,12 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               </Link>
             </dd>
           </div>
-          <div>
-            <dt className="font-mono text-xs text-muted">Stack</dt>
-            <dd className="mt-2">{p.stack.join(", ")}</dd>
-          </div>
+          {p.stack.length > 0 && (
+            <div>
+              <dt className="font-mono text-xs text-muted">Stack</dt>
+              <dd className="mt-2">{p.stack.join(", ")}</dd>
+            </div>
+          )}
           <div>
             <dt className="font-mono text-xs text-muted">Source</dt>
             <dd className="mt-2 break-all">{p.repo ? p.repo.replace("https://", "") : "Not public"}</dd>

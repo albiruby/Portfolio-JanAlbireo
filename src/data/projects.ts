@@ -5,6 +5,7 @@ export type Project = {
   title: string;
   discipline: Discipline;
   summary: string;
+  /** Empty when only screenshots are public. */
   stack: string[];
   /** Missing when the code is not public. */
   repo?: string;
@@ -121,6 +122,22 @@ export const PROJECTS: Project[] = [
     summary: "Turns a run into a receipt, a race bib or a pace band. Everything stays in the browser.",
     stack: ["TypeScript", "HTML", "CSS"],
     ...w("runcard-studio"),
+  },
+  {
+    slug: "layerunstack",
+    title: "LayerUnstack Studio",
+    discipline: "web",
+    summary: "Splits a photo into separate layers you can pull apart, adjust and export as PNG, ZIP or PSD.",
+    stack: [],
+    ...w("layerunstack"),
+  },
+  {
+    slug: "singularity",
+    title: "Singularity",
+    discipline: "web",
+    summary: "An interactive black hole in the browser, with controls for the disk, the particles, the light and the camera.",
+    stack: [],
+    ...w("singularity"),
   },
   {
     slug: "nusantara-batik",
@@ -307,16 +324,56 @@ export const PROJECTS: Project[] = [
     live: "https://www.roblox.com/share?code=c2d244ad75d4d44a8570bce48d83ebe5&type=ExperienceDetails&stamp=1779795885281",
     ...w("edufun-obby"),
   },
+  {
+    slug: "mudline",
+    title: "Mudline",
+    discipline: "game",
+    summary: "An off-road driving game with trucks and motorcycles, a garage for parts, and expeditions through forest trails.",
+    stack: [],
+    ...w("mudline"),
+  },
+  {
+    slug: "abyss-lost-signal",
+    title: "Abyss: Lost Signal",
+    discipline: "game",
+    summary: "A first-person dive to find a lost signal: collect samples, scan sea life and find the way with sonar.",
+    stack: [],
+    ...w("abyss-lost-signal"),
+  },
+  {
+    slug: "panic-delivery",
+    title: "Panic Delivery",
+    discipline: "game",
+    summary: "A top-down driving game about fragile parcels, with five levels from a quiet suburb to a skyway.",
+    stack: [],
+    ...w("panic-delivery"),
+  },
+  {
+    slug: "cell-serpent-arena",
+    title: "Cell Serpent Arena",
+    discipline: "game",
+    summary: "Steer a glowing serpent through an arena of bots, eat to grow and stay out of their way.",
+    stack: [],
+    ...w("cell-serpent-arena"),
+  },
+  {
+    slug: "space-survivor",
+    title: "Space Survivor",
+    discipline: "game",
+    summary: "A lone ship against growing waves, with automatic weapons and an upgrade to pick at each level.",
+    stack: [],
+    ...w("space-survivor"),
+  },
 ];
 
 export const FEATURED = PROJECTS.filter((p) => p.featured);
 
 /** Real counts from the repositories (Connect IQ counts every project folder). */
 export const COUNTS: Record<Discipline, number> = {
-  web: 6,
+  web: 8,
   watch: 11,
   "3d": 8,
-  game: 3,
+  game: 8,
 };
 
 /* ---------- Pages ---------- */

@@ -47,7 +47,7 @@ export default function WebsitesPage() {
               {sites.map((s) => (
                 <tr key={s.slug}>
                   <td className="pr-5 text-muted">drwxr-xr-x</td>
-                  <td className="pr-5">{s.stack[0]}</td>
+                  <td className="pr-5">{s.stack[0] ?? "Browser"}</td>
                   <td className="pr-5 text-muted">{status(s)}</td>
                   <td>
                     <Link href={projectPath(s.slug)} className="underline decoration-line underline-offset-4 hover:decoration-current">

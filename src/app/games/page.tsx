@@ -8,7 +8,7 @@ import { PrintImage } from "@/components/fx/PrintImage";
 
 export const metadata: Metadata = {
   title: "Games",
-  description: "LUMA: Floating Worlds and two Roblox experiences by Jan Albireo.",
+  description: "LUMA: Floating Worlds, more browser games and two Roblox experiences by Jan Albireo.",
 };
 
 // Figures from the project summary: five heroes, six worlds, 60 stages.
@@ -74,13 +74,34 @@ export default function GamesPage() {
         <p className="mt-4 font-mono text-xs text-muted">Title screen. Move the pointer across it to bring the colour back.</p>
       </section>
 
+      <section aria-labelledby="browser" className="mx-auto mt-28 max-w-[1200px] px-5 md:px-10">
+        <h2 id="browser" className="font-display text-[clamp(2rem,5vw,3.6rem)]">
+          More games
+        </h2>
+        <ul className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
+          {byDiscipline("game")
+            .filter((p) => p.slug !== luma.slug && !p.live)
+            .map((p) => (
+              <li key={p.slug} className="md:first:col-span-2">
+                <Link href={projectPath(p.slug)} className="group block">
+                  <div className="relative aspect-[3/2] overflow-hidden border-4 border-fg">
+                    <PrintImage src={p.cover} alt={`${p.title} in play`} mode="bitmap" cell={2} warm={1} brightness={0.14} sizes="(max-width: 768px) 92vw, 1100px" />
+                  </div>
+                  <h3 className="mt-5 font-display text-2xl group-hover:text-gold">{p.title}</h3>
+                </Link>
+                <p className="mt-2 max-w-[52ch] text-muted">{p.summary}</p>
+              </li>
+            ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="roblox" className="mx-auto mt-28 max-w-[1200px] px-5 md:px-10">
         <h2 id="roblox" className="font-display text-[clamp(2rem,5vw,3.6rem)]">
           On Roblox
         </h2>
         <ul className="mt-10 grid gap-10 md:grid-cols-[1.35fr_1fr] md:items-end">
           {byDiscipline("game")
-            .filter((p) => p.slug !== luma.slug)
+            .filter((p) => p.live)
             .map((p) => (
               <li key={p.slug}>
                 <Link href={projectPath(p.slug)} className="block border-4 border-fg">

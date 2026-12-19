@@ -41,6 +41,47 @@ const SHOTS: Record<string, Shot[]> = {
   "luma": [
     { src: "/work/shots/luma-1.webp", w: 1400, h: 933, kind: "wide", alt: "Title screen" },
     { src: "/work/shots/luma-2.webp", w: 1400, h: 933, kind: "wide", alt: "The Convergence, the hub between worlds" },
+    { src: "/work/shots/luma-3.webp", w: 1400, h: 539, kind: "wide", alt: "The Broken Bridge stage" },
+    { src: "/work/shots/luma-4.webp", w: 1400, h: 539, kind: "wide", alt: "World map" },
+    { src: "/work/shots/luma-5.webp", w: 1400, h: 539, kind: "wide", alt: "The five heroes" },
+  ],
+  "layerunstack": [
+    { src: "/work/shots/layerunstack-1.webp", w: 1400, h: 539, kind: "wide", alt: "Layers merged back into one picture" },
+    { src: "/work/shots/layerunstack-2.webp", w: 1400, h: 539, kind: "wide", alt: "Manual extract tools" },
+    { src: "/work/shots/layerunstack-3.webp", w: 1400, h: 539, kind: "wide", alt: "Export settings" },
+  ],
+  "singularity": [
+    { src: "/work/shots/singularity-1.webp", w: 1400, h: 539, kind: "wide", alt: "The black hole from the side" },
+    { src: "/work/shots/singularity-2.webp", w: 1400, h: 539, kind: "wide", alt: "Accretion disk controls" },
+    { src: "/work/shots/singularity-3.webp", w: 1400, h: 539, kind: "wide", alt: "Render controls" },
+  ],
+  "mudline": [
+    { src: "/work/shots/mudline-1.webp", w: 1400, h: 539, kind: "wide", alt: "Title screen" },
+    { src: "/work/shots/mudline-2.webp", w: 1400, h: 539, kind: "wide", alt: "The garage" },
+    { src: "/work/shots/mudline-3.webp", w: 1400, h: 539, kind: "wide", alt: "Expedition list" },
+    { src: "/work/shots/mudline-4.webp", w: 1400, h: 539, kind: "wide", alt: "Driving toward a creek crossing" },
+  ],
+  "abyss-lost-signal": [
+    { src: "/work/shots/abyss-lost-signal-1.webp", w: 1400, h: 539, kind: "wide", alt: "Title screen" },
+    { src: "/work/shots/abyss-lost-signal-2.webp", w: 1400, h: 539, kind: "wide", alt: "The coral zone" },
+    { src: "/work/shots/abyss-lost-signal-3.webp", w: 1400, h: 539, kind: "wide", alt: "Scanning a moon jelly" },
+  ],
+  "panic-delivery": [
+    { src: "/work/shots/panic-delivery-1.webp", w: 1280, h: 720, kind: "wide", alt: "Title screen" },
+    { src: "/work/shots/panic-delivery-2.webp", w: 1280, h: 720, kind: "wide", alt: "Level select" },
+    { src: "/work/shots/panic-delivery-3.webp", w: 1280, h: 720, kind: "wide", alt: "The factory level" },
+    { src: "/work/shots/panic-delivery-4.webp", w: 1280, h: 720, kind: "wide", alt: "Results after the last delivery" },
+  ],
+  "cell-serpent-arena": [
+    { src: "/work/shots/cell-serpent-arena-1.webp", w: 1400, h: 539, kind: "wide", alt: "Start screen with serpent colours" },
+    { src: "/work/shots/cell-serpent-arena-2.webp", w: 1400, h: 539, kind: "wide", alt: "Near the edge of the arena" },
+    { src: "/work/shots/cell-serpent-arena-3.webp", w: 1400, h: 539, kind: "wide", alt: "Arena settings" },
+  ],
+  "space-survivor": [
+    { src: "/work/shots/space-survivor-1.webp", w: 1400, h: 875, kind: "wide", alt: "Title screen" },
+    { src: "/work/shots/space-survivor-2.webp", w: 1400, h: 539, kind: "wide", alt: "The six weapons" },
+    { src: "/work/shots/space-survivor-3.webp", w: 1400, h: 539, kind: "wide", alt: "Choosing an upgrade" },
+    { src: "/work/shots/space-survivor-4.webp", w: 1400, h: 539, kind: "wide", alt: "A fight in the first wave" },
   ],
   "seamolec-tour": [
     { src: "/work/shots/seamolec-tour-1.webp", w: 942, h: 462, kind: "wide", alt: "The SEAMOLEC building in Roblox" },
