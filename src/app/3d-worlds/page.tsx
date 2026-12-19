@@ -15,7 +15,7 @@ export default function WorldsPage() {
   const worlds = byDiscipline("3d");
   return (
     <main data-theme="viewport" className="min-h-dvh pb-28">
-      <header id="top" className="mx-auto grid max-w-[1400px] gap-8 px-5 pt-28 md:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <header id="top" className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-5 pt-28 md:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div>
         <h1 className="font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.95]">
           <Scramble trigger="view" text="3D worlds" />

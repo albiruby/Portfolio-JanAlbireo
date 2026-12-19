@@ -30,7 +30,7 @@ export function Loader() {
   const shown = useRef(0);
 
   useEffect(() => {
-    const urls = PROJECTS.map((p) => p.card);
+    const urls = PROJECTS.map((p) => p.thumb);
     let loaded = 0;
     let target = 0;
     let raf = 0;

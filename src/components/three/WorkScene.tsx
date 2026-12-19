@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { createCardMaterial } from "./cardMaterial";
+import { useCardTextures } from "./useCardTextures";
 import { scrollState } from "@/lib/motion";
 import { DISCIPLINES, PROJECTS, type Discipline } from "@/data/projects";
 
@@ -24,13 +24,15 @@ function smooth(e0: number, e1: number, x: number) {
 function formation(d: Discipline, k: number, n: number, t: number): Pose {
   switch (d) {
     case "web": {
-      // Grid: a tilted 2 x 2 board.
+      // Grid: a tilted board, two across, shrunk until every row fits the screen.
       const col = k % 2;
       const row = Math.floor(k / 2);
+      const rows = Math.ceil(n / 2);
+      const fit = Math.min(1, 2.9 / rows);
       return {
-        p: new THREE.Vector3((col - 0.5) * 1.38, (0.5 - row) * 1.06 + Math.sin(t * 0.6 + k) * 0.03, -0.2),
+        p: new THREE.Vector3((col - 0.5) * 1.38 * fit, ((rows - 1) / 2 - row) * 1.06 * fit + Math.sin(t * 0.6 + k) * 0.03, -0.2),
         r: new THREE.Euler(-0.22, -0.38, 0.04),
-        s: 1,
+        s: fit,
         o: 1,
       };
     }
@@ -57,12 +59,13 @@ function formation(d: Discipline, k: number, n: number, t: number): Pose {
       };
     }
     case "game": {
-      // Stack: two large frames, one behind the other.
-      const off = k === 0 ? 1 : -1;
+      // Deck: frames stepping back, the first game in front.
+      const step = k - (n - 1) / 2;
+      const gap = Math.min(0.3, 1.5 / n);
       return {
-        p: new THREE.Vector3(off * 0.32, off * 0.22 + Math.sin(t * 0.7 + k) * 0.05, off * 0.35),
-        r: new THREE.Euler(0.05, -0.18 * off, -0.04 * off),
-        s: 1.45,
+        p: new THREE.Vector3(step * gap, step * gap * 0.9 + Math.sin(t * 0.7 + k) * 0.02, 0.3 - k * 0.2),
+        r: new THREE.Euler(0.05, -0.2, 0),
+        s: 1.25,
         o: 1,
       };
     }
@@ -80,8 +83,10 @@ function hidden(i: number): Pose {
   };
 }
 
+const URLS = PROJECTS.map((p) => p.thumb);
+
 function Cards({ progress }: { progress: { current: number } }) {
-  const textures = useTexture(PROJECTS.map((p) => p.card));
+  const textures = useCardTextures(URLS);
   const materials = useMemo(() => textures.map((t) => createCardMaterial(t)), [textures]);
   useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
@@ -174,9 +179,7 @@ export default function WorkScene({ progress, active }: { progress: { current: n
       camera={{ position: [0, 0, 6], fov: 35 }}
       aria-hidden
     >
-      <Suspense fallback={null}>
-        <Cards progress={progress} />
-      </Suspense>
+      <Cards progress={progress} />
     </Canvas>
   );
 }

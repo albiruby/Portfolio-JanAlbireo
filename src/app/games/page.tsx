@@ -8,7 +8,7 @@ import { PrintImage } from "@/components/fx/PrintImage";
 
 export const metadata: Metadata = {
   title: "Games",
-  description: "LUMA: Floating Worlds, more browser games and two Roblox experiences by Jan Albireo.",
+  description: "LUMA: Floating Worlds, five more games and two Roblox experiences by Jan Albireo.",
 };
 
 // Figures from the project summary: five heroes, six worlds, 60 stages.

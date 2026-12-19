@@ -20,6 +20,10 @@ import { Gallery } from "@/components/pages/Gallery";
 import { shotsOf } from "@/data/shots";
 import type { PrintMode } from "@/lib/print";
 
+// No shared shell to show first: the slug picks the theme, the content and the 404.
+// Every page is prerendered, and PageTransition covers the screen until it arrives.
+export const instant = false;
+
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
 }

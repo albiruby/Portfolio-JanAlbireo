@@ -12,7 +12,7 @@ import { useInView, useWebGL } from "../three/useInView";
 import type { RibbonMotion } from "../three/RibbonScene";
 
 const RibbonScene = dynamic(() => import("../three/RibbonScene"), { ssr: false });
-const URLS = PROJECTS.map((p) => p.card);
+const URLS = PROJECTS.map((p) => p.thumb);
 const N = PROJECTS.length;
 
 /** Every project on one bent ribbon. Drag it, swipe sideways, or use the arrows. */

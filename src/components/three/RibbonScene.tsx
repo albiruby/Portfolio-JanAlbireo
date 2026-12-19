@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { scrollState } from "@/lib/motion";
+import { useCardTextures } from "./useCardTextures";
 
 /** Shared between the scene and its controls. Distances are in ribbon units: 2 spans the screen. */
 export type RibbonMotion = { at: number; goal: number; speed: number; width: number; touched: number; count: number };
@@ -91,7 +91,7 @@ function step(m: RibbonMotion, dt: number, aspect: number, reduce: boolean) {
 const U = (mat: THREE.ShaderMaterial) => mat.uniforms;
 
 function Cards({ urls, motion, reduce, onActive }: { urls: string[]; motion: RibbonMotion; reduce: boolean; onActive: (i: number) => void }) {
-  const textures = useTexture(urls);
+  const textures = useCardTextures(urls);
   const last = useRef(-1);
   const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1, 28, 1), []);
   const materials = useMemo(
@@ -158,9 +158,7 @@ export default function RibbonScene(props: {
 }) {
   return (
     <Canvas frameloop={props.active ? "always" : "never"} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} aria-hidden>
-      <Suspense fallback={null}>
-        <Cards urls={props.urls} motion={props.motion} reduce={props.reduce} onActive={props.onActive} />
-      </Suspense>
+      <Cards urls={props.urls} motion={props.motion} reduce={props.reduce} onActive={props.onActive} />
     </Canvas>
   );
 }

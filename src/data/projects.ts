@@ -12,8 +12,10 @@ export type Project = {
   live?: string;
   /** 3:2 cover in /public/work */
   cover: string;
-  /** 4:3 crop used as a WebGL texture */
+  /** 4:3 crop for lists and prints */
   card: string;
+  /** The same crop at 640 x 480, used as a WebGL texture */
+  thumb: string;
   featured?: boolean;
 };
 
@@ -57,12 +59,12 @@ export const DISCIPLINES: {
   {
     id: "game",
     label: "Games",
-    blurb: "An isometric puzzle adventure for the browser, and two playable worlds on Roblox.",
+    blurb: "Puzzle, driving, diving and arena games, plus two playable worlds on Roblox.",
     repo: `${GH}/luma-floating-worlds`,
   },
 ];
 
-const w = (slug: string) => ({ cover: `/work/${slug}.webp`, card: `/work/${slug}-card.webp` });
+const w = (slug: string) => ({ cover: `/work/${slug}.webp`, card: `/work/${slug}-card.webp`, thumb: `/work/thumb/${slug}.webp` });
 
 export const PROJECTS: Project[] = [
   {
