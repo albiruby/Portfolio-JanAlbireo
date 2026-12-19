@@ -3,6 +3,7 @@ import Link from "next/link";
 import { COUNTS, DISCIPLINES, byDiscipline, projectPath, type Project } from "@/data/projects";
 import { Scramble } from "@/components/Scramble";
 import { PrintImage } from "@/components/fx/PrintImage";
+import { WatchMovement } from "@/components/pages/WatchMovement";
 
 export const metadata: Metadata = {
   title: "Watch faces",
@@ -110,6 +111,16 @@ export default function WatchFacesPage() {
           <Drawing key={p.slug} p={p} n={featured.length + i + 1} />
         ))}
       </div>
+
+      <section aria-labelledby="movement" className="mx-auto mt-28 max-w-[1400px] px-5 md:mt-36 md:px-10">
+        <h2 id="movement" className="font-display text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.05]">
+          Inside a mechanical watch
+        </h2>
+        <p className="mb-10 mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
+          My watch faces run on a chip. This is the older way to do it: one spring, a few wheels and 18,000 ticks an hour.
+        </p>
+        <WatchMovement />
+      </section>
     </main>
   );
 }

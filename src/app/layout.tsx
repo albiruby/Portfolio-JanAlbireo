@@ -15,9 +15,16 @@ const body = Bricolage_Grotesque({ variable: "--font-body", subsets: ["latin"], 
 const mono = Martian_Mono({ variable: "--font-data", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: { default: "Albireo: websites, watch faces, worlds", template: "%s | Albireo" },
+  // Links in the head must be complete for LinkedIn and others. Change this with the domain.
+  metadataBase: new URL("https://portfolio-jan-albireo.vercel.app"),
+  title: { default: "Jan Albireo | Websites, watch faces and 3D worlds", template: "%s | Jan Albireo" },
   description:
     "Portfolio of Jan Albireo. Websites, Garmin Connect IQ watch faces and apps, Blender 3D worlds and games.",
+  authors: [{ name: "Jan Albireo" }],
+  alternates: { canonical: "./" },
+  // Each page fills in its own title and description. The picture is opengraph-image.jpg in this folder.
+  openGraph: { type: "website", siteName: "Jan Albireo", locale: "en_US", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -1,11 +1,12 @@
 // Takes the pictures in public/stills that stand in for the 3D scenes in browsers without WebGL2.
-// Run it again after changing a scene. Start the site first, then: pnpm stills [http://localhost:3000]
+// Run it again after changing a scene. Start the site first, then: pnpm stills [http://localhost:3000] [file name]
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const base = process.argv[2] ?? "http://localhost:3000";
+const only = process.argv[3];
 const out = resolve("public/stills");
 const browser = [
   process.env.CHROME_PATH,
@@ -31,6 +32,7 @@ const SHOTS = [
   ["/desk", SMALL, STAGE, [["desk-day-small"], ["desk-night-small", "Lamp"]]],
   ["/3d-worlds", WIDE, STAGE, [["voxel-island", "Island"], ["voxel-watch", "Watch"], ["voxel-website", "Website"], ["voxel-gamepad", "Gamepad"]]],
   ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], ["#craft-tab-3d", "#craft-panel-3d"]],
+  ["/watch-faces", WIDE, "#movement-stage canvas", [["movement"]], ["#movement-stage", "main"]],
 ];
 
 const profile = mkdtempSync(join(tmpdir(), "stills-"));
@@ -93,6 +95,7 @@ try {
 
   mkdirSync(out, { recursive: true });
   for (const [path, [width, height, deviceScaleFactor], canvas, files, [tabButton, panel = "main"] = []] of SHOTS) {
+    if (only && !files.some(([name]) => name === only)) continue;
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: width < 600 });
     await send("Page.navigate", { url: base + path });
     await until(`location.pathname === "${path}" && document.readyState === "complete" && document.documentElement.dataset.ready !== "0"`, path);
