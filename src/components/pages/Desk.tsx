@@ -249,7 +249,7 @@ export function Desk() {
           </SceneGuard>
         )}
         {gl === false && (
-          <StageStill names={STILLS} show={STILLS[+night]} alt="A drawn desk with a screen, a watch, a handheld and drum pads" smallFit="object-contain" />
+          <StageStill names={STILLS} show={STILLS[+night]} alt="A drawn desk with project pictures on the screen, the watch, the handheld and the walls" smallFit="object-contain" />
         )}
       </div>
 

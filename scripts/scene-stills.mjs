@@ -19,17 +19,18 @@ if (!browser) throw new Error("Chrome or Edge not found. Set CHROME_PATH to its 
 
 const WIDE = [1440, 900, 1.5];
 const SMALL = [390, 844, 2];
-const button = (label) => `[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "${label}" || b.ariaLabel === "${label}")`;
+// `within` matters on the home page: two of its demos have a button called Wireframe.
+const button = (label, within) => `[...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${label}" || b.ariaLabel === "${label}")`;
 const STAGE = "main [data-no-halo] canvas";
 
-// [page, screen, canvas, [[file name, button to press first], ...]]
+// [page, screen, canvas, [[file name, button to press first], ...], [tab to open, its panel]]
 const SHOTS = [
   ["/", WIDE, "#top canvas", [["hero-wide", "Color"]]],
   ["/", SMALL, "#top canvas", [["hero-small", "Color"]]],
   ["/desk", WIDE, STAGE, [["desk-day-wide"], ["desk-night-wide", "Lamp"]]],
   ["/desk", SMALL, STAGE, [["desk-day-small"], ["desk-night-small", "Lamp"]]],
   ["/3d-worlds", WIDE, STAGE, [["voxel-island", "Island"], ["voxel-watch", "Watch"], ["voxel-website", "Website"], ["voxel-gamepad", "Gamepad"]]],
-  ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], "#craft-tab-3d"],
+  ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], ["#craft-tab-3d", "#craft-panel-3d"]],
 ];
 
 const profile = mkdtempSync(join(tmpdir(), "stills-"));
@@ -91,7 +92,7 @@ try {
   });
 
   mkdirSync(out, { recursive: true });
-  for (const [path, [width, height, deviceScaleFactor], canvas, files, tabButton] of SHOTS) {
+  for (const [path, [width, height, deviceScaleFactor], canvas, files, [tabButton, panel = "main"] = []] of SHOTS) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: width < 600 });
     await send("Page.navigate", { url: base + path });
     await until(`location.pathname === "${path}" && document.readyState === "complete" && document.documentElement.dataset.ready !== "0"`, path);
@@ -101,19 +102,31 @@ try {
     }
     const picture = `document.querySelector("${canvas}").toDataURL("image/webp", 0.86)`;
     await until(`document.querySelector("${canvas}")?.width > 300`, canvas);
-    for (const [name, press] of files) {
-      if (press) {
-        await until(button(press), press);
-        await run(`${button(press)}.click()`);
-      }
-      // Some scenes fade or keep moving a little, so wait for a still frame but not forever.
+    // Some scenes fade or keep moving a little, so wait for a still frame but not forever.
+    const settle = async (need) => {
       let last = "";
-      for (let same = 0, i = 0; same < 4 && i < 24; i++) {
+      for (let same = 0, i = 0; same < need && i < 40; i++) {
         await pause(250);
         const now = await run(picture);
         same = now === last ? same + 1 : 0;
         last = now;
       }
+      return last;
+    };
+    // The first wait is longer: pictures and models are still loading.
+    let last = await settle(8);
+    const taken = new Map();
+    for (const [name, press] of files) {
+      if (press) {
+        const before = last;
+        await until(button(press, panel), press);
+        await run(`${button(press, panel)}.click()`);
+        // The new look can take a moment to reach the canvas. A button that was already on changes nothing.
+        for (let i = 0; i < 20 && (await run(picture)) === before; i++) await pause(250);
+        last = await settle(4);
+      }
+      if (taken.has(last)) throw new Error(`${name} came out the same as ${taken.get(last)}`);
+      taken.set(last, name);
       const file = Buffer.from(last.split(",")[1], "base64");
       writeFileSync(join(out, `${name}.webp`), file);
       console.log(`${name}.webp ${Math.round(file.length / 1024)} kB`);

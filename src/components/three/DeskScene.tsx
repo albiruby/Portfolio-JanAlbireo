@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Suspense, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Outlines, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { loadIsland } from "./island";
 
 export type DeskItem = "websites" | "watch" | "worlds" | "games" | "loop" | "print" | "about" | "contact";
 export type DeskThing = DeskItem | "lamp";
@@ -67,12 +68,136 @@ const Ball = ({ r, detail = 1, ...p }: Part & { r: number; detail?: number }) =>
   </Solid>
 );
 
-/** A picture that glows by itself, like a screen. */
-function Screen({ map, size, at, round }: { map: THREE.Texture; size: [number, number]; at: Vec; round?: boolean }) {
+/** Cuts a texture to the shape it is shown in. `crop` is the part to show: left, bottom, width, height. */
+type Crop = [number, number, number, number];
+function prepare(maps: THREE.Texture | THREE.Texture[], crop?: Crop) {
+  for (const t of [maps].flat()) {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    if (!crop) continue;
+    t.offset.set(crop[0], crop[1]);
+    t.repeat.set(crop[2], crop[3]);
+  }
+}
+
+type Slide = { size: [number, number]; at: Vec; round?: boolean };
+type SlidesProps = Slide & { urls: string[]; every: number; crop?: Crop; reduce: boolean };
+
+/** A lit screen that goes through a few pictures. Reduced motion keeps the first one. */
+function Slides({ urls, every, crop, reduce, size, at, round }: SlidesProps) {
+  const maps = useTexture(urls, (all) => prepare(all, crop));
+  const under = useRef<THREE.MeshBasicMaterial>(null);
+  const over = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(({ clock }) => {
+    if (reduce || !under.current || !over.current) return;
+    const turn = clock.elapsedTime / every;
+    const i = Math.floor(turn) % maps.length;
+    under.current.map = maps[i];
+    over.current.map = maps[(i + 1) % maps.length];
+    // The next picture fades in over the last half second.
+    over.current.opacity = Math.max(0, 1 - ((1 - (turn % 1)) * every) / 0.5);
+  });
+  const shape = round ? <circleGeometry args={[size[0], 48]} /> : <planeGeometry args={size} />;
   return (
-    <mesh position={at}>
-      {round ? <circleGeometry args={[size[0], 48]} /> : <planeGeometry args={size} />}
-      <meshBasicMaterial map={map} toneMapped={false} />
+    <>
+      <mesh position={at}>
+        {shape}
+        <meshBasicMaterial ref={under} map={maps[0]} toneMapped={false} />
+      </mesh>
+      <mesh position={[at[0], at[1], at[2] + 0.004]}>
+        {shape}
+        <meshBasicMaterial ref={over} map={maps[1]} transparent opacity={0} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </>
+  );
+}
+
+/** The screen stays dark until its pictures are here, so the room never waits for them. */
+function Screen(props: SlidesProps) {
+  const { size, at, round } = props;
+  return (
+    <Suspense
+      fallback={
+        <mesh position={at}>
+          {round ? <circleGeometry args={[size[0], 48]} /> : <planeGeometry args={size} />}
+          <meshBasicMaterial color="#101826" />
+        </mesh>
+      }
+    >
+      <Slides {...props} />
+    </Suspense>
+  );
+}
+
+type PaperProps = { src: string; size: [number, number]; at?: Vec; turn?: Vec; crop?: Crop };
+
+function Photo({ src, size, at, turn, crop }: PaperProps) {
+  const map = useTexture(src, (t) => prepare(t, crop));
+  return (
+    <mesh position={at} rotation={turn} receiveShadow>
+      <planeGeometry args={size} />
+      <meshToonMaterial map={map} gradientMap={TONES} />
+    </mesh>
+  );
+}
+
+/** A printed picture. Unlike a screen it takes the light of the room. */
+const Paper = (props: PaperProps) => (
+  <Suspense fallback={null}>
+    <Photo {...props} />
+  </Suspense>
+);
+
+/** A picture in a wooden frame, facing forward. */
+function Frame({ src, size: [w, h], crop }: { src: string; size: [number, number]; crop?: Crop }) {
+  return (
+    <>
+      <Box size={[w + 0.26, h + 0.26, 0.07]} color="#8c6a48" />
+      <Box size={[w + 0.14, h + 0.14, 0.03]} at={[0, 0, 0.035]} color="#f3f1ea" line={0} />
+      <Paper src={src} size={[w, h]} at={[0, 0, 0.056]} crop={crop} />
+    </>
+  );
+}
+
+/** The real Mini Tropical Island from Blender, small enough for the glass dome. */
+function TinyIsland({ reduce }: { reduce: boolean }) {
+  const [shape, setShape] = useState<THREE.BufferGeometry | null>(null);
+  const spin = useRef<THREE.Mesh>(null);
+  useEffect(() => {
+    let live = true;
+    let made: THREE.BufferGeometry | null = null;
+    loadIsland().then(
+      ({ geometry }) => {
+        if (!live) return;
+        // Blender's colours are stored for the screen; lights need them linear. The soft shade is baked in.
+        const paint = geometry.getAttribute("paint");
+        const colour = new Float32Array(paint.count * 3);
+        const c = new THREE.Color();
+        for (let i = 0; i < paint.count; i++) {
+          c.setRGB(paint.getX(i), paint.getY(i), paint.getZ(i), THREE.SRGBColorSpace).multiplyScalar(0.45 + 0.55 * paint.getW(i));
+          c.toArray(colour, i * 3);
+        }
+        made = new THREE.BufferGeometry();
+        made.setAttribute("position", geometry.getAttribute("position"));
+        made.setAttribute("normal", geometry.getAttribute("normal"));
+        made.setAttribute("color", new THREE.BufferAttribute(colour, 3));
+        setShape(made);
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+      made?.dispose();
+    };
+  }, []);
+  useFrame((_, dt) => {
+    if (spin.current && !reduce) spin.current.rotation.y += Math.min(dt, 0.1) * 0.25;
+  });
+  if (!shape) return null;
+  return (
+    // The dome and the base take the clicks; testing 32,000 triangles on every pointer move would not be free.
+    <mesh ref={spin} geometry={shape} position={[0, 0.2, 0]} scale={0.036} raycast={() => null}>
+      <meshToonMaterial vertexColors gradientMap={TONES} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -137,12 +262,26 @@ const FLOWERS: Vec[] = [
   [-0.1, 1.2, 0.46],
   [0.2, 0.98, 0.42],
 ];
-const PICTURES = ["/work/samsaragroup-card.webp", "/work/tiny-reef-dial.webp", "/work/luma-card.webp", "/about/portrait.png"];
+const card = (slug: string) => `/work/${slug}-card.webp`;
+const thumb = (slug: string) => `/work/thumb/${slug}.webp`;
+const SITES = ["samsaragroup", "melodialam", "warna-kasih-abadi", "track-studio", "singularity"].map(card);
+const GAMES = ["luma", "mudline", "panic-delivery", "space-survivor", "cell-serpent-arena"].map(thumb);
+const DIALS = ["pulseform-1", "nusantara-batik-2", "racepilot-1", "fish-tank-1"].map((n) => `/work/shots/${n}.webp`);
+/** The round display inside those watch pictures. */
+const DIAL: Crop = [70 / 535, 185 / 769, 396 / 535, 396 / 769];
+
+const FLAT: Vec = [-Math.PI / 2, 0, 0];
+const PRINTS: [slug: string, at: Vec, turn: number][] = [
+  ["giant-energy-reactor", [-3.2, 0, 0.62], 0.18],
+  ["paradise-after-dark", [-2.72, 0.016, 1.12], -0.22],
+];
+const BOXES: [slug: string, at: Vec, turn: number, colour: string][] = [
+  ["mudline", [2.92, 0, 0.5], 0.5, "#4c86c6"],
+  ["abyss-lost-signal", [2.98, 0.09, 0.56], 0.12, "#f3f1ea"],
+];
 
 function Room({ shared, night, done }: { shared: Shared; night: boolean; done: boolean }) {
-  const [site, dial, luma, face] = useTexture(PICTURES, (all) => {
-    for (const t of all) t.colorSpace = THREE.SRGBColorSpace;
-  });
+  const face = useTexture("/about/portrait.png", (t) => prepare(t));
   const flowers = useRef<THREE.Group>(null);
   const steam = useRef<THREE.Group>(null);
 
@@ -207,7 +346,7 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
 
       <Thing id="websites" at={[0, 0, -0.85]} shared={shared}>
         <Box size={[2.2, 1.5, 0.12]} at={[0, 1.15, 0]} color="#2c3650" />
-        <Screen map={site} size={[1.8, 1.35]} at={[0, 1.15, 0.075]} />
+        <Screen urls={SITES} every={5} size={[1.8, 1.35]} at={[0, 1.15, 0.075]} reduce={shared.reduce} />
         <Box size={[0.2, 0.44, 0.1]} at={[0, 0.22, -0.04]} color="#b9c4cc" />
         <Box size={[0.9, 0.05, 0.5]} at={[0, 0.025, 0]} color="#b9c4cc" />
         <Box size={[1.7, 0.07, 0.5]} at={[0, 0.035, 0.95]} color="#f3f1ea" />
@@ -221,7 +360,7 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
         <group position={[0, 0.52, 0]} rotation={[-0.32, 0, 0]}>
           <Box size={[0.34, 0.95, 0.06]} at={[0, 0, -0.05]} color="#3c4a66" />
           <Rod r={0.36} h={0.12} turn={[Math.PI / 2, 0, 0]} color="#2c3650" sides={36} />
-          <Screen map={dial} size={[0.31, 0]} at={[0, 0, 0.066]} round />
+          <Screen urls={DIALS} every={4} crop={DIAL} size={[0.31, 0]} at={[0, 0, 0.066]} round reduce={shared.reduce} />
           <Box size={[0.06, 0.1, 0.06]} at={[0.38, 0.1, 0]} color="#f0b54a" line={1.4} />
         </group>
       </Thing>
@@ -234,11 +373,7 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
       <Thing id="worlds" at={[-1.6, 2.1, -1.98]} shared={shared}>
         <Rod r={0.46} h={0.12} at={[0, 0.06, 0]} color="#8c6a48" />
         <Rod r={0.4} h={0.05} at={[0, 0.15, 0]} color="#4c86c6" />
-        <Ball r={0.26} at={[0, 0.16, 0]} color="#58a583" />
-        <Rod r={0.03} r2={0.05} h={0.3} at={[-0.08, 0.5, 0.05]} color="#8c6a48" line={1.2} sides={8} />
-        <Ball r={0.13} at={[-0.08, 0.68, 0.05]} color="#58a583" line={1.4} detail={0} />
-        <Rod r={0.05} r2={0.07} h={0.36} at={[0.14, 0.52, -0.04]} color="#f3f1ea" line={1.2} sides={10} />
-        <Rod r={0.01} r2={0.08} h={0.1} at={[0.14, 0.75, -0.04]} color="#e2603a" line={1.2} sides={10} />
+        <TinyIsland reduce={shared.reduce} />
         <mesh position={[0, 0.14, 0]} scale={[1, 2, 1]}>
           <sphereGeometry args={[0.43, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshBasicMaterial color="#ffffff" transparent opacity={0.16} depthWrite={false} />
@@ -249,7 +384,7 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
         <Box size={[0.7, 0.1, 0.3]} at={[0, 0.05, -0.12]} color="#3c4a66" />
         <group position={[0, 0.28, 0]} rotation={[-0.62, 0, 0]}>
           <Box size={[1.2, 0.62, 0.1]} color="#f0b54a" />
-          <Screen map={luma} size={[0.64, 0.48]} at={[0, 0, 0.056]} />
+          <Screen urls={GAMES} every={4.5} size={[0.64, 0.48]} at={[0, 0, 0.056]} reduce={shared.reduce} />
           <Box size={[0.18, 0.06, 0.04]} at={[-0.46, 0.04, 0.06]} color={INK} line={0} />
           <Box size={[0.06, 0.18, 0.04]} at={[-0.46, 0.04, 0.06]} color={INK} line={0} />
           <Rod r={0.05} h={0.05} at={[0.42, 0, 0.06]} turn={[Math.PI / 2, 0, 0]} color="#e2603a" line={1} />
@@ -272,9 +407,7 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
         <Box size={[0.8, 0.07, 0.05]} at={[0, 0.2, 0.4]} color={INK} line={0} />
         <group position={[0, 0.13, 0.64]} rotation={[0.16, 0, 0]}>
           <Box size={[0.66, 0.015, 0.5]} color="#ffffff" line={1.2} />
-          {[0, 1, 2, 3].map((i) => (
-            <Rod key={i} r={0.06 - i * 0.011} h={0.012} at={[-0.2 + i * 0.13, 0.012, 0.05]} color="#e2603a" line={0} sides={14} />
-          ))}
+          <Paper src="/work/tropico-print.webp" size={[0.64, 0.48]} at={[0, 0.012, 0]} turn={FLAT} />
         </group>
       </Thing>
 
@@ -287,11 +420,34 @@ function Room({ shared, night, done }: { shared: Shared; night: boolean; done: b
         </mesh>
       </Thing>
 
+      {/* renders on the walls and as loose prints on the desk */}
+      <Thing id="worlds" at={[0.28, 3.05, -2.36]} shared={shared}>
+        <Frame src={card("abyssal-living-city")} size={[0.86, 1.14]} crop={[0.22, 0, 0.566, 1]} />
+      </Thing>
+      <Thing id="worlds" at={[3.05, 2.75, -2.36]} shared={shared}>
+        <Frame src={card("tropico")} size={[1.5, 1.12]} />
+      </Thing>
+      <Thing id="worlds" at={[-4.76, 1.85, -1.25]} turn={[0, Math.PI / 2, 0]} shared={shared}>
+        <Frame src="/work/shots/neon-ritual-4.webp" size={[0.84, 1.5]} />
+      </Thing>
+      {PRINTS.map(([slug, at, turn]) => (
+        <Thing key={slug} id="worlds" at={at} turn={[0, turn, 0]} shared={shared}>
+          <Box size={[0.66, 0.015, 0.52]} at={[0, 0.01, 0]} color="#ffffff" line={1.2} />
+          <Paper src={thumb(slug)} size={[0.58, 0.435]} at={[0, 0.021, 0]} turn={FLAT} />
+        </Thing>
+      ))}
+
+      {/* two game boxes */}
+      {BOXES.map(([slug, at, turn, colour]) => (
+        <Thing key={slug} id="games" at={at} turn={[0, turn, 0]} shared={shared}>
+          <Box size={[0.56, 0.09, 0.72]} at={[0, 0.045, 0]} color={colour} line={1.5} />
+          <Paper src={card(slug)} size={[0.5, 0.66]} at={[0, 0.094, 0]} turn={FLAT} crop={[0.22, 0, 0.568, 1]} />
+        </Thing>
+      ))}
+
       <Thing id="contact" at={[0.95, 0, 1.1]} turn={[0, 0.35, 0]} shared={shared}>
         <Box size={[0.34, 0.05, 0.66]} at={[0, 0.03, 0]} color="#2c3650" line={1.5} />
-        <Box size={[0.29, 0.01, 0.58]} at={[0, 0.06, 0]} color="#8fd0c0" line={0} />
-        <Box size={[0.2, 0.012, 0.09]} at={[-0.02, 0.064, -0.12]} color="#f3f1ea" line={0} />
-        <Box size={[0.16, 0.012, 0.09]} at={[0.04, 0.064, 0.03]} color="#f0b54a" line={0} />
+        <Paper src="/work/shots/melodialam-4.webp" size={[0.28, 0.6]} at={[0, 0.06, 0]} turn={FLAT} />
       </Thing>
 
       <Thing id="lamp" at={[2.75, 0, -0.95]} shared={shared}>
