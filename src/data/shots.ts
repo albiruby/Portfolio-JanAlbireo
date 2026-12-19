@@ -46,9 +46,9 @@ const SHOTS: Record<string, Shot[]> = {
     { src: "/work/shots/luma-5.webp", w: 1400, h: 539, kind: "wide", alt: "The five heroes" },
   ],
   "layerunstack": [
-    { src: "/work/shots/layerunstack-1.webp", w: 1400, h: 539, kind: "wide", alt: "Layers merged back into one picture" },
-    { src: "/work/shots/layerunstack-2.webp", w: 1400, h: 539, kind: "wide", alt: "Manual extract tools" },
-    { src: "/work/shots/layerunstack-3.webp", w: 1400, h: 539, kind: "wide", alt: "Export settings" },
+    { src: "/work/shots/layerunstack-studio-1.webp", w: 1400, h: 539, kind: "wide", alt: "Layers merged back into one picture" },
+    { src: "/work/shots/layerunstack-studio-2.webp", w: 1400, h: 539, kind: "wide", alt: "Manual extract tools" },
+    { src: "/work/shots/layerunstack-studio-3.webp", w: 1400, h: 539, kind: "wide", alt: "Export settings" },
   ],
   "singularity": [
     { src: "/work/shots/singularity-1.webp", w: 1400, h: 539, kind: "wide", alt: "The black hole from the side" },

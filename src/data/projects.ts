@@ -131,7 +131,7 @@ export const PROJECTS: Project[] = [
     discipline: "web",
     summary: "Splits a photo into separate layers you can pull apart, adjust and export as PNG, ZIP or PSD.",
     stack: [],
-    ...w("layerunstack"),
+    ...w("layerunstack-studio"),
   },
   {
     slug: "singularity",
