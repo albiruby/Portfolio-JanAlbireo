@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { DownloadSimple, UploadSimple } from "@phosphor-icons/react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Camera, DownloadSimple, Stop, UploadSimple } from "@phosphor-icons/react";
 import { PROJECTS } from "@/data/projects";
-import { hexToRgb, loadPlate, print, type Plate, type PrintMode } from "@/lib/print";
+import { dropPlate, framePlate, hexToRgb, loadPlate, loopInView, print, type Plate, type PrintMode, type PrintOptions } from "@/lib/print";
 import { useWebGL } from "../three/useInView";
 
 const MODES: { id: PrintMode; label: string }[] = [
@@ -25,6 +25,28 @@ const INKS = [
 
 const START = { mode: "dots" as PrintMode, cell: 8, brightness: 0, contrast: 1.2, colour: 0, invert: false, warm: false };
 const LONG_SIDE = 1600;
+/** The camera prints about thirty times a second, so it works on a smaller sheet. */
+const LIVE_SIDE = 960;
+
+const options = (s: typeof START, inks: (typeof INKS)[number], scale = 1): PrintOptions => ({
+  mode: s.mode,
+  cell: Math.max(2, Math.round(s.cell * scale)),
+  brightness: s.brightness,
+  contrast: s.contrast,
+  hue: s.colour,
+  invert: s.invert,
+  warm: s.warm ? 1 : 0,
+  ink: hexToRgb(inks.ink),
+  paper: hexToRgb(inks.paper),
+  accent: hexToRgb(inks.accent),
+});
+
+function cameraError(e: unknown) {
+  const name = e instanceof Error ? e.name : "";
+  if (name === "NotAllowedError") return "The camera is blocked for this site. You can allow it in the address bar, or use a picture.";
+  if (name === "NotFoundError") return "No camera was found on this device.";
+  return "The camera did not start. Another app may be using it.";
+}
 
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
@@ -47,7 +69,7 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
   );
 }
 
-/** Print any project, or your own picture, and save the result. Everything happens in the browser. */
+/** Print any project, your own picture or the live camera, and save the result. Everything happens in the browser. */
 export function DitherLab() {
   if (useWebGL() === false)
     return (
@@ -67,6 +89,12 @@ function Printer() {
   const [s, setS] = useState(START);
   const [inks, setInks] = useState(INKS[0]);
   const set = (patch: Partial<typeof START>) => setS((old) => ({ ...old, ...patch }));
+  const [camera, setCamera] = useState<"off" | "asking" | "on">("off");
+  const [cameraNote, setCameraNote] = useState("");
+  const stream = useRef<MediaStream | null>(null);
+  const request = useRef(0);
+  const look = useRef({ s, inks });
+  const live = camera === "on";
   const fileId = useId();
   const sourceId = useId();
 
@@ -91,23 +119,95 @@ function Printer() {
   useEffect(() => {
     const c = canvas.current;
     const ctx = c?.getContext("2d");
-    if (!c || !ctx || !plate) return;
+    if (!c || !ctx || !plate || live) return;
     const k = LONG_SIDE / Math.max(plate.w, plate.h);
     c.width = Math.round(plate.w * k);
     c.height = Math.round(plate.h * k);
-    print(ctx, plate, {
-      mode: s.mode,
-      cell: s.cell,
-      brightness: s.brightness,
-      contrast: s.contrast,
-      hue: s.colour,
-      invert: s.invert,
-      warm: s.warm ? 1 : 0,
-      ink: hexToRgb(inks.ink),
-      paper: hexToRgb(inks.paper),
-      accent: hexToRgb(inks.accent),
-    });
-  }, [plate, s, inks]);
+    print(ctx, plate, options(s, inks));
+  }, [plate, s, inks, live]);
+
+  useEffect(() => {
+    look.current = { s, inks };
+  }, [s, inks]);
+
+  const stopCamera = useCallback(() => {
+    request.current++;
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    setCamera("off");
+  }, []);
+  // Leaving the page always turns the camera off.
+  useEffect(() => stopCamera, [stopCamera]);
+
+  const startCamera = async () => {
+    const turn = ++request.current;
+    setCameraNote("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraNote("This browser does not offer a camera here.");
+      return;
+    }
+    setCamera("asking");
+    try {
+      const got = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user", frameRate: { ideal: 30 } },
+      });
+      // Stopped, or the page was left, while the browser was still asking.
+      if (turn !== request.current) {
+        got.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      got.getVideoTracks()[0].addEventListener("ended", stopCamera);
+      stream.current = got;
+      setCamera("on");
+    } catch (e) {
+      if (turn !== request.current) return;
+      setCamera("off");
+      setCameraNote(cameraError(e));
+    }
+  };
+
+  useEffect(() => {
+    const c = canvas.current;
+    const ctx = c?.getContext("2d");
+    const frame = document.createElement("canvas");
+    const pen = frame.getContext("2d");
+    if (!live || !stream.current || !c || !ctx || !pen) return;
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = stream.current;
+    video.play().catch(() => {});
+    let last: Plate | null = null;
+    const stop = loopInView(
+      c,
+      () => {
+        const { videoWidth: w, videoHeight: h } = video;
+        if (video.readyState < 2 || !w) return;
+        const fit = Math.min(1, 640 / Math.max(w, h));
+        const fw = Math.round(w * fit);
+        const fh = Math.round(h * fit);
+        if (frame.width !== fw || frame.height !== fh) {
+          frame.width = fw;
+          frame.height = fh;
+          const k = LIVE_SIDE / Math.max(fw, fh);
+          c.width = Math.round(fw * k);
+          c.height = Math.round(fh * k);
+        }
+        // Mirrored, the way people expect to see themselves.
+        pen.setTransform(-1, 0, 0, 1, fw, 0);
+        pen.drawImage(video, 0, 0, fw, fh);
+        last = framePlate(frame, last);
+        if (last) print(ctx, last, options(look.current.s, look.current.inks, LIVE_SIDE / LONG_SIDE));
+      },
+      30,
+    );
+    return () => {
+      stop();
+      video.srcObject = null;
+      dropPlate(last);
+    };
+  }, [live]);
 
   const save = () =>
     canvas.current?.toBlob((blob) => {
@@ -134,12 +234,12 @@ function Printer() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="grid min-h-[280px] place-items-center self-start rounded-md border border-line bg-raised p-3 md:p-5 lg:sticky lg:top-24">
-        {error ? (
+        {error && !live ? (
           <p role="alert" className="max-w-[36ch] text-center">
             {error}
           </p>
         ) : (
-          <canvas ref={canvas} role="img" aria-label={`Image printed as ${s.mode}`} className="max-h-[72vh] w-auto max-w-full" />
+          <canvas ref={canvas} role="img" aria-label={`${live ? "Live camera" : "Image"} printed as ${s.mode}`} className="max-h-[72vh] w-auto max-w-full" />
         )}
       </div>
 
@@ -151,7 +251,10 @@ function Printer() {
           <select
             id={sourceId}
             value={source}
-            onChange={(e) => setSource(e.target.value)}
+            onChange={(e) => {
+              stopCamera();
+              setSource(e.target.value);
+            }}
             className="mt-2 w-full rounded-md border border-line bg-raised px-3 py-2.5 text-sm text-fg"
           >
             {own && <option value={own.url}>{own.name}</option>}
@@ -174,13 +277,26 @@ function Printer() {
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
+                stopCamera();
                 const url = URL.createObjectURL(f);
                 setOwn({ url, name: f.name });
                 setSource(url);
               }}
             />
           </label>
-          <p className="mt-2 text-xs text-muted">Your picture stays on this device.</p>
+          <button
+            type="button"
+            onClick={camera === "off" ? startCamera : stopCamera}
+            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm transition-colors active:scale-[0.98] ${
+              live ? "border-gold bg-gold text-bg" : "border-line hover:border-fg/40"
+            }`}
+          >
+            {camera === "off" ? <Camera size={16} /> : <Stop size={16} weight="fill" />}
+            {camera === "off" ? "Use your camera" : live ? "Stop camera" : "Cancel"}
+          </button>
+          <p role="status" className="mt-2 text-xs leading-relaxed text-muted">
+            {cameraNote || (camera === "asking" ? "Waiting for your permission." : "Pictures and camera stay on this device.")}
+          </p>
         </div>
 
         <fieldset>
@@ -245,7 +361,7 @@ function Printer() {
         <button
           type="button"
           onClick={save}
-          disabled={!plate}
+          disabled={!plate && !live}
           className="flex w-full items-center justify-center gap-2 rounded-md bg-gold px-4 py-3 font-medium text-bg active:scale-[0.98] disabled:opacity-40"
         >
           <DownloadSimple size={18} /> Save PNG

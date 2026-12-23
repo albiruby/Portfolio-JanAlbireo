@@ -4,6 +4,7 @@
  */
 
 export const STEPS = 8;
+export const TEMPO = { min: 60, max: 160 };
 export const ROWS = [
   { name: "E", freq: 659.25 },
   { name: "D", freq: 587.33 },
@@ -16,6 +17,21 @@ export const ROWS = [
 /** One string per row, "x" where the step plays. */
 export type Pattern = boolean[][];
 export const parse = (rows: string[]): Pattern => rows.map((r) => [...r].map((c) => c === "x"));
+
+/** The whole loop as ten link-safe characters: one bit per square, then the tempo. */
+export function encodeLoop(pattern: Pattern, bpm: number) {
+  const bytes = pattern.map((row) => row.reduce((n, on, i) => (on ? n | (1 << i) : n), 0));
+  return btoa(String.fromCharCode(...bytes, bpm)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** Reads what `encodeLoop` wrote, or null for a link that was cut short or changed. */
+export function decodeLoop(code: string): { pattern: Pattern; bpm: number } | null {
+  if (!/^[\w-]{10}$/.test(code)) return null;
+  const bytes = [...atob(code.replace(/-/g, "+").replace(/_/g, "/"))].map((c) => c.charCodeAt(0));
+  const bpm = bytes[ROWS.length];
+  if (bpm < TEMPO.min || bpm > TEMPO.max) return null;
+  return { pattern: ROWS.map((_, r) => Array.from({ length: STEPS }, (_, s) => !!(bytes[r] & (1 << s)))), bpm };
+}
 
 type Rig = { ctx: AudioContext; out: GainNode; noise: AudioBuffer; timer: number; step: number; next: number; booked: { step: number; at: number }[]; pattern: Pattern; bpm: number };
 let rig: Rig | null = null;

@@ -14,6 +14,7 @@ import { Scramble } from "../Scramble";
 import { PrintImage } from "../fx/PrintImage";
 import { Pagination } from "./Pagination";
 import { Ribbon } from "./Ribbon";
+import { SkyMap } from "./SkyMap";
 
 const STRIP = 3;
 
@@ -59,7 +60,7 @@ export function WorkIndex({ page }: { page: number }) {
 
       <div className="mx-auto mt-16 max-w-[1400px] space-y-10 px-5 md:mt-20 md:px-10">
         {strips.map((strip, si) => (
-          <section key={si} aria-label={`Strip ${si + 1}`} className="film rounded-sm">
+          <section key={si} aria-label={`Strip ${si + 1}`} className="film film-in rounded-sm">
             <p aria-hidden className="mb-3 flex justify-between font-mono text-[10px] text-[#efece6]/45">
               <span>ALBIREO SAFETY FILM</span>
               <span>
@@ -91,6 +92,8 @@ export function WorkIndex({ page }: { page: number }) {
           </section>
         ))}
       </div>
+
+      {page === 1 && <SkyMap />}
 
       <div className="mt-20">
         <Pagination current={page} total={PAGE_COUNT} hrefFor={workPagePath} label="Work pages" unit="Roll" />

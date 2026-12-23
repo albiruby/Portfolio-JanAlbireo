@@ -11,11 +11,15 @@ const WATER = 2;
 const ICE = 3;
 const FIRE = 4;
 const STONE = 5;
+const PLANT = 6;
+const OIL = 7;
 
 const MATERIALS = [
   { id: SAND, label: "Sand" },
   { id: WATER, label: "Water" },
   { id: ICE, label: "Ice" },
+  { id: PLANT, label: "Plant" },
+  { id: OIL, label: "Oil" },
   { id: FIRE, label: "Fire" },
   { id: STONE, label: "Stone" },
   { id: EMPTY, label: "Erase" },
@@ -51,11 +55,38 @@ function fillWorld(world: World, font: string) {
   const px = ctx.getImageData(0, 0, w, h).data;
   for (let i = 0; i < cell.length; i++) if (px[i * 4 + 3] > 110) cell[i] = ICE;
   for (let x = Math.round(w * 0.06); x < w * 0.94; x++) cell[(base + 1) * w + x] = STONE;
+  // Seeds along the ledge. They drink whatever melts or pours past them.
+  for (let x = Math.round(w * 0.08); x < w * 0.94; x += Math.round(w * 0.07)) if (cell[base * w + x] === EMPTY) cell[base * w + x] = PLANT;
   for (let y = 0; y < h * 0.1; y++) for (let x = Math.round(w * 0.3); x < w * 0.7; x++) if (Math.random() < 0.55) cell[y * w + x] = SAND;
 }
 
+/** A plant drinks one touching drop and grows a cell from the top of its stem. */
+function growPlant({ w, h, cell }: World, x: number, y: number) {
+  let wet = false;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || cell[ny * w + nx] !== WATER) continue;
+      wet = true;
+      if (Math.random() > 0.02) continue;
+      cell[ny * w + nx] = EMPTY;
+      let tx = x;
+      for (let ty = y - 1; ty >= 0 && y - ty < 60; ty--) {
+        tx = Math.max(0, Math.min(w - 1, tx + Math.floor(Math.random() * 3) - 1));
+        const at = cell[ty * w + tx];
+        if (at === PLANT) continue;
+        if (at === EMPTY || at === WATER) cell[ty * w + tx] = PLANT;
+        break;
+      }
+    }
+  }
+  return wet;
+}
+
 /** Moves every grain once. Returns whether anything changed, so a settled world costs nothing. */
-function stepWorld({ w, h, cell, life, moved }: World) {
+function stepWorld(world: World) {
+  const { w, h, cell, life, moved } = world;
   let busy = false;
   moved.fill(0);
   const swap = (a: number, b: number) => {
@@ -75,6 +106,10 @@ function stepWorld({ w, h, cell, life, moved }: World) {
       const i = y * w + x;
       const c = cell[i];
       if (c === EMPTY || c === STONE || c === ICE || moved[i]) continue;
+      if (c === PLANT) {
+        if (growPlant(world, x, y)) busy = true;
+        continue;
+      }
       const side = Math.random() < 0.5 ? 1 : -1;
       if (c === FIRE) {
         busy = true;
@@ -84,7 +119,11 @@ function stepWorld({ w, h, cell, life, moved }: World) {
           if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
           const j = ny * w + nx;
           if (cell[j] === ICE && Math.random() < 0.35) cell[j] = WATER;
-          else if (cell[j] === WATER) life[i] = Math.min(life[i], 2);
+          else if ((cell[j] === PLANT && Math.random() < 0.12) || (cell[j] === OIL && Math.random() < 0.3)) {
+            cell[j] = FIRE;
+            life[j] = 25 + Math.random() * 40;
+            moved[j] = 1;
+          } else if (cell[j] === WATER) life[i] = Math.min(life[i], 2);
         }
         if (life[i] <= 1) {
           cell[i] = EMPTY;
@@ -95,7 +134,7 @@ function stepWorld({ w, h, cell, life, moved }: World) {
         if (y > 0 && nx >= 0 && nx < w && cell[i - w + nx - x] === EMPTY) swap(i, i - w + nx - x);
         continue;
       }
-      const sinks = (j: number) => cell[j] === EMPTY || (c === SAND && cell[j] === WATER && !moved[j]);
+      const sinks = (j: number) => cell[j] === EMPTY || (!moved[j] && ((c === SAND && (cell[j] === WATER || cell[j] === OIL)) || (c === WATER && cell[j] === OIL)));
       if (y < h - 1) {
         if (sinks(i + w)) {
           swap(i, i + w);
@@ -112,8 +151,8 @@ function stepWorld({ w, h, cell, life, moved }: World) {
           continue;
         }
       }
-      if (c !== WATER) continue;
-      // Water runs sideways until something stops it.
+      if (c !== WATER && c !== OIL) continue;
+      // Liquids run sideways until something stops it.
       for (const d of [side, -side]) {
         let to = i;
         for (let n = 1; n <= 4; n++) {
@@ -139,7 +178,7 @@ function pour({ w, h, cell, life }: World, px: number, py: number, id: number) {
       const y = Math.round(py) + dy;
       if (x < 0 || y < 0 || x >= w || y >= h || dx * dx + dy * dy > r * r + 1) continue;
       const i = y * w + x;
-      const loose = id === SAND || id === WATER || id === FIRE;
+      const loose = id !== EMPTY && id !== STONE && id !== ICE;
       if (loose && (cell[i] !== EMPTY || Math.random() > 0.35)) continue;
       cell[i] = id;
       life[i] = id === FIRE ? 30 + Math.random() * 50 : 0;
@@ -168,7 +207,7 @@ export function SandBox() {
     const css = getComputedStyle(c);
     const ink = (name: string) => hexToRgb(css.getPropertyValue(name));
     const bg = ink("--bg-raised");
-    const colours = [bg, ink("--gold"), ink("--blue"), ink("--fg"), hexToRgb("#ffb04a"), ink("--muted")];
+    const colours = [bg, ink("--gold"), ink("--blue"), ink("--fg"), hexToRgb("#ffb04a"), ink("--muted"), hexToRgb("#79b86a"), hexToRgb("#a07a55")];
     let world = makeWorld(1, 1);
     let image = ctx.createImageData(1, 1);
     let dirty = true;
@@ -330,7 +369,7 @@ export function SandBox() {
           </button>
         </div>
       </div>
-      <p className="mt-4 text-muted">Press and drag to pour. Fire melts the ice, and sand sinks in water.</p>
+      <p className="mt-4 text-muted">Press and drag to pour. Fire melts ice, plants grow when they touch water, and oil floats until it burns.</p>
     </div>
   );
 }

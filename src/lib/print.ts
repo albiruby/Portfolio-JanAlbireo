@@ -309,6 +309,23 @@ export function loadPlate(src: string): Promise<Plate> {
   return p;
 }
 
+/** Puts a moving picture on the GPU. Pass the plate of the last frame to reuse its texture. */
+export function framePlate(frame: HTMLCanvasElement, last: Plate | null): Plate | null {
+  const e = getEngine();
+  if (!e) return null;
+  const { gl } = e;
+  const tex = last && gl.isTexture(last.tex) ? last.tex : texture(gl, gl.LINEAR_MIPMAP_LINEAR);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return { tex, w: frame.width, h: frame.height, used: 0 };
+}
+
+export function dropPlate(plate: Plate | null) {
+  if (plate && engine?.gl.isTexture(plate.tex)) engine.gl.deleteTexture(plate.tex);
+}
+
 /** The plate if it is on the GPU right now; otherwise starts loading it. */
 export function getPlate(src: string): Plate | null {
   const plate = engine?.ready.get(src);
