@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Camera, DownloadSimple, Stop, UploadSimple } from "@phosphor-icons/react";
 import { PROJECTS } from "@/data/projects";
 import { dropPlate, framePlate, hexToRgb, loadPlate, loopInView, print, type Plate, type PrintMode, type PrintOptions } from "@/lib/print";
+import { useCamera } from "@/lib/useCamera";
 import { useWebGL } from "../three/useInView";
 
 const MODES: { id: PrintMode; label: string }[] = [
@@ -40,13 +41,6 @@ const options = (s: typeof START, inks: (typeof INKS)[number], scale = 1): Print
   paper: hexToRgb(inks.paper),
   accent: hexToRgb(inks.accent),
 });
-
-function cameraError(e: unknown) {
-  const name = e instanceof Error ? e.name : "";
-  if (name === "NotAllowedError") return "The camera is blocked for this site. You can allow it in the address bar, or use a picture.";
-  if (name === "NotFoundError") return "No camera was found on this device.";
-  return "The camera did not start. Another app may be using it.";
-}
 
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
@@ -89,10 +83,7 @@ function Printer() {
   const [s, setS] = useState(START);
   const [inks, setInks] = useState(INKS[0]);
   const set = (patch: Partial<typeof START>) => setS((old) => ({ ...old, ...patch }));
-  const [camera, setCamera] = useState<"off" | "asking" | "on">("off");
-  const [cameraNote, setCameraNote] = useState("");
-  const stream = useRef<MediaStream | null>(null);
-  const request = useRef(0);
+  const { status: camera, note: cameraNote, video, start: startCamera, stop: stopCamera } = useCamera();
   const look = useRef({ s, inks });
   const live = camera === "on";
   const fileId = useId();
@@ -130,54 +121,12 @@ function Printer() {
     look.current = { s, inks };
   }, [s, inks]);
 
-  const stopCamera = useCallback(() => {
-    request.current++;
-    stream.current?.getTracks().forEach((t) => t.stop());
-    stream.current = null;
-    setCamera("off");
-  }, []);
-  // Leaving the page always turns the camera off.
-  useEffect(() => stopCamera, [stopCamera]);
-
-  const startCamera = async () => {
-    const turn = ++request.current;
-    setCameraNote("");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraNote("This browser does not offer a camera here.");
-      return;
-    }
-    setCamera("asking");
-    try {
-      const got = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user", frameRate: { ideal: 30 } },
-      });
-      // Stopped, or the page was left, while the browser was still asking.
-      if (turn !== request.current) {
-        got.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      got.getVideoTracks()[0].addEventListener("ended", stopCamera);
-      stream.current = got;
-      setCamera("on");
-    } catch (e) {
-      if (turn !== request.current) return;
-      setCamera("off");
-      setCameraNote(cameraError(e));
-    }
-  };
-
   useEffect(() => {
     const c = canvas.current;
     const ctx = c?.getContext("2d");
     const frame = document.createElement("canvas");
     const pen = frame.getContext("2d");
-    if (!live || !stream.current || !c || !ctx || !pen) return;
-    const video = document.createElement("video");
-    video.muted = true;
-    video.playsInline = true;
-    video.srcObject = stream.current;
-    video.play().catch(() => {});
+    if (!video || !c || !ctx || !pen) return;
     let last: Plate | null = null;
     const stop = loopInView(
       c,
@@ -204,10 +153,9 @@ function Printer() {
     );
     return () => {
       stop();
-      video.srcObject = null;
       dropPlate(last);
     };
-  }, [live]);
+  }, [video]);
 
   const save = () =>
     canvas.current?.toBlob((blob) => {

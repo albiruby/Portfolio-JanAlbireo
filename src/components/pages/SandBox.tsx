@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Camera, Pause, Play, Stop } from "@phosphor-icons/react";
 import { useReducedMotion } from "@/lib/motion";
 import { hexToRgb, loopInView } from "@/lib/print";
+import { useCamera } from "@/lib/useCamera";
 
 const EMPTY = 0;
 const SAND = 1;
@@ -186,10 +187,73 @@ function pour({ w, h, cell, life }: World, px: number, py: number, id: number) {
   }
 }
 
+/** Reads the camera at one pixel per grain: how bright each spot is, and where something moved. */
+function makeEye(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  const light = new Uint8Array(w * h);
+  const moving = new Uint8Array(w * h);
+  let seen = false;
+  let from = w / 2;
+  return {
+    w,
+    h,
+    light,
+    moving,
+    /** Returns the sideways speed of the movement, in grains per frame. */
+    look(video: HTMLVideoElement) {
+      const { videoWidth: vw, videoHeight: vh } = video;
+      if (video.readyState < 2 || !vw) return 0;
+      const k = Math.max(w / vw, h / vh);
+      ctx.setTransform(-1, 0, 0, 1, w, 0);
+      ctx.drawImage(video, (w - vw * k) / 2, (h - vh * k) / 2, vw * k, vh * k);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      let n = 0;
+      let sum = 0;
+      for (let i = 0; i < light.length; i++) {
+        const l = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+        moving[i] = seen && Math.abs(l - light[i]) > 26 ? 1 : 0;
+        light[i] = l;
+        if (moving[i]) {
+          n++;
+          sum += i % w;
+        }
+      }
+      seen = true;
+      // A few stray pixels are noise. The whole picture at once is a light, not a hand.
+      if (n < w * h * 0.004 || n > w * h * 0.7) {
+        moving.fill(0);
+        return 0;
+      }
+      const speed = sum / n - from;
+      from = sum / n;
+      return Math.max(-6, Math.min(6, speed));
+    },
+  };
+}
+
+/** Throws loose grains out of the way of whatever moved in front of the camera. */
+function stir({ w, h, cell, life }: World, moving: Uint8Array, speed: number) {
+  for (let i = w; i < cell.length; i++) {
+    const c = cell[i];
+    if (!moving[i] || c === EMPTY || c === STONE || c === ICE || c === PLANT) continue;
+    const x = (i % w) + Math.round(speed + (Math.random() - 0.5) * 6);
+    const y = Math.floor(i / w) - 1 - Math.floor(Math.random() * 9);
+    if (x < 0 || x >= w || y < 0 || y >= h || cell[y * w + x] !== EMPTY) continue;
+    cell[y * w + x] = c;
+    life[y * w + x] = life[i];
+    cell[i] = EMPTY;
+  }
+}
+
 /** A small falling-sand toy on a plain 2D canvas, so it runs on any device. */
 export function SandBox() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const control = useRef({ material: SAND, paused: false, restart: () => {} });
+  const control = useRef({ material: SAND, paused: false, restart: () => {}, video: null as HTMLVideoElement | null });
+  const camera = useCamera();
+  const watching = camera.status === "on";
   const [material, setMaterial] = useState(SAND);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
@@ -198,6 +262,9 @@ export function SandBox() {
     control.current.material = material;
     control.current.paused = paused;
   }, [material, paused]);
+  useEffect(() => {
+    control.current.video = camera.video;
+  }, [camera.video]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -212,6 +279,7 @@ export function SandBox() {
     let image = ctx.createImageData(1, 1);
     let dirty = true;
     let settled = reduce;
+    let eye: ReturnType<typeof makeEye> | null = null;
     let owed = 0;
     let hand: { x: number; y: number; px: number; py: number } | null = null;
     const cursor = { x: 0, y: 0, shown: false, pour: false };
@@ -244,6 +312,17 @@ export function SandBox() {
       for (let i = 0; i < cell.length; i++) {
         const id = cell[i];
         const rgb = colours[id];
+        if (eye && id === EMPTY) {
+          // The camera shows through as a faint bitmap, so people can see their own hands.
+          const x = i % world.w;
+          const y = (i / world.w) | 0;
+          const lit = eye.light[i] > [40, 168, 200, 104][(y & 1) * 2 + (x & 1)] ? 30 : 0;
+          d[i * 4] = bg[0] * 255 + lit;
+          d[i * 4 + 1] = bg[1] * 255 + lit;
+          d[i * 4 + 2] = bg[2] * 255 + lit;
+          d[i * 4 + 3] = 255;
+          continue;
+        }
         const k = id === EMPTY ? 255 : 255 * (id === FIRE ? 0.45 + Math.min(0.55, life[i] / 70) : shade[i]);
         d[i * 4] = rgb[0] * k;
         d[i * 4 + 1] = rgb[1] * k;
@@ -257,6 +336,22 @@ export function SandBox() {
     };
 
     const stop = loopInView(c, (_, dt) => {
+      if (ctl.video) {
+        if (eye?.w !== world.w || eye.h !== world.h) eye = makeEye(world.w, world.h);
+        const speed = eye.look(ctl.video);
+        if (!ctl.paused) {
+          stir(world, eye.moving, speed);
+          // A thin rain, so there is always something to catch. It stops once the box is well filled.
+          let grains = 0;
+          for (let i = 0; i < world.cell.length; i += 7) if (world.cell[i] === SAND) grains++;
+          if (grains * 7 < world.cell.length * 0.24) for (let n = 0; n < 3; n++) world.cell[Math.floor(Math.random() * world.w)] = SAND;
+          settled = false;
+        }
+        dirty = true;
+      } else if (eye) {
+        eye = null;
+        dirty = true;
+      }
       if (hand) {
         const n = Math.max(1, Math.ceil(Math.hypot(hand.x - hand.px, hand.y - hand.py) / 2));
         for (let k = 1; k <= n; k++) pour(world, hand.px + ((hand.x - hand.px) * k) / n, hand.py + ((hand.y - hand.py) * k) / n, ctl.material);
@@ -360,7 +455,15 @@ export function SandBox() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={camera.status === "off" ? camera.start : camera.stop}
+            className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${watching ? "border-gold bg-gold text-bg" : "border-line hover:border-fg/40"}`}
+          >
+            {camera.status === "off" ? <Camera size={15} /> : <Stop size={15} weight="fill" />}
+            {camera.status === "off" ? "Stir by camera" : watching ? "Stop camera" : "Cancel"}
+          </button>
           <button type="button" onClick={() => setPaused(!paused)} className={tool}>
             {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? "Play" : "Pause"}
           </button>
@@ -369,7 +472,14 @@ export function SandBox() {
           </button>
         </div>
       </div>
-      <p className="mt-4 text-muted">Press and drag to pour. Fire melts ice, plants grow when they touch water, and oil floats until it burns.</p>
+      <p role="status" className="mt-4 text-muted">
+        {camera.note ||
+          (camera.status === "asking"
+            ? "Waiting for your permission."
+            : watching
+              ? "Wave your hands to throw the sand around. The camera picture stays on this device."
+              : "Press and drag to pour. Fire melts ice, plants grow when they touch water, and oil floats until it burns.")}
+      </p>
     </div>
   );
 }

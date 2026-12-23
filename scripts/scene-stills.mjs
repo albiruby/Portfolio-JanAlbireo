@@ -31,6 +31,7 @@ const SHOTS = [
   ["/desk", WIDE, STAGE, [["desk-day-wide"], ["desk-night-wide", "Lamp"]]],
   ["/desk", SMALL, STAGE, [["desk-day-small"], ["desk-night-small", "Lamp"]]],
   ["/3d-worlds", WIDE, STAGE, [["voxel-island", "Island"], ["voxel-watch", "Watch"], ["voxel-website", "Website"], ["voxel-gamepad", "Gamepad"]]],
+  ["/3d-worlds", WIDE, "#making-stage canvas", [["making-model", "Modelling"], ["making-sculpt", "Sculpting"], ["making-unwrap", "UV unwrap"], ["making-texture", "Texturing"], ["making-rig", "Rigging"], ["making-animate", "Animating"], ["making-light", "Lighting"], ["making-render", "Rendering"]], ["#making-stage", "main"]],
   ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], ["#craft-tab-3d", "#craft-panel-3d"]],
   ["/watch-faces", WIDE, "#movement-stage canvas", [["movement"]], ["#movement-stage", "main"]],
 ];

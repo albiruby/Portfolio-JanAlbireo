@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FileText, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { CRAFT, DISCIPLINES, PROFILE } from "@/data/projects";
+import { DropButton } from "./CommandPalette";
 import { Mark } from "./Nav";
 
 export function Footer() {
@@ -53,6 +54,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/twin" className="transition-colors hover:text-fg">
+                  Twin stars
+                </Link>
+              </li>
+              <li>
                 <a
                   href={PROFILE.github}
                   target="_blank"
@@ -84,6 +90,7 @@ export function Footer() {
         </p>
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-muted md:flex-row">
           <span>&copy; {PROFILE.name}</span>
+          <DropButton className="self-start transition-colors hover:text-fg" />
           <a href="#top" className="transition-colors hover:text-fg">
             Back to top
           </a>

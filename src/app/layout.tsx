@@ -5,6 +5,8 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { HalftoneCursor } from "@/components/fx/HalftoneCursor";
 import { PageTransition } from "@/components/fx/PageTransition";
+import { CommandPalette } from "@/components/CommandPalette";
+import { Gravity } from "@/components/Gravity";
 import { TabTitle } from "@/components/TabTitle";
 import "./globals.css";
 
@@ -43,6 +45,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <HalftoneCursor />
         <PageTransition />
         <TabTitle />
+        <CommandPalette />
+        <Gravity />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DISCIPLINES, byDiscipline } from "@/data/projects";
 import { Scramble } from "@/components/Scramble";
+import { MakingOf } from "@/components/pages/MakingOf";
 import { VoxelStage } from "@/components/pages/VoxelStage";
 import { ViewportGallery } from "@/components/pages/ViewportGallery";
 
@@ -24,6 +25,7 @@ export default function WorldsPage() {
         </div>
         <VoxelStage />
       </header>
+      <MakingOf />
       <ViewportGallery projects={worlds} />
     </main>
   );

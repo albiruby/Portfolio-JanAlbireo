@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GithubLogo, List, X } from "@phosphor-icons/react";
 import { CRAFT, PROFILE } from "@/data/projects";
+import { PaletteButton } from "./CommandPalette";
 import { StarDistance } from "./StarDistance";
 
 /** Simple geometric mark: the two stars of Albireo. */
@@ -83,8 +84,9 @@ export function Nav() {
             </a>
           </li>
         </ul>
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-3 xl:gap-4">
           {home && <StarDistance className="hidden 2xl:inline" />}
+          <PaletteButton className="hidden size-10 place-items-center rounded-full border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg sm:grid" />
           <Link
             href={home ? "#contact" : "/#contact"}
             className="whitespace-nowrap rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-transform active:scale-[0.98]"
@@ -119,6 +121,9 @@ export function Nav() {
                 </Link>
               </li>
             ))}
+            <li onClick={() => setOpen(false)}>
+              <PaletteButton className="mt-4 flex items-center gap-3 rounded-full border border-line px-5 py-3">Search and commands</PaletteButton>
+            </li>
           </ul>
         </div>
       )}
