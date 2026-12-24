@@ -10,6 +10,8 @@ export type Project = {
   /** Missing when the code is not public. */
   repo?: string;
   live?: string;
+  /** A page of its own on this site, where the project itself runs. */
+  page?: string;
   /** 3:2 cover in /public/work */
   cover: string;
   /** 4:3 crop for lists and prints */
@@ -225,6 +227,16 @@ export const PROJECTS: Project[] = [
     ...w("pawtrail"),
   },
   {
+    slug: "four-seasons-village",
+    title: "Four Seasons Village",
+    discipline: "3d",
+    summary: "Spring, summer, autumn and winter around one fountain, built by a Python script. It also runs live on this site.",
+    stack: ["Blender 5.3", "Python", "Cycles", "WebGL"],
+    page: "/village",
+    featured: true,
+    ...w("four-seasons-village"),
+  },
+  {
     slug: "tropico",
     title: "Tropico",
     discipline: "3d",
@@ -374,7 +386,7 @@ export const FEATURED = PROJECTS.filter((p) => p.featured);
 export const COUNTS: Record<Discipline, number> = {
   web: 8,
   watch: 11,
-  "3d": 8,
+  "3d": 9,
   game: 8,
 };
 

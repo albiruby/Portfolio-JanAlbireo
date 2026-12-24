@@ -610,6 +610,76 @@ html:has(main[data-theme="desk"][data-night="true"]:not([style*="display: none"]
   }
 }
 
+/* Village (/village): the mist the slab floats in. Night falls with the time slider. */
+html:has(main[data-theme="village"]:not([style*="display: none"])) {
+  --bg: #d3e0e6;
+  --bg-raised: #e4edf0;
+  --fg: #12241f;
+  --muted: #3f544e;
+  --line: rgb(18 36 31 / 0.22);
+  --gold: #a63d12;
+  --blue: #2c5fb0;
+  color-scheme: light;
+}
+html:has(main[data-theme="village"][data-night="true"]:not([style*="display: none"])) {
+  --bg: #0c1424;
+  --bg-raised: #152036;
+  --fg: #edf2f1;
+  --muted: #a4b2c4;
+  --line: rgb(237 242 241 / 0.2);
+  --gold: #ffb45c;
+  --blue: #8fb6ff;
+  color-scheme: dark;
+}
+/* Four pictures of one view, each showing its quarter. Pointing at a season opens that one all the way. */
+.village-slice {
+  clip-path: inset(0 calc(75% - var(--i) * 25%) 0 calc(var(--i) * 25%));
+  transition: clip-path 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s 0.8s;
+}
+.village-band:has(li:nth-child(1) a:focus-visible) .village-slice:nth-child(1),
+.village-band:has(li:nth-child(2) a:focus-visible) .village-slice:nth-child(2),
+.village-band:has(li:nth-child(3) a:focus-visible) .village-slice:nth-child(3),
+.village-band:has(li:nth-child(4) a:focus-visible) .village-slice:nth-child(4) {
+  clip-path: inset(0);
+  z-index: 1;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .village-band:has(li:nth-child(1) a:hover) .village-slice:nth-child(1),
+  .village-band:has(li:nth-child(2) a:hover) .village-slice:nth-child(2),
+  .village-band:has(li:nth-child(3) a:hover) .village-slice:nth-child(3),
+  .village-band:has(li:nth-child(4) a:hover) .village-slice:nth-child(4) {
+    clip-path: inset(0);
+    z-index: 1;
+    transition-delay: 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .village-slice {
+    transition: none;
+  }
+}
+/* Keeps the menu and the title readable over the village. */
+.village-top {
+  background: linear-gradient(var(--bg) 30%, color-mix(in srgb, var(--bg) 88%, transparent) 52%, transparent);
+}
+.village-mist {
+  background: radial-gradient(52% 74% at 0% 26%, var(--bg) 18%, color-mix(in srgb, var(--bg) 72%, transparent) 46%, transparent);
+}
+/* The comparison slider covers the whole picture; only its line is drawn. */
+.village-slide::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 100dvh;
+  background: transparent;
+}
+.village-slide::-moz-range-thumb {
+  width: 44px;
+  height: 100dvh;
+  border: 0;
+  background: transparent;
+}
+
 /* The loop maker's playhead lights the column that is sounding. */
 .loop-grid[data-step="0"] [data-col="0"],
 .loop-grid[data-step="1"] [data-col="1"],

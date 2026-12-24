@@ -32,6 +32,8 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
   const [hot, setHot] = useState<string | null>(null);
   // The print styles come from the print engine, which needs WebGL2.
   const plain = useWebGL() === false;
+  // One or two wide pictures first, so the pairs below always come out even.
+  const wide = projects.length % 2 ? 1 : 2;
 
   return (
     <div className="mx-auto mt-14 grid max-w-[1400px] gap-3 px-5 md:px-10 lg:grid-cols-[260px_1fr]">
@@ -85,7 +87,7 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
 
         <ol className="grid gap-4 p-3 md:grid-cols-2 md:p-5">
           {projects.map((p, i) => (
-            <li key={p.slug} id={p.slug} className={`scroll-mt-24 ${i < 2 ? "md:col-span-2" : ""}`}>
+            <li key={p.slug} id={p.slug} className={`scroll-mt-24 ${i < wide ? "md:col-span-2" : ""}`}>
               <Link
                 href={projectPath(p.slug)}
                 onMouseEnter={() => setHot(p.slug)}
@@ -94,15 +96,15 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
                   hot === p.slug ? "border-gold" : "border-line"
                 }`}
               >
-                <div className={`relative ${i < 2 ? "aspect-[16/8]" : "aspect-[3/2]"} overflow-hidden`}>
+                <div className={`relative ${i < wide ? "aspect-[16/8]" : "aspect-[3/2]"} overflow-hidden`}>
                   <PrintImage
                     src={p.cover}
                     alt={`${p.title} render`}
                     mode={modeOf(shading)}
                     trailMode={modeOf(shading) === "photo" ? "shapes" : "photo"}
-                    cell={shading === "shapes" || i < 2 ? 6 : 5}
+                    cell={shading === "shapes" || i < wide ? 6 : 5}
                     warm={1}
-                    sizes={i < 2 ? "(max-width: 1024px) 92vw, 1050px" : "(max-width: 768px) 92vw, 520px"}
+                    sizes={i < wide ? "(max-width: 1024px) 92vw, 1050px" : "(max-width: 768px) 92vw, 520px"}
                     className={shading === "solid" ? CLAY : ""}
                   />
                 </div>

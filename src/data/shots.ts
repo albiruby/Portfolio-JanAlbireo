@@ -147,6 +147,12 @@ const SHOTS: Record<string, Shot[]> = {
     { src: "/work/shots/giant-energy-reactor-1.webp", w: 1000, h: 1000, kind: "square", alt: "Gears and core up close" },
     { src: "/work/shots/giant-energy-reactor-2.webp", w: 1000, h: 1000, kind: "square", alt: "The full reactor" },
   ],
+  "four-seasons-village": [
+    { src: "/work/shots/four-seasons-village-1.webp", w: 2560, h: 1440, kind: "wide", alt: "All four seasons from the air" },
+    { src: "/work/shots/four-seasons-village-4.webp", w: 1344, h: 756, kind: "wide", alt: "Winter meets autumn along the south edge" },
+    { src: "/work/shots/four-seasons-village-5.webp", w: 1344, h: 756, kind: "wide", alt: "Summer and spring from the north" },
+    { src: "/work/shots/four-seasons-village-3.webp", w: 2000, h: 1125, kind: "wide", alt: "The parts the script puts together" },
+  ],
   "tropico": [
     { src: "/work/shots/tropico-1.webp", w: 960, h: 960, kind: "square", alt: "Blockout of the island" },
     { src: "/work/shots/tropico-2.webp", w: 1000, h: 1000, kind: "square", alt: "The full diorama" },

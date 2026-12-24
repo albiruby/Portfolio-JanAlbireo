@@ -152,7 +152,7 @@ export function Selected() {
               type="button"
               aria-label={`${proj.title}, ${i + 1} of ${N}`}
               aria-current={i === active}
-              onClick={() => (i === active ? window.open(proj.live ?? proj.repo ?? projectPath(proj.slug), "_blank", "noopener") : go(i))}
+              onClick={() => (i === active ? window.open(proj.live ?? proj.page ?? proj.repo ?? projectPath(proj.slug), "_blank", "noopener") : go(i))}
               className="scanlines absolute left-1/2 top-1/2 aspect-[4/3] w-[clamp(240px,40vw,600px)] overflow-hidden rounded-2xl bg-raised shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] will-change-transform"
             >
               <Image
@@ -200,6 +200,11 @@ export function Selected() {
             >
               {liveLabel(p)} <ArrowUpRight size={14} weight="bold" />
             </a>
+          )}
+          {p.page && (
+            <Link href={p.page} className="rounded-full bg-fg px-4 py-2.5 text-sm font-medium text-bg active:scale-[0.98]">
+              Enter the village
+            </Link>
           )}
           {p.repo && (
             <a

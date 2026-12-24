@@ -19,6 +19,7 @@ const INK: Record<string, string> = {
   riso: "#2f55b5",
   signal: "#ff5fa8",
   mat: "#f2c14e",
+  village: "#f2b8c8",
 };
 
 /** Ink of the page being opened, so the wipe already tells you where you are going. */
@@ -32,6 +33,7 @@ function inkFor(path: string) {
   if (path === "/about") return INK.riso;
   if (path === "/lab") return INK.signal;
   if (path === "/cv") return INK.mat;
+  if (path === "/village") return INK.village;
   return INK.night;
 }
 
