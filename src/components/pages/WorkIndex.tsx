@@ -61,7 +61,7 @@ export function WorkIndex({ page }: { page: number }) {
       <div className="mx-auto mt-16 max-w-[1400px] space-y-10 px-5 md:mt-20 md:px-10">
         {strips.map((strip, si) => (
           <section key={si} aria-label={`Strip ${si + 1}`} className="film film-in rounded-sm">
-            <p aria-hidden className="mb-3 flex justify-between font-mono text-[10px] text-[#efece6]/45">
+            <p aria-hidden className="mb-3 flex justify-between font-mono text-xs text-[#efece6]/45">
               <span>ALBIREO SAFETY FILM</span>
               <span>
                 {String(page).padStart(2, "0")}
@@ -78,7 +78,7 @@ export function WorkIndex({ page }: { page: number }) {
                         <PrintImage src={p.card} alt="" mode="dots" cell={4} sizes="(max-width: 768px) 92vw, 30vw" />
                       </div>
                       <span aria-hidden className="pencil" />
-                      <span className="mt-3 flex items-baseline justify-between gap-3 font-mono text-[10px] text-[#efece6]/50">
+                      <span className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs text-[#efece6]/50">
                         <span className="text-gold">▸ {frame}A</span>
                         <span>{CRAFT[p.discipline].short}</span>
                       </span>

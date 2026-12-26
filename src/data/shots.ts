@@ -147,6 +147,14 @@ const SHOTS: Record<string, Shot[]> = {
     { src: "/work/shots/giant-energy-reactor-1.webp", w: 1000, h: 1000, kind: "square", alt: "Gears and core up close" },
     { src: "/work/shots/giant-energy-reactor-2.webp", w: 1000, h: 1000, kind: "square", alt: "The full reactor" },
   ],
+  "golden-hour-canal-town": [
+    { src: "/work/canal/quay.webp", w: 1920, h: 1080, kind: "wide", alt: "Cafes along the quay and a cyclist" },
+    { src: "/work/canal/steps.webp", w: 1920, h: 1080, kind: "wide", alt: "Light rippling over the canal steps" },
+    { src: "/work/canal/cafe.webp", w: 1920, h: 1080, kind: "wide", alt: "The cafe terrace under string lights" },
+    { src: "/work/canal/canal.webp", w: 1920, h: 1080, kind: "wide", alt: "The canal at the waterline, with a boat under the bridge" },
+    { src: "/work/canal/roofs.webp", w: 1920, h: 1080, kind: "wide", alt: "Clay roofs and chimneys above the square" },
+    { src: "/work/canal/sun.webp", w: 1920, h: 1080, kind: "wide", alt: "The town against the low sun" },
+  ],
   "four-seasons-village": [
     { src: "/work/shots/four-seasons-village-1.webp", w: 2560, h: 1440, kind: "wide", alt: "All four seasons from the air" },
     { src: "/work/shots/four-seasons-village-4.webp", w: 1344, h: 756, kind: "wide", alt: "Winter meets autumn along the south edge" },

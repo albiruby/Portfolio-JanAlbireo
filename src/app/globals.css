@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone held sideways: wide enough for a side column, too low for a stacked page. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (max-width: 1023px));
+
 /*
   Albireo is a double star: one gold, one blue.
   Gold is the single UI accent. Blue only lives inside the WebGL light.
@@ -666,6 +669,50 @@ html:has(main[data-theme="village"][data-night="true"]:not([style*="display: non
 .village-mist {
   background: radial-gradient(52% 74% at 0% 26%, var(--bg) 18%, color-mix(in srgb, var(--bg) 72%, transparent) 46%, transparent);
 }
+
+/* Canal town (/canal-town): the blue hour after a warm day. */
+html:has(main[data-theme="canal"]:not([style*="display: none"])) {
+  --bg: #131826;
+  --bg-raised: #1c2233;
+  --fg: #f3eee9;
+  --muted: #b0b3c1;
+  --line: rgb(243 238 233 / 0.2);
+  --gold: #ffae7a;
+  --blue: #6fd0e0;
+}
+.canal-top {
+  background: linear-gradient(color-mix(in srgb, var(--bg) 82%, transparent) 20%, color-mix(in srgb, var(--bg) 50%, transparent) 60%, transparent);
+}
+.canal-foot {
+  background: linear-gradient(to top, var(--bg) 24%, color-mix(in srgb, var(--bg) 66%, transparent) 58%, transparent);
+}
+.canal-corner {
+  background: radial-gradient(62% 78% at 0% 88%, var(--bg) 22%, color-mix(in srgb, var(--bg) 74%, transparent) 48%, transparent 78%);
+}
+.canal-side {
+  background: linear-gradient(to right, color-mix(in srgb, var(--bg) 90%, transparent) 26%, color-mix(in srgb, var(--bg) 45%, transparent) 46%, transparent 64%);
+}
+/* On /3d-worlds the evening falls while the picture passes. Without scroll timelines it shows half and half. */
+.canal-night {
+  clip-path: inset(0 0 0 50%);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .canal-night {
+      animation: canal-dusk linear both;
+      animation-timeline: view();
+      animation-range: entry 90% exit 20%;
+    }
+  }
+}
+@keyframes canal-dusk {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 /* The comparison slider covers the whole picture; only its line is drawn. */
 .village-slide::-webkit-slider-thumb {
   appearance: none;
@@ -851,5 +898,18 @@ main[data-theme="mat"] {
   }
   .cv-entry {
     break-inside: avoid;
+  }
+}
+
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  [role="group"] > button {
+    min-height: 44px;
+  }
+  .tap,
+  footer :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

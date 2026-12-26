@@ -162,7 +162,7 @@ export function BarStory() {
                 <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-fg/80 md:text-lg">{project.summary}</p>
                 <Link
                   href={projectPath(slug)}
-                  className="mt-6 inline-flex items-center gap-2 underline decoration-gold underline-offset-4"
+                  className="tap mt-6 inline-flex items-center gap-2 underline decoration-gold underline-offset-4"
                 >
                   Open this world <ArrowRight size={16} />
                 </Link>

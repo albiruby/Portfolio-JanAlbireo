@@ -43,19 +43,19 @@ export default function GamesPage() {
           <div className="relative aspect-[3/2] overflow-hidden">
             <PrintImage src={luma.cover} alt="LUMA gameplay" mode="bitmap" cell={2} warm={1} sizes="(max-width: 1024px) 92vw, 680px" />
           </div>
-          <span className="absolute -bottom-4 left-4 bg-bg px-2 font-mono text-[11px]">Gameplay</span>
+          <span className="absolute -bottom-4 left-4 bg-bg px-2 font-mono text-xs">Gameplay</span>
         </Link>
         <div>
           <p className="max-w-[44ch] text-lg leading-relaxed text-muted">{luma.summary}</p>
           <dl className="mt-10 grid grid-cols-3 border-2 border-fg">
             {STATS.map((s) => (
               <div key={s.label} className="flex flex-col-reverse border-r-2 border-fg p-4 text-center last:border-r-0">
-                <dt className="mt-2 font-mono text-[11px] text-muted">{s.label}</dt>
+                <dt className="mt-2 font-mono text-xs text-muted">{s.label}</dt>
                 <dd className="font-display text-[clamp(2.4rem,5vw,3.6rem)] leading-none">{s.n}</dd>
               </div>
             ))}
           </dl>
-          <ul className="mt-6 flex flex-wrap gap-2 font-mono text-[11px]">
+          <ul className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
             {luma.stack.map((s) => (
               <li key={s} className="border border-line px-3 py-1 text-muted">
                 {s}

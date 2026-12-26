@@ -52,7 +52,7 @@ export function Nav() {
     <header className="fixed inset-x-0 top-0 z-40">
       <div className="pointer-events-none absolute inset-0 h-24 bg-gradient-to-b from-bg/90 to-transparent" />
       <nav aria-label="Main" className="relative mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 md:px-10">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[15px] font-medium tracking-tight">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-[15px] font-medium tracking-tight">
           <Mark className="h-3.5 w-auto" />
           Albireo
         </Link>

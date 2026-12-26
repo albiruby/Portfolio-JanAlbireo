@@ -15,7 +15,7 @@ type Rig = {
 };
 let rig: Rig | null = null;
 
-function hiss(ctx: AudioContext) {
+export function hiss(ctx: AudioContext) {
   const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0, brown = 0; i < d.length; i++) {
@@ -29,7 +29,7 @@ function hiss(ctx: AudioContext) {
   return src;
 }
 
-function chirp({ ctx, out }: Rig, volume: number) {
+export function chirp({ ctx, out }: Pick<Rig, "ctx" | "out">, volume: number) {
   const pan = ctx.createStereoPanner();
   pan.pan.value = Math.random() * 1.6 - 0.8;
   pan.connect(out);
@@ -50,7 +50,7 @@ function chirp({ ctx, out }: Rig, volume: number) {
   }
 }
 
-function cricket({ ctx, out }: Rig, volume: number) {
+export function cricket({ ctx, out }: Pick<Rig, "ctx" | "out">, volume: number) {
   const pan = ctx.createStereoPanner();
   pan.pan.value = Math.random() * 1.8 - 0.9;
   pan.connect(out);

@@ -195,7 +195,7 @@ export function Craft() {
             <p className="max-w-[46ch] text-sm leading-relaxed text-muted">{current.blurb}</p>
             <Link
               href={CRAFT[craft].path}
-              className="group mt-3 inline-flex items-center gap-2 py-1 text-sm text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-gold"
+              className="tap group mt-3 inline-flex items-center gap-2 py-1 text-sm text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-gold"
             >
               {ALL[craft]}
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />

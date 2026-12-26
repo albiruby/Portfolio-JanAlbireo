@@ -150,7 +150,7 @@ export function Hero() {
       <div
         ref={tip}
         aria-hidden
-        className={`pointer-events-none fixed left-0 top-0 z-40 rounded-full bg-fg px-3 py-1.5 font-mono text-[11px] text-bg transition-opacity duration-200 ${
+        className={`pointer-events-none fixed left-0 top-0 z-40 rounded-full bg-fg px-3 py-1.5 font-mono text-xs text-bg transition-opacity duration-200 ${
           label ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -164,13 +164,13 @@ export function Hero() {
       <div className="pointer-events-none relative mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-between px-5 pb-14 pt-24 md:px-10 md:pb-20">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Where the gold sun really is: Albireo's sky coordinates (J2000). */}
-          <p className="font-mono text-[11px] leading-5 text-muted">
+          <p className="font-mono text-xs leading-5 text-muted">
             <span className="text-gold">β Cygni</span>
             <span className="ml-4">RA 19h 30m 43s</span>
             <span className="ml-4 hidden sm:inline">Dec +27° 57′ 35″</span>
           </p>
           {gl && (
-            <div className="pointer-events-auto flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2 font-mono text-xs">
               {!reduce && (
                 <button
                   type="button"

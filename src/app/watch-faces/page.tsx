@@ -31,7 +31,7 @@ function Dimension({ label }: { label: string }) {
     <div aria-hidden className="relative mt-5 h-px bg-fg/45">
       <span className="absolute -left-px -top-[3.5px] border-y-[4px] border-r-[7px] border-y-transparent border-r-fg/70" />
       <span className="absolute -right-px -top-[3.5px] border-y-[4px] border-l-[7px] border-y-transparent border-l-fg/70" />
-      <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 bg-bg px-2 font-mono text-[10px] text-muted">
+      <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 bg-bg px-2 font-mono text-xs text-muted">
         {label}
       </span>
     </div>
@@ -88,7 +88,7 @@ export default function WatchFacesPage() {
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted">{craft.blurb}</p>
         </div>
         {/* The title block of an engineering drawing, with real facts only. */}
-        <dl className="grid w-full max-w-md grid-cols-2 border border-line font-mono text-[11px] lg:w-[380px]">
+        <dl className="grid w-full max-w-md grid-cols-2 border border-line font-mono text-xs lg:w-[380px]">
           {[
             ["Drawn by", "Jan Albireo"],
             ["Platform", "Garmin Connect IQ"],

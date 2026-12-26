@@ -38,7 +38,7 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
   return (
     <div className="mx-auto mt-14 grid max-w-[1400px] gap-3 px-5 md:px-10 lg:grid-cols-[260px_1fr]">
       <aside aria-label="Outliner" className="h-fit rounded-md border border-line bg-raised text-[13px] lg:sticky lg:top-24">
-        <p className="border-b border-line px-3 py-2 font-mono text-[11px] text-muted">Outliner</p>
+        <p className="border-b border-line px-3 py-2 font-mono text-xs text-muted">Outliner</p>
         <ul className="p-2">
           <li className="flex items-center gap-2 px-2 py-1 text-muted">
             <FolderSimple size={14} aria-hidden /> Scene Collection
@@ -49,7 +49,7 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
                 href={`#${p.slug}`}
                 onMouseEnter={() => setHot(p.slug)}
                 onMouseLeave={() => setHot(null)}
-                className={`flex items-center gap-2 rounded py-1 pl-6 pr-2 transition-colors ${
+                className={`flex items-center gap-2 rounded py-1 pl-6 pr-2 transition-colors pointer-coarse:min-h-11 ${
                   hot === p.slug ? "bg-gold/20 text-fg" : "text-muted hover:text-fg"
                 }`}
               >
@@ -67,8 +67,8 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
 
       <section aria-label="Viewport" className="viewport-grid rounded-md border border-line">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-raised/90 px-3 py-2">
-          <p className="font-mono text-[11px] text-muted">User Perspective</p>
-          <div role="group" aria-label="Viewport shading" className="inline-flex flex-wrap rounded border border-line p-0.5 font-mono text-[11px]">
+          <p className="font-mono text-xs text-muted">User Perspective</p>
+          <div role="group" aria-label="Viewport shading" className="inline-flex flex-wrap rounded border border-line p-0.5 font-mono text-xs">
             {SHADING.filter((s) => !plain || s.id === "solid" || s.id === "rendered").map((s) => (
               <button
                 key={s.id}
@@ -110,7 +110,7 @@ export function ViewportGallery({ projects }: { projects: Project[] }) {
                 </div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line px-3 py-2.5">
                   <h2 className="text-sm font-medium text-fg">{p.title}</h2>
-                  <p className="font-mono text-[11px] text-muted">{p.stack.join(" / ")}</p>
+                  <p className="font-mono text-xs text-muted">{p.stack.join(" / ")}</p>
                 </div>
                 <p className="px-3 pb-3 text-sm leading-relaxed text-muted">{p.summary}</p>
               </Link>

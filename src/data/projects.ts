@@ -12,6 +12,8 @@ export type Project = {
   live?: string;
   /** A page of its own on this site, where the project itself runs. */
   page?: string;
+  /** What the link to that page says. */
+  enter?: string;
   /** 3:2 cover in /public/work */
   cover: string;
   /** 4:3 crop for lists and prints */
@@ -233,8 +235,21 @@ export const PROJECTS: Project[] = [
     summary: "Spring, summer, autumn and winter around one fountain, built by a Python script. It also runs live on this site.",
     stack: ["Blender 5.3", "Python", "Cycles", "WebGL"],
     page: "/village",
+    enter: "Enter the village",
     featured: true,
     ...w("four-seasons-village"),
+  },
+  {
+    slug: "golden-hour-canal-town",
+    title: "Golden Hour Canal Town",
+    discipline: "3d",
+    summary: "A Mediterranean canal town in late afternoon light, raised from an empty file by Python. It also runs live on this site.",
+    stack: ["Blender 5.2", "Python", "Cycles", "WebGL"],
+    repo: `${GH}/3D-Model---Blender/tree/main/Golden%20Hour%20Canal%20Town`,
+    page: "/canal-town",
+    enter: "Enter the town",
+    featured: true,
+    ...w("golden-hour-canal-town"),
   },
   {
     slug: "tropico",
@@ -386,7 +401,7 @@ export const FEATURED = PROJECTS.filter((p) => p.featured);
 export const COUNTS: Record<Discipline, number> = {
   web: 8,
   watch: 11,
-  "3d": 9,
+  "3d": 10,
   game: 8,
 };
 

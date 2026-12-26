@@ -35,7 +35,7 @@ export function VoxelStage() {
         )}
         {gl === false && <SceneStill names={STILLS} show={`voxel-${shape}`} alt="" sizes="(max-width: 1024px) 92vw, 700px" className="object-contain" />}
       </div>
-      <div role="group" aria-label="Build a shape" className="mx-auto mt-4 flex w-fit flex-wrap justify-center rounded border border-line p-0.5 font-mono text-[11px]">
+      <div role="group" aria-label="Build a shape" className="mx-auto mt-4 flex w-fit flex-wrap justify-center rounded border border-line p-0.5 font-mono text-xs">
         {SHAPES.map((s) => (
           <button
             key={s.id}

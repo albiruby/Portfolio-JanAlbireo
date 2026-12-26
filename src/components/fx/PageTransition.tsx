@@ -20,6 +20,7 @@ const INK: Record<string, string> = {
   signal: "#ff5fa8",
   mat: "#f2c14e",
   village: "#f2b8c8",
+  canal: "#ffae7a",
 };
 
 /** Ink of the page being opened, so the wipe already tells you where you are going. */
@@ -34,6 +35,7 @@ function inkFor(path: string) {
   if (path === "/lab") return INK.signal;
   if (path === "/cv") return INK.mat;
   if (path === "/village") return INK.village;
+  if (path === "/canal-town") return INK.canal;
   return INK.night;
 }
 

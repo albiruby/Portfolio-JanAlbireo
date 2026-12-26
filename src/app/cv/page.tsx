@@ -45,7 +45,7 @@ function Entries({ items, narrow = false }: { items: typeof EXPERIENCE; narrow?:
           {e.links && (
             <p className="cv-screen mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               {e.links.map((l) => (
-                <Link key={l.href} href={l.href} className="text-blue underline underline-offset-4 hover:no-underline">
+                <Link key={l.href} href={l.href} className="tap text-blue underline underline-offset-4 hover:no-underline">
                   See {l.label}
                 </Link>
               ))}
@@ -73,10 +73,10 @@ export default function CvPage() {
             <DownloadSimple size={17} aria-hidden /> Download PDF
           </a>
           <p className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
               <LinkedinLogo size={16} aria-hidden /> LinkedIn
             </a>
-            <a href={PROFILE.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+            <a href={PROFILE.github} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
               <GithubLogo size={16} aria-hidden /> GitHub
             </a>
           </p>
@@ -89,8 +89,8 @@ export default function CvPage() {
               <p className="mt-2 font-medium">{CV.headline}</p>
               <p className="cv-small mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-muted">
                 <span>{CV.location}</span>
-                <a href={PROFILE.linkedin} className="min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.linkedin)}</a>
-                <a href={PROFILE.github} className="min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.github)}</a>
+                <a href={PROFILE.linkedin} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.linkedin)}</a>
+                <a href={PROFILE.github} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.github)}</a>
               </p>
             </div>
             <CvPortrait />

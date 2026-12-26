@@ -120,7 +120,7 @@ export function Work() {
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <Link
                   href={CRAFT[current.id].path}
-                  className="inline-flex items-center gap-1.5 text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-gold"
+                  className="tap inline-flex items-center gap-1.5 text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-gold"
                 >
                   Open {inSentence(current.label)}
                   <ArrowRight size={14} />
@@ -129,7 +129,7 @@ export function Work() {
                   href={current.repo}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg"
+                  className="tap inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg"
                 >
                   GitHub
                   <ArrowUpRight size={14} />

@@ -178,7 +178,7 @@ export function Selected() {
           <p className="mt-3 max-w-[52ch] text-muted">{p.summary}</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {p.stack.map((s) => (
-              <li key={s} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-muted">
+              <li key={s} className="rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">
                 {s}
               </li>
             ))}
@@ -203,7 +203,7 @@ export function Selected() {
           )}
           {p.page && (
             <Link href={p.page} className="rounded-full bg-fg px-4 py-2.5 text-sm font-medium text-bg active:scale-[0.98]">
-              Enter the village
+              {p.enter}
             </Link>
           )}
           {p.repo && (

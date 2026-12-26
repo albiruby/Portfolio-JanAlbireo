@@ -33,7 +33,7 @@ export function Segmented<T extends string>({
   onChange: (next: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded border border-line p-0.5 text-[11px]">
+    <div role="group" aria-label={label} className="flex rounded border border-line p-0.5 text-xs">
       {options.map(([id, text]) => (
         <button
           key={id}

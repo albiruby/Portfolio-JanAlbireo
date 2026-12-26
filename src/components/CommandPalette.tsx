@@ -23,6 +23,7 @@ const PAGES: Entry[] = [
   { title: "Watch faces", path: CRAFT.watch.path, words: "garmin connect iq" },
   { title: "3D worlds", path: CRAFT["3d"].path, words: "blender modelling sculpting texturing rigging animating rendering" },
   { title: "Enter the village", path: "/village", words: "four seasons 3d blender live walk spring summer autumn winter" },
+  { title: "Enter the canal town", path: "/canal-town", words: "golden hour 3d blender live walk boat row night square fountain" },
   { title: "Games", path: CRAFT.game.path, words: "roblox" },
   { title: "Desk", path: "/desk" },
   { title: "Lab", path: "/lab", words: "sand ascii loop dither camera keyboard toys" },

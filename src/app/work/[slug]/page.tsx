@@ -132,7 +132,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               href={p.page}
               className="inline-flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-bg [text-shadow:none] active:scale-[0.98]"
             >
-              Enter the village <ArrowRight size={14} weight="bold" />
+              {p.enter} <ArrowRight size={14} weight="bold" />
             </Link>
           )}
           {p.repo && (
@@ -168,7 +168,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
           )}
           <div>
             <dt className="font-mono text-xs text-muted">Source</dt>
-            <dd className="mt-2 break-all">{p.repo ? p.repo.replace("https://", "") : "Not public"}</dd>
+            <dd className="mt-2 break-all">{p.repo ? decodeURI(p.repo.replace("https://", "")) : "Not public"}</dd>
           </div>
         </dl>
 

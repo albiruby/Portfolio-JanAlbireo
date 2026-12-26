@@ -8,8 +8,8 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-raised">
       <div className="footer-rise mx-auto max-w-[1400px] px-5 pb-8 pt-20 md:px-10 md:pt-28">
-        <div className="grid gap-12 md:grid-cols-[2fr_1fr_1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="max-md:col-span-2">
             <Link href="/" className="flex items-center gap-2.5 text-lg font-medium tracking-tight">
               <Mark className="h-4 w-auto" />
               Albireo
@@ -20,7 +20,7 @@ export function Footer() {
           </div>
           <nav aria-label="Work by craft">
             <p className="text-sm text-fg">Work</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+            <ul className="mt-4 space-y-2.5 text-sm text-muted pointer-coarse:mt-1 pointer-coarse:space-y-0">
               <li>
                 <Link href="/work" className="transition-colors hover:text-fg">
                   All projects
@@ -37,7 +37,7 @@ export function Footer() {
           </nav>
           <div>
             <p className="text-sm text-fg">Elsewhere</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+            <ul className="mt-4 space-y-2.5 text-sm text-muted pointer-coarse:mt-1 pointer-coarse:space-y-0">
               <li>
                 <Link href="/about" className="transition-colors hover:text-fg">
                   About

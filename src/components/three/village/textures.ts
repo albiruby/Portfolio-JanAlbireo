@@ -17,7 +17,7 @@ import type { Village } from "./model";
 
 /* Everything here is computed when the page opens, so none of it has to be downloaded. */
 
-function random(seed: number) {
+export function random(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -111,7 +111,7 @@ function cells(n: number, count: number, seed: number) {
 
 const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
 
-function finish<T extends Texture>(t: T, repeat = false, mips = false) {
+export function finish<T extends Texture>(t: T, repeat = false, mips = false) {
   t.wrapS = t.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   t.magFilter = LinearFilter;
   t.minFilter = mips ? LinearMipmapLinearFilter : LinearFilter;

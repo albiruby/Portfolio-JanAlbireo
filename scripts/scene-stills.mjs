@@ -34,6 +34,8 @@ const SHOTS = [
   ["/3d-worlds", WIDE, "#making-stage canvas", [["making-model", "Modelling"], ["making-sculpt", "Sculpting"], ["making-unwrap", "UV unwrap"], ["making-texture", "Texturing"], ["making-rig", "Rigging"], ["making-animate", "Animating"], ["making-light", "Lighting"], ["making-render", "Rendering"]], ["#making-stage", "main"]],
   ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], ["#craft-tab-3d", "#craft-panel-3d"]],
   ["/village", WIDE, STAGE, [["village-spring", "Spring"], ["village-summer", "Summer"], ["village-autumn", "Autumn"], ["village-winter", "Winter"]], ["main:not(:has([inert])) [aria-label='Fly to'] button:nth-child(2)", "main"]],
+  ["/canal-town", WIDE, STAGE, [["canal-golden", "Overview"]], ["main:not(:has([inert])) [aria-label^='Fly to'] button", "main"]],
+  ["/canal-town#night", WIDE, STAGE, [["canal-night", "Overview"]], ["main:not(:has([inert])) [aria-label^='Fly to'] button", "main"]],
   ["/watch-faces", WIDE, "#movement-stage canvas", [["movement"]], ["#movement-stage", "main"]],
 ];
 
@@ -100,7 +102,7 @@ try {
     if (only && !files.some(([name]) => name === only)) continue;
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: width < 600 });
     await send("Page.navigate", { url: base + path });
-    await until(`location.pathname === "${path}" && document.readyState === "complete" && document.documentElement.dataset.ready !== "0"`, path);
+    await until(`location.pathname + location.hash === "${path}" && document.readyState === "complete" && document.documentElement.dataset.ready !== "0"`, path);
     if (tabButton) {
       await until(`document.querySelector("${tabButton}")`, tabButton);
       await run(`document.querySelector("${tabButton}").scrollIntoView({ block: "center", behavior: "instant" }); document.querySelector("${tabButton}").click()`);

@@ -25,6 +25,7 @@ import { NO_WEBGL, SceneGuard } from "../three/SceneGuard";
 import { useInView, useWebGL } from "../three/useInView";
 import type { Look, Place, Report, Season, VillageEngine } from "../three/village/engine";
 import { setAmbience, startAmbience, stopAmbience } from "../three/village/sound";
+import { Stick } from "./Stick";
 
 const VillageScene = dynamic(() => import("../three/village/VillageScene"), { ssr: false });
 
@@ -149,36 +150,6 @@ function YearDial({ onTurn, reset, small = false }: { onTurn: (turn: number) => 
   );
 }
 
-/** A thumb pad for walking on a touch screen. */
-function Stick({ onPush }: { onPush: (x: number, y: number) => void }) {
-  const knob = useRef<HTMLDivElement>(null);
-  const move = (e: ReactPointerEvent<HTMLDivElement>, end = false) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    let x = end ? 0 : ((e.clientX - r.left) / r.width) * 2 - 1;
-    let y = end ? 0 : ((e.clientY - r.top) / r.height) * 2 - 1;
-    const l = Math.max(1, Math.hypot(x, y));
-    x /= l;
-    y /= l;
-    if (knob.current) knob.current.style.transform = `translate(${x * 34}px, ${y * 34}px)`;
-    onPush(x, y);
-  };
-  return (
-    <div
-      aria-hidden
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        move(e);
-      }}
-      onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && move(e)}
-      onPointerUp={(e) => move(e, true)}
-      onPointerCancel={(e) => move(e, true)}
-      className="absolute bottom-28 left-5 grid size-28 touch-none place-items-center rounded-full border border-line bg-bg/60 pointer-fine:hidden"
-    >
-      <div ref={knob} className="size-12 rounded-full bg-fg" />
-    </div>
-  );
-}
-
 /**
  * The Four Seasons Village, brought over from Blender. The page is the stage with its controls; the
  * engine behind the canvas does all drawing and reads nothing from React per frame.
@@ -246,7 +217,9 @@ export function Village() {
     if (!engine) return;
     const fit = () => {
       const wide = window.innerWidth >= 1024;
-      engine.setPadding(wide && titled ? Math.min(400, window.innerWidth * 0.27) : 0, wide && titled ? 24 : 0, wide ? 84 : 12, wide ? 172 : 12);
+      const short = !wide && window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches;
+      const left = !titled ? 0 : wide ? Math.min(400, window.innerWidth * 0.27) : short ? Math.min(300, window.innerWidth * 0.36) : 0;
+      engine.setPadding(left, wide && titled ? 24 : 0, wide ? 84 : short ? 56 : 12, wide ? 172 : 12);
       title.current?.parentElement?.style.setProperty("--lift", `${-title.current.offsetHeight}px`);
     };
     fit();
@@ -393,17 +366,17 @@ export function Village() {
   return (
     <main data-theme="village" data-night={night} className="pb-24">
       <div id="top" className="relative lg:h-[100dvh] lg:min-h-[700px]">
-        <div aria-hidden className="village-top pointer-events-none absolute inset-x-0 top-0 z-[2] h-32 max-lg:hidden" />
-        <div aria-hidden className={`village-mist pointer-events-none absolute inset-0 z-[1] transition-opacity duration-700 max-lg:hidden ${titled ? "" : "opacity-0"}`} />
-        <header className="pointer-events-none relative z-10 px-5 pt-24 md:px-10 lg:absolute lg:left-[max(0px,calc(50%-700px))] lg:top-0 lg:max-w-[460px]">
-          <div ref={title} className={`transition-opacity duration-700 ${titled ? "" : "lg:opacity-0"}`}>
-            <h1 className="font-display text-[clamp(2.5rem,3.6vw,3.4rem)] leading-[0.95]">
+        <div aria-hidden className="village-top pointer-events-none absolute inset-x-0 top-0 z-[2] hidden h-32 lg:block short:block" />
+        <div aria-hidden className={`village-mist pointer-events-none absolute inset-0 z-[1] hidden transition-opacity duration-700 lg:block short:block short:h-[100dvh] ${titled ? "" : "opacity-0"}`} />
+        <header className="pointer-events-none relative z-10 px-5 pt-24 md:px-10 lg:absolute lg:left-[max(0px,calc(50%-700px))] lg:top-0 lg:max-w-[460px] short:absolute short:left-0 short:top-0 short:max-w-[340px] short:pt-[4.5rem]">
+          <div ref={title} className={`transition-opacity duration-700 ${titled ? "" : "lg:opacity-0 short:opacity-0"}`}>
+            <h1 className="font-display text-[clamp(2.5rem,3.6vw,3.4rem)] leading-[0.95] short:text-[2rem]">
               Four Seasons <span className="block">Village</span>
             </h1>
-            <p className="mt-4 max-w-[34ch] text-lg leading-snug lg:max-w-[24ch]">My Blender village, live in your browser. Turn the year around the fountain, then walk in.</p>
+            <p className="mt-4 max-w-[34ch] text-lg leading-snug lg:max-w-[24ch] short:mt-2 short:text-base">My Blender village, live in your browser. Turn the year around the fountain, then walk in.</p>
           </div>
           {gl !== false && (
-            <div className={`pointer-events-auto mt-6 flex flex-wrap gap-3 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${titled ? "" : "lg:translate-y-[var(--lift)]"}`}>
+            <div className={`pointer-events-auto mt-6 flex flex-wrap gap-3 short:mt-4 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${titled ? "" : "lg:translate-y-[var(--lift)] short:translate-y-[var(--lift)]"}`}>
               <button
                 type="button"
                 disabled={!engine}
@@ -427,7 +400,7 @@ export function Village() {
           )}
         </header>
 
-        <div className="relative mt-6 h-[52dvh] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+        <div className="relative mt-6 h-[52dvh] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto short:mt-0 short:h-[100dvh]">
           <div
             ref={stage}
             data-no-halo
@@ -455,7 +428,14 @@ export function Village() {
                   <VillageScene active={inView || walking} reduce={reduce} onLoad={onLoad} onReady={onReady} onReport={onReport} onWalk={onWalk} />
                 </SceneGuard>
               )}
-              {gl === false && <Image src={RENDER} alt="The village seen from above: spring, summer, autumn and winter around one fountain" fill priority sizes="100vw" className="object-cover" />}
+              <Image
+                src={RENDER}
+                alt={gl === false ? "The village seen from above: spring, summer, autumn and winter around one fountain" : ""}
+                fill
+                priority
+                sizes="100vw"
+                className={`pointer-events-none object-cover transition-opacity duration-700 ${gl === false ? "" : engine ? "opacity-0" : "opacity-40"}`}
+              />
             </div>
 
             {gl && !engine && (
