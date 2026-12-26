@@ -1,3 +1,4 @@
+import { PROFILE } from "@/data/projects";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Doto, Martian_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -19,7 +20,7 @@ const mono = Martian_Mono({ variable: "--font-data", subsets: ["latin"], axes: [
 
 export const metadata: Metadata = {
   // Links in the head must be complete for LinkedIn and others. Change this with the domain.
-  metadataBase: new URL("https://portfolio-jan-albireo.vercel.app"),
+  metadataBase: new URL(PROFILE.site),
   title: { default: "Jan Albireo | Websites, watch faces and 3D worlds", template: "%s | Jan Albireo" },
   description:
     "Portfolio of Jan Albireo. Websites, Garmin Connect IQ watch faces and apps, Blender 3D worlds and games.",

@@ -89,6 +89,7 @@ export default function CvPage() {
               <p className="mt-2 font-medium">{CV.headline}</p>
               <p className="cv-small mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-muted">
                 <span>{CV.location}</span>
+                <a href={PROFILE.site} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.site)}</a>
                 <a href={PROFILE.linkedin} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.linkedin)}</a>
                 <a href={PROFILE.github} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.github)}</a>
               </p>

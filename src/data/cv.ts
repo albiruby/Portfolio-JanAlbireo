@@ -31,7 +31,7 @@ export const EXPERIENCE: Entry[] = [
     points: [
       "Built a company profile website that presents five hospitality brands from one codebase.",
       "Built an editorial music media platform with stories, live sessions, interviews and demo submissions.",
-      "Set up Sanity so editors can update content themselves, and deployed to production.",
+      "Set up Sanity so editors can update content, and deployed to production.",
     ],
     links: [
       { label: "Samsara Group", href: projectPath("samsaragroup") },
@@ -63,17 +63,33 @@ export const SELECTED: Entry[] = [
     links: [{ label: "SEAMOLEC Virtual Tour", href: projectPath("seamolec-tour") }],
   },
   {
+    title: "Portfolio website",
+    place: "Personal project",
+    when: "2026",
+    points: ["Built with Next.js and Three.js, with two 3D towns live in the browser."],
+  },
+  {
+    title: "3D worlds in Blender",
+    place: "Personal project",
+    when: "2026",
+    points: [`Made ${COUNTS["3d"]} scenes, including Four Seasons Village and Golden Hour Canal Town, both built with Python scripts.`],
+    links: [
+      { label: "Four Seasons Village", href: "/village" },
+      { label: "Golden Hour Canal Town", href: "/canal-town" },
+    ],
+  },
+  {
     title: "Garmin Connect IQ apps",
     place: "Personal project",
     when: "2026",
-    points: [`Designed and built ${COUNTS.watch} watch faces, apps and tools for Garmin watches, mostly in Monkey C.`],
+    points: [`Designed and built ${COUNTS.watch} watch faces, apps and tools for Garmin watches.`],
     links: [{ label: "Watch faces", href: CRAFT.watch.path }],
   },
   {
     title: "Track.Studio",
     place: "Personal project",
     when: "2026",
-    points: ["Built a running dashboard prototype for pace, heart rate zones, training load and recovery."],
+    points: ["Built a running dashboard prototype for pace, training load and recovery."],
     links: [{ label: "Track.Studio", href: projectPath("track-studio") }],
   },
   {
@@ -81,7 +97,7 @@ export const SELECTED: Entry[] = [
     place: "Academic project",
     role: "Game developer, level designer",
     when: "2025",
-    points: ["Designed and scripted a Roblox obstacle course that mixes jumping with learning."],
+    points: ["Designed and scripted a Roblox obstacle course for learning."],
     links: [{ label: "Edufun Obby", href: projectPath("edufun-obby") }],
   },
   {
@@ -89,7 +105,7 @@ export const SELECTED: Entry[] = [
     place: "Academic project",
     role: "Android developer",
     when: "2025",
-    points: ["Turned an existing university website into an Android app, with its own navigation and content structure."],
+    points: ["Turned a university website into an Android app with its own navigation."],
   },
 ];
 
@@ -118,7 +134,7 @@ export const TRAINING: Entry[] = [
 ];
 
 export const SKILLS: { name: string; items: string[] }[] = [
-  { name: "Web and apps", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Sanity", "Java", "Kotlin", "Android Studio"] },
+  { name: "Web and apps", items: ["TypeScript", "React", "Next.js", "Three.js", "Tailwind CSS", "Sanity", "Java", "Kotlin", "Android Studio"] },
   { name: "Games and interactive", items: ["Roblox Studio", "Lua", "Unity", "Level design"] },
   { name: "Wearables", items: ["Garmin Connect IQ", "Monkey C", "Pixel art"] },
   { name: "Design and 3D", items: ["Figma", "Blender", "Autodesk Maya", "Photoshop", "Illustrator", "Canva", "CapCut"] },

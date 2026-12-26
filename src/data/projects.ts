@@ -31,6 +31,7 @@ export const PROFILE = {
   /** Set this to a public address to switch the contact CTA to email. */
   email: "",
   linkedin: "https://linkedin.com/in/janalbireogd",
+  site: "https://portfolio-jan-albireo.vercel.app",
   cv: "/cv",
   /** Printed from /cv by `pnpm cv:pdf`. */
   cvFile: "/jan-albireo-cv.pdf",
