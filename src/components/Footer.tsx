@@ -2,12 +2,13 @@ import Link from "next/link";
 import { FileText, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { CRAFT, DISCIPLINES, PROFILE } from "@/data/projects";
 import { DropButton } from "./CommandPalette";
+import { FooterName } from "./fx/FooterField";
 import { Mark } from "./Nav";
 
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-raised">
-      <div className="footer-rise mx-auto max-w-[1400px] px-5 pb-8 pt-20 md:px-10 md:pt-28">
+      <div className="footer-rise relative mx-auto max-w-[1400px] px-5 pt-20 md:px-10 md:pt-28">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-md:col-span-2">
             <Link href="/" className="flex items-center gap-2.5 text-lg font-medium tracking-tight">
@@ -82,12 +83,9 @@ export function Footer() {
           </div>
         </div>
 
-        <p
-          aria-hidden
-          className="mt-20 select-none font-display text-[clamp(4rem,17vw,15rem)] leading-[0.8] text-fg/[0.06]"
-        >
-          Albireo
-        </p>
+      </div>
+      <FooterName />
+      <div className="relative mx-auto max-w-[1400px] px-5 pb-8 md:px-10">
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-muted md:flex-row">
           <span>&copy; {PROFILE.name}</span>
           <DropButton className="self-start transition-colors hover:text-fg" />

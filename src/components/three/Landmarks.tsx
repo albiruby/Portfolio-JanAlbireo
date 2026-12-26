@@ -26,7 +26,7 @@ export const LAYER: Record<Discipline, number> = { watch: 1, web: 2, "3d": 3, ga
 
 /* ---------- Where a landmark parks on its page ---------- */
 
-const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+export const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 type Fit = { x: number; y: number; size: number };
 
 export const PARK: Record<Landmark, { turn: THREE.Euler; centre: THREE.Vector3; size: number; fit: (w: number, h: number, column: number) => Fit }> = {

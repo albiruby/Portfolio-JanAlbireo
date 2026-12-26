@@ -13,6 +13,35 @@ const CHANNEL = "albireo:twin";
 /** A window that has said nothing for this long is gone. Hidden tabs still get a timer each second. */
 const SILENT = 3500;
 
+/** Speed, reach and life of a shock wave, in pixels and seconds. */
+const WAVE = { speed: 620, band: 90, life: 2.2 };
+
+/*
+ * The constellation of Cygnus. Degrees east and north of Albireo, which marks the beak of the swan, worked
+ * out from the right ascension and declination of each star. East is left when you look up at the sky.
+ */
+const CYGNUS: [east: number, north: number, size: number][] = [
+  [0, 0, 0], // Albireo itself, drawn as the gold star
+  [5.1, 7.1, 1.5], // Eta
+  [10, 12.3, 2.6], // Sadr
+  [14, 17.3, 3.4], // Deneb
+  [15, 6, 2.4], // Gienah
+  [20.7, 2.2, 1.8], // Zeta
+  [2.8, 17.1, 2.2], // Fawaris
+  [-0.2, 23.7, 1.6], // Iota
+  [-2.4, 25.4, 1.5], // Kappa
+];
+const LINES = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [2, 4],
+  [4, 5],
+  [2, 6],
+  [6, 7],
+  [7, 8],
+];
+
 type Star = { id: string; born: number; x: number; y: number; r: number };
 type Hello = Star | { id: string; bye: true };
 
@@ -43,6 +72,13 @@ export function TwinStars() {
       const at = (i: 0 | 1 | 2) => Math.round((gold[i] + (blue[i] - gold[i]) * k) * 255);
       return `rgb(${at(0)} ${at(1)} ${at(2)})`;
     };
+    const fg = css.getPropertyValue("--fg");
+    // Dust with real orbits. It belongs to this window, like the shock waves.
+    const many = Math.round(Math.min(900, 260 + c.clientWidth * 0.45));
+    const dust = Array.from({ length: many }, () => ({ x: NaN, y: 0, vx: 0, vy: 0 }));
+    const waves: { x: number; y: number; at: number }[] = [];
+    let before = 0;
+    const born = performance.now() / 1000;
     const inks = Array.from({ length: SHADES }, (_, i) => blend(i / (SHADES - 1)));
 
     const me: Star = { id: Math.random().toString(36).slice(2), born: Date.now(), x: NaN, y: NaN, r: 100 };
@@ -95,9 +131,22 @@ export function TwinStars() {
       const r = c.getBoundingClientRect();
       pointer = { x: e.clientX - r.left, y: e.clientY - r.top, at: performance.now() };
     };
+    // A press that stays in place sets off a wave. A swipe only moves the star or scrolls the page.
+    let press = { x: 0, y: 0 };
+    const down = (e: PointerEvent) => {
+      press = { x: e.clientX, y: e.clientY };
+      move(e);
+    };
+    const tap = (e: MouseEvent) => {
+      if (reduce || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) return;
+      const r = c.getBoundingClientRect();
+      waves.push({ x: e.clientX - r.left, y: e.clientY - r.top, at: performance.now() / 1000 });
+      if (waves.length > 4) waves.shift();
+    };
     const bye = () => channel?.postMessage({ id: me.id, bye: true } satisfies Hello);
     c.addEventListener("pointermove", move);
-    c.addEventListener("pointerdown", move);
+    c.addEventListener("pointerdown", down);
+    c.addEventListener("click", tap);
     window.addEventListener("pagehide", bye);
 
     const stop = loopInView(c, (now) => {
@@ -140,7 +189,17 @@ export function TwinStars() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, o.w, o.h);
+      // The faint dots of empty space go straight to the canvas. One path of thousands is much slower.
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.24;
       const paths = inks.map(() => new Path2D());
+      const sky = new Path2D();
+      const dt = before ? Math.min(0.033, now - before) : 0;
+      before = now;
+      while (waves.length && now - waves[0].at > WAVE.life) waves.shift();
+      const rings = waves.map((q) => ({ x: q.x, y: q.y, r: (now - q.at) * WAVE.speed, power: 1 - (now - q.at) / WAVE.life }));
+      // A touch larger on a phone, where they would vanish.
+      const more = o.w < 640 ? 0.25 : 0;
       const x0 = -(((o.x % CELL) + CELL) % CELL);
       const y0 = -(((o.y % CELL) + CELL) % CELL);
       for (let y = y0; y < o.h + CELL; y += CELL) {
@@ -157,11 +216,38 @@ export function TwinStars() {
             sum += v;
             cold += v * s.blue;
           }
-          if (sum < 0.012) continue;
-          const size = Math.sqrt(Math.min(1, sum)) * CELL * 0.52;
+          // Space itself: every dot leans toward the stars and rides on the waves.
+          let px = x;
+          let py = y;
+          let lift = 0;
+          for (const s of lit) {
+            const dx = s.x - x;
+            const dy = s.y - y;
+            const d = Math.hypot(dx, dy) + 1;
+            const bend = Math.min(d * 0.45, (s.r * s.r * 0.34) / d);
+            px += (dx / d) * bend;
+            py += (dy / d) * bend;
+          }
+          for (const q of rings) {
+            const dx = x - q.x;
+            const dy = y - q.y;
+            const d = Math.hypot(dx, dy) + 1;
+            const edge = 1 - Math.abs(d - q.r) / WAVE.band;
+            if (edge <= 0) continue;
+            px += (dx / d) * edge * 24 * q.power;
+            py += (dy / d) * edge * 24 * q.power;
+            lift = Math.max(lift, edge * q.power);
+          }
+          if (sum < 0.05) {
+            const size = 0.75 + lift * 3;
+            if (lift > 0.08) paths[Math.round(((x + y * 0.4) / (o.w + o.h * 0.4)) * (SHADES - 1)) % SHADES].rect(px - size / 2, py - size / 2, size, size);
+            else ctx.fillRect(px - size / 2, py - size / 2, size + more, size + more);
+            continue;
+          }
+          const size = Math.sqrt(Math.min(1, sum + lift * 0.3)) * CELL * 0.52;
           const path = paths[Math.round((cold / sum) * (SHADES - 1))];
-          path.moveTo(x + size, y);
-          path.arc(x, y, size, 0, Math.PI * 2);
+          path.moveTo(px + size, py);
+          path.arc(px, py, size, 0, Math.PI * 2);
         }
       }
       for (let k = 0; k + 1 < lit.length; k++) {
@@ -181,10 +267,93 @@ export function TwinStars() {
           paths[Math.round((a.blue + (b.blue - a.blue) * p) * (SHADES - 1))].rect(x - s.size / 2, y - s.size / 2, s.size, s.size);
         });
       }
+      // The swan, with the gold star of this window as its beak.
+      const beak = lit[stars.findIndex((s) => s.id === me.id)];
+      // On a wide screen it has turned with the sky, so it reaches past the glow. It is as large as fits.
+      const tilt = o.w > o.h ? 0.7 : 0;
+      const turned = CYGNUS.map(([east, north]) => [-east * Math.cos(tilt) - north * Math.sin(tilt), -north * Math.cos(tilt) + east * Math.sin(tilt)] as const);
+      const degree = Math.max(4, Math.min(...turned.map(([tx, ty]) => Math.min(tx < 0 ? (beak.x - 14) / -tx : Infinity, ty < 0 ? (beak.y - 84) / -ty : Infinity))));
+      const at = turned.map(([tx, ty]) => [beak.x + tx * degree, beak.y + ty * degree] as const);
+      LINES.forEach(([from, to], i) => {
+        const [ax, ay] = at[from];
+        const [bx, by] = at[to];
+        const steps = Math.floor(Math.hypot(bx - ax, by - ay) / 7);
+        const shown = reduce ? 1 : Math.max(0, Math.min(1, (now - born) * 0.9 - 0.4 - i * 0.22));
+        for (let k = 1; k < steps * shown; k++) {
+          const p = k / steps;
+          sky.rect(ax + (bx - ax) * p - 0.7, ay + (by - ay) * p - 0.7, 1.4, 1.4);
+        }
+      });
+      CYGNUS.forEach(([, , size], i) => {
+        if (!size) return;
+        const [sx, sy] = at[i];
+        const r = size * (1 + (reduce ? 0 : 0.25 * Math.sin(time * 2.1 + i * 1.7)));
+        sky.moveTo(sx + r, sy);
+        sky.arc(sx, sy, r, 0, Math.PI * 2);
+        // Four rays, so a star of the constellation never looks like dust.
+        sky.rect(sx - r * 2.6, sy - 0.5, r * 5.2, 1);
+        sky.rect(sx - 0.5, sy - r * 2.6, 1, r * 5.2);
+      });
+      for (const [i, m] of dust.entries()) {
+        const far = Number.isNaN(m.x) || m.x < -160 || m.y < -160 || m.x > o.w + 160 || m.y > o.h + 160;
+        let near = lit[0];
+        let close = Infinity;
+        if (!far) {
+          for (const s of lit) {
+            const dx = s.x - m.x;
+            const dy = s.y - m.y;
+            const d = Math.hypot(dx, dy) + 1;
+            const pull = (s.r * s.r * 260) / (d * d + 900);
+            m.vx += (dx / d) * pull * dt;
+            m.vy += (dy / d) * pull * dt;
+            if (d / s.r < close) {
+              close = d / s.r;
+              near = s;
+            }
+          }
+          for (const q of rings) {
+            const dx = m.x - q.x;
+            const dy = m.y - q.y;
+            const d = Math.hypot(dx, dy) + 1;
+            const edge = 1 - Math.abs(d - q.r) / WAVE.band;
+            if (edge <= 0) continue;
+            m.vx += (dx / d) * edge * 1900 * q.power * dt;
+            m.vy += (dy / d) * edge * 1900 * q.power * dt;
+          }
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+        }
+        if (far || close < 0.62) {
+          // Swallowed or lost: a new grain starts on an orbit around one of the stars.
+          const s = lit[i % lit.length];
+          const a = Math.random() * Math.PI * 2;
+          const d = s.r * (1.7 + Math.random() * 3.4);
+          const v = Math.sqrt((s.r * s.r * 260 * d) / (d * d + 900)) * (0.8 + Math.random() * 0.4);
+          Object.assign(m, { x: s.x + Math.cos(a) * d, y: s.y + Math.sin(a) * d, vx: -Math.sin(a) * v, vy: Math.cos(a) * v });
+          continue;
+        }
+        const path = paths[near.blue ? SHADES - 1 : 0];
+        // Fast grains leave a streak along their way.
+        const run = reduce ? 0 : 0.028;
+        const size = 1 + (i % 3) * 0.45;
+        const nx = -m.vy;
+        const ny = m.vx;
+        const k = size / 2 / (Math.hypot(nx, ny) || 1);
+        path.moveTo(m.x + nx * k, m.y + ny * k);
+        path.lineTo(m.x - nx * k, m.y - ny * k);
+        path.lineTo(m.x - m.vx * run - nx * k, m.y - m.vy * run - ny * k);
+        path.lineTo(m.x - m.vx * run + nx * k, m.y - m.vy * run + ny * k);
+        // Left open on purpose: fill closes it, and closePath gets very slow on a path with thousands of parts.
+      }
+      ctx.globalAlpha = 1;
       paths.forEach((path, i) => {
         ctx.fillStyle = inks[i];
         ctx.fill(path);
       });
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.85;
+      ctx.fill(sky);
+      ctx.globalAlpha = 1;
     });
 
     return () => {
@@ -193,7 +362,8 @@ export function TwinStars() {
       channel?.close();
       window.clearInterval(beat);
       c.removeEventListener("pointermove", move);
-      c.removeEventListener("pointerdown", move);
+      c.removeEventListener("pointerdown", down);
+      c.removeEventListener("click", tap);
       window.removeEventListener("pagehide", bye);
     };
   }, [reduce]);
@@ -211,7 +381,7 @@ export function TwinStars() {
       <canvas
         ref={canvas}
         role="img"
-        aria-label="A gold star and a blue star joined by a stream of light"
+        aria-label="A gold star and a blue star joined by a stream of light, circled by dust, with the constellation Cygnus behind them"
         className="absolute inset-0 size-full touch-pan-y"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/80 to-transparent px-5 pb-8 pt-20 md:px-10 md:pb-12">
@@ -221,7 +391,7 @@ export function TwinStars() {
         <p role="status" className="mt-4 max-w-[46ch] leading-relaxed text-fg/85">
           {linked
             ? `${windows} windows are connected. Drag one across your screen and the light follows.`
-            : "Move the blue star around, or give it a window of its own."}
+            : "Lead the blue star through the dust, and tap to send a shock wave."}
         </p>
         <button
           type="button"

@@ -13,27 +13,27 @@ import { rockGeometry } from "./Landmarks";
 
 export type Outpost = "canal" | "village";
 
-const tint = (g: THREE.BufferGeometry, hex: string) => {
+export const tint = (g: THREE.BufferGeometry, hex: string) => {
   const c = new THREE.Color(hex);
   const flat = g.index ? g.toNonIndexed() : g;
   const n = flat.attributes.position.count;
   flat.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => [c.r, c.g, c.b][i % 3]), 3));
   return flat;
 };
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: string) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex);
+export const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: string) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex);
 /** A pitched roof along z. */
-const roof = (w: number, h: number, d: number, x: number, y: number, z: number, hex: string) => {
+export const roof = (w: number, h: number, d: number, x: number, y: number, z: number, hex: string) => {
   const s = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, h)]);
   return tint(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(x, y, z - d / 2), hex);
 };
-const cone = (r: number, h: number, x: number, y: number, z: number, hex: string, sides = 7) => tint(new THREE.ConeGeometry(r, h, sides).translate(x, y + h / 2, z), hex);
+export const cone = (r: number, h: number, x: number, y: number, z: number, hex: string, sides = 7) => tint(new THREE.ConeGeometry(r, h, sides).translate(x, y + h / 2, z), hex);
 
-const base = (seed: number) => tint(rockGeometry(1, 1.1, seed, 10, 3), "#464b60");
+export const base = (seed: number) => tint(rockGeometry(1, 1.1, seed, 10, 3), "#464b60");
 
 const FRONTS = ["#d98b5f", "#ecd9b4", "#c96f5a", "#e8c27a", "#b9c4c9", "#d98b5f"];
 
 /** Two rows of tall houses on either side of a canal, with a bridge across it. */
-function canalTown() {
+export function canalTown() {
   const solid = [base(21), tint(new THREE.CylinderGeometry(1.02, 0.98, 0.1, 10).translate(0, 0.02, 0), "#8f8577"), box(0.42, 0.02, 1.86, 0, 0.065, 0, "#3f8fa0")];
   const lit: THREE.BufferGeometry[] = [];
   for (const side of [-1, 1]) {
@@ -58,7 +58,7 @@ const SEASONS = [
 ];
 
 /** One quarter of the island for each season, with a cottage and trees in its colours. */
-function village() {
+export function village() {
   const solid = [base(22)];
   const lit: THREE.BufferGeometry[] = [];
   SEASONS.forEach(({ ground, tree }, q) => {
@@ -76,7 +76,7 @@ function village() {
 }
 
 /** Shapes can only be merged when they carry the same data. */
-function bare(g: THREE.BufferGeometry) {
+export function bare(g: THREE.BufferGeometry) {
   g.deleteAttribute("uv");
   return g;
 }

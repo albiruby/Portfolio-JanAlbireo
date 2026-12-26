@@ -19,8 +19,8 @@ export default function WorldsPage() {
   const worlds = byDiscipline("3d");
   return (
     <main data-theme="viewport" className="min-h-dvh pb-28">
-      {/* The reactor from the home page stands right of the title, or above it on an upright screen. */}
-      <header id="top" className="relative">
+      {/* The reactor from the home page and its islands. Drag turns them, a tap sends out a wave. */}
+      <header id="top" className="relative touch-pan-y select-none">
         <CraftHero id="3d" />
         <div className="relative mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-end px-5 pb-12 pt-24 md:px-10 md:pb-16 portrait:pt-[58dvh]">
           <h1 className="font-display text-[clamp(2.8rem,7.4vw,6.6rem)] leading-[0.95]">

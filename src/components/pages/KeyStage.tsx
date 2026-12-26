@@ -16,6 +16,13 @@ const LIFE = 1100;
 const MOST_SHAPES = 28;
 const MOST_NOTES = 96;
 
+/** A short tune that the stage plays without sound until someone touches it. Null is a rest. */
+const DEMO = [..."QETUT_ADGA_ZXZC_WRYIY_SFHF_VBN_"].map((k) => (k === "_" ? null : KEYS.indexOf(k)));
+const DEMO_BEAT = 340;
+
+/** Shapes that stand on the stage from the start when motion is reduced. They have no time of birth. */
+const STILL = [..."WYSFN"].map((k, i) => ({ key: KEYS.indexOf(k), born: Infinity, seed: 0.15 + i * 0.17 }));
+
 type Mark = { key: number; born: number; seed: number };
 type Pen = { c: CanvasRenderingContext2D; w: number; h: number; s: number; p: number; out: number; x: number; y: number; seed: number; letter: string; font: string };
 
@@ -168,7 +175,7 @@ export function KeyStage() {
       c.fillRect(0, 0, w, h);
       marks.current = marks.current.filter((m) => now - m.born < LIFE);
       for (const m of marks.current) {
-        const t = (now - m.born) / LIFE;
+        const t = Math.max(0, now - m.born) / LIFE;
         const [x, y] = spot(m.key);
         c.save();
         c.fillStyle = c.strokeStyle = inks[m.key % inks.length];
@@ -182,7 +189,7 @@ export function KeyStage() {
         });
         c.restore();
       }
-      if (marks.current.length) frame.current = requestAnimationFrame(draw);
+      if (marks.current.some((m) => m.born < Infinity)) frame.current = requestAnimationFrame(draw);
     };
     paint.current = () => {
       if (!frame.current) frame.current = requestAnimationFrame(draw);
@@ -205,9 +212,40 @@ export function KeyStage() {
     [],
   );
 
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    const el = canvas.current;
+    if (touched || !el) return;
+    if (reduce) {
+      marks.current = STILL;
+      paint.current();
+      return;
+    }
+    const add = (key: number) => {
+      marks.current = [...marks.current, { key, born: performance.now(), seed: Math.random() }].slice(-MOST_SHAPES);
+      paint.current();
+      setLit(key);
+    };
+    let i = 0;
+    let timer = 0;
+    const io = new IntersectionObserver(([e]) => {
+      window.clearInterval(timer);
+      if (!e.isIntersecting) return;
+      timer = window.setInterval(() => {
+        const key = DEMO[i++ % DEMO.length];
+        if (key !== null && !document.hidden) add(key);
+      }, DEMO_BEAT);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [touched, reduce]);
+
   const show = (key: number) => {
     playKey(key);
-    marks.current = [...marks.current, { key, born: performance.now(), seed: Math.random() }].slice(-MOST_SHAPES);
+    marks.current = [...marks.current.filter((m) => m.born < Infinity), { key, born: performance.now(), seed: Math.random() }].slice(-MOST_SHAPES);
     paint.current();
     setLit(key);
   };
@@ -218,6 +256,7 @@ export function KeyStage() {
   };
   const press = (key: number) => {
     if (replaying) stop();
+    setTouched(true);
     notes.current = [...notes.current, { key, at: performance.now() }].slice(-MOST_NOTES);
     setCount(notes.current.length);
     show(key);

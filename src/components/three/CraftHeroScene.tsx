@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { flight, setPhase } from "@/lib/flight";
 import { beat, LandmarkModel, park, PARK, SITES, type Landmark } from "./Landmarks";
+import { makeArchipelago } from "./archipelago";
 import { drawGlyphs, fineness, GLYPH_SHEET, lookShader, lookUniforms, STYLE, wireMaterials } from "./looks";
 import { FOV } from "./WatchDrawing";
 
@@ -18,9 +19,11 @@ const SITE_SECONDS = 4.5;
 
 const uniforms = (m: THREE.ShaderMaterial) => m.uniforms;
 
-type Props = { id: Landmark; progress: RefObject<number>; reduce: boolean };
+/** What a finger or a mouse does on the 3D page. Plain values, read once per frame. */
+export type Play = { speed: number; spin: number; pulse: boolean; hot: number; links: (HTMLElement | null)[] };
+type Props = { id: Landmark; progress: RefObject<number>; reduce: boolean; playRef: RefObject<Play> };
 
-function Stage({ id, progress, reduce }: Props) {
+function Stage({ id, progress, reduce, playRef }: Props) {
   const { gl, scene, camera } = useThree();
   const three = useThree((s) => s.get);
   const root = useRef<THREE.Group>(null);
@@ -44,18 +47,41 @@ function Stage({ id, progress, reduce }: Props) {
       vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
       // There is no world around the landmark here, only the page.
       fragmentShader: `${lookShader}
+        uniform sampler2D tFar;
+        uniform float uFar;
+        uniform vec4 uPulse;
         vec3 scene(vec2 px) { return vec3(0.0); }
-        void main() { gl_FragColor = vec4(page(gl_FragCoord.xy), 1.0); }`,
+        void main() {
+          vec2 frag = gl_FragCoord.xy;
+          vec3 c = page(frag);
+          if (uFar > 0.0) {
+            vec2 css = vec2(frag.x, uRes.y - frag.y) / uDpr;
+            vec4 m = texture2D(tModel, frag / uRes);
+            // The landmark stays in front of the islands. Its wireframe can be looked through.
+            float wire = step(frag.x, uSplit);
+            float front = max(m.a * (1.0 - wire), texture2D(tWire, frag / uRes).g * wire);
+            // The wave runs over the floor grid and lights it up.
+            float d = length((css - uPulse.xy) * vec2(1.0, 1.0 / 0.72));
+            float ring = 1.0 - smoothstep(0.0, 1.6, abs(d - uPulse.z));
+            float wake = smoothstep(uPulse.z - 210.0, uPulse.z, d) * step(d, uPulse.z);
+            vec3 hot = vec3(0.914, 0.529, 0.227);
+            c += hot * uPulse.w * (1.0 - front) * (ring * 0.6 + wake * (0.4 * sheet(css, 40.0) + 0.035));
+            vec4 e = texture2D(tFar, frag / uRes);
+            c = mix(c, develop(e.rgb / max(e.a, 1e-4)), e.a * (1.0 - front));
+          }
+          gl_FragColor = vec4(c, 1.0);
+        }`,
       depthTest: false,
       depthWrite: false,
-      uniforms: lookUniforms(),
+      uniforms: { ...lookUniforms(), tFar: { value: null as THREE.Texture | null }, uFar: { value: 0 }, uPulse: { value: new THREE.Vector4() } },
     });
     const post = new THREE.Scene();
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
     quad.frustumCulled = false;
     post.add(quad);
-    return { model, wire, sheet, glyphs, mat, post, quad, ink: wireMaterials(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
-  }, []);
+    const far = id === "3d" ? { target: new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }), isles: makeArchipelago() } : null;
+    return { far, model, wire, sheet, glyphs, mat, post, quad, ink: wireMaterials(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  }, [id]);
 
   useEffect(() => {
     let alive = true;
@@ -70,6 +96,8 @@ function Stage({ id, progress, reduce }: Props) {
     document.fonts?.ready.then(paint);
     return () => {
       alive = false;
+      kit.far?.target.dispose();
+      kit.far?.isles.dispose();
       kit.model.dispose();
       kit.wire.dispose();
       kit.glyphs.dispose();
@@ -129,7 +157,10 @@ function Stage({ id, progress, reduce }: Props) {
     if (home) lean.current.x = lean.current.y = 0;
     const away = reduce || home ? 0 : progress.current;
     const { turn } = PARK[id];
-    g.rotation.set(turn.x + lean.current.y - away * 0.3, turn.y + lean.current.x + away * 1.2, turn.z);
+    const hand = playRef.current;
+    hand.spin += hand.speed * step;
+    hand.speed *= Math.exp(-step * 1.6);
+    g.rotation.set(turn.x + lean.current.y - away * 0.3, turn.y + lean.current.x + away * 1.2 + (home ? 0 : hand.spin), turn.z);
     park(g.position, id, size.width, size.height);
     site.current = home ? 0 : Math.floor(age.current / SITE_SECONDS) % SITES.length;
 
@@ -148,6 +179,19 @@ function Stage({ id, progress, reduce }: Props) {
       const start = p.x - p.size * 0.62;
       split.current = age.current < 0.05 && !reduce ? start : lerp(split.current, want, reduce ? 1 : k * 1.4);
       u.uSplit.value = split.current * dpr;
+    }
+    u.uFar.value = kit.far && !home ? 1 : 0;
+    if (kit.far && !home) {
+      const { isles, target } = kit.far;
+      if (hand.pulse) isles.fire();
+      hand.pulse = false;
+      if (target.width !== w || target.height !== h) target.setSize(w, h);
+      isles.update({ time: reduce ? 0 : t, dt: step, w: size.width, h: size.height, dpr, heart: p, age: age.current, away, lean: lean.current, spin: hand.spin, still: reduce, hot: hand.hot, links: hand.links });
+      u.tFar.value = target.texture;
+      u.uPulse.value.copy(isles.pulse);
+      gl.setClearColor("#000000", 0);
+      gl.setRenderTarget(target);
+      gl.render(isles.scene, camera);
     }
     if (id === "game") {
       // Colour returns around the pointer. Without one a light wanders over the island.

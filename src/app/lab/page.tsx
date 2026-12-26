@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Scramble } from "@/components/Scramble";
 import { AsciiPaint } from "@/components/pages/AsciiPaint";
 import { AsciiPlay } from "@/components/pages/AsciiPlay";
 import { DitherLab } from "@/components/pages/DitherLab";
 import { KeyStage } from "@/components/pages/KeyStage";
+import { LabTitle } from "@/components/pages/LabTitle";
 import { LoopMaker } from "@/components/pages/LoopMaker";
 import { SandBox } from "@/components/pages/SandBox";
 
@@ -16,12 +16,11 @@ export const metadata: Metadata = {
 export default function LabPage() {
   return (
     <main data-theme="signal" className="min-h-dvh pb-28">
-      <header id="top" className="mx-auto max-w-[1400px] px-5 pt-28 md:px-10 md:pt-32">
-        <h1 className="font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.95]">
-          <Scramble trigger="view" text="Lab" />
-        </h1>
-        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">
-          The sand and the keys are for play. The tools after them print and paint in the dots, bars and letters of this site. The last one builds a beat you can send as a link.
+      <header id="top" className="relative flex min-h-[78dvh] flex-col justify-end pt-20 md:min-h-[88dvh]">
+        <h1 className="sr-only">Lab</h1>
+        <LabTitle />
+        <p className="pointer-events-none relative mx-auto w-full max-w-[1400px] px-5 text-lg leading-relaxed text-muted md:px-10">
+          <span className="block max-w-[46ch]">Six toys and tools for sand, sound, print and letters. The title tries each one. Push it around.</span>
         </p>
       </header>
       <section aria-labelledby="sand" className="mx-auto mt-14 max-w-[1400px] px-5 md:px-10">
