@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { cellHash } from "@/lib/ascii";
 
-type Inks = { fg: string; gold: string; blue: string };
-type Figure = (c: CanvasRenderingContext2D, ink: Inks, wide: number, font: string) => void;
+export type Inks = { fg: string; gold: string; blue: string };
+export type Figure = (c: CanvasRenderingContext2D, ink: Inks, wide: number, font: string) => void;
 
 /* Figures are drawn in a box about 40 by 30 units, centred on 0,0. Opacity becomes dot size. */
 
@@ -90,6 +90,20 @@ const gamepad: Figure = (c, { fg, gold, blue }) => {
   disc(c, blue, 1, 9, 1, 1.4);
 };
 
+/** A greeting that ends in the gold star. */
+const hello: Figure = (c, { fg, gold }, wide, font) => {
+  c.font = `800 10px ${font}`;
+  const text = c.measureText("Hello").width;
+  const full = text + 5;
+  const k = Math.min(wide / full, 2.2);
+  c.scale(k, k);
+  c.globalAlpha = 1;
+  c.fillStyle = fg;
+  c.textBaseline = "middle";
+  c.fillText("Hello", -full / 2, 0);
+  disc(c, gold, 1, full / 2 - 1.6, 2.2, 1.6);
+};
+
 /** The name with its gold and blue stars, as wide as the stage allows. */
 const name: Figure = (c, { fg, gold, blue }, wide, font) => {
   c.font = `800 10px ${font}`;
@@ -105,7 +119,7 @@ const name: Figure = (c, { fg, gold, blue }, wide, font) => {
   c.fillText("Albireo", -full / 2 + 11, 0);
 };
 
-const FIGURES: Figure[] = [website, watch, cube, gamepad, name];
+export const FIGURES: Figure[] = [hello, website, watch, cube, gamepad, name];
 /** Seconds for the dots to turn from one figure into the next. */
 const TURN = 0.4;
 const SAMPLES = 4;

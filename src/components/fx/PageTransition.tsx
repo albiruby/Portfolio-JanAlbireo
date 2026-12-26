@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "@/lib/motion";
 import { CRAFT, getProject } from "@/data/projects";
+import { flight } from "@/lib/flight";
 
 const CELL = 34;
 const IN = 420;
@@ -13,7 +14,7 @@ const INK: Record<string, string> = {
   night: "#e9b44c",
   darkroom: "#efece6",
   terminal: "#ffcf73",
-  blueprint: "#8fb2ff",
+  blueprint: "#2b2e37",
   viewport: "#e9873a",
   arcade: "#f2f0e6",
   riso: "#2f55b5",
@@ -103,7 +104,8 @@ export function PageTransition() {
       raf = requestAnimationFrame(frame);
     };
     const leave = (path: string, x: number, y: number) => {
-      if (path === location.pathname || phase === "in") return;
+      // A flight changes the page by itself.
+      if (path === location.pathname || phase === "in" || flight.phase !== "idle") return;
       target = path;
       landed = false;
       c.width = window.innerWidth;

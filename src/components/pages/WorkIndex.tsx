@@ -58,7 +58,7 @@ export function WorkIndex({ page }: { page: number }) {
 
       {page === 1 && <Ribbon />}
 
-      <div className="mx-auto mt-16 max-w-[1400px] space-y-10 px-5 md:mt-20 md:px-10">
+      <div className="mx-auto mt-16 max-w-[1400px] space-y-10 overflow-x-clip px-5 md:mt-20 md:px-10">
         {strips.map((strip, si) => (
           <section key={si} aria-label={`Strip ${si + 1}`} className="film film-in rounded-sm">
             <p aria-hidden className="mb-3 flex justify-between font-mono text-xs text-[#efece6]/45">

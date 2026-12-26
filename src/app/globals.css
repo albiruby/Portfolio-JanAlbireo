@@ -368,22 +368,62 @@ main[data-theme="terminal"] {
   text-shadow: 0 0 6px rgb(255 190 80 / 0.35);
 }
 
-/* Blueprint (/watch-faces): cyanotype paper with a drafting grid. */
+/* Blueprint (/watch-faces): a dark drawing sheet with a faint drafting grid. Same values as SHEET in lib/flight.ts. */
 html:has(main[data-theme="blueprint"]:not([style*="display: none"])) {
-  --bg: #0b2350;
-  --bg-raised: #0f2c63;
-  --fg: #e8eef9;
-  --muted: #a3b6dc;
-  --line: rgb(232 238 249 / 0.22);
-  --blue: #8fb2ff;
+  --bg: #0a0b0f;
+  --bg-raised: #14161c;
+  --fg: #e9e8e4;
+  --muted: #9da0a9;
+  --line: rgb(233 232 228 / 0.18);
 }
 .blueprint-grid {
   background-image:
-    linear-gradient(rgb(232 238 249 / 0.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(232 238 249 / 0.13) 1px, transparent 1px),
-    linear-gradient(rgb(232 238 249 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(232 238 249 / 0.05) 1px, transparent 1px);
+    linear-gradient(rgb(233 232 228 / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(233 232 228 / 0.055) 1px, transparent 1px),
+    linear-gradient(rgb(233 232 228 / 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(233 232 228 / 0.022) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* Everything on the home page makes room for the islands while the camera flies in or out. */
+main[data-theme="night"] > :not(.world),
+footer {
+  transition: opacity 0.7s var(--ease-out);
+}
+html[data-flight] main[data-theme="night"] > :not(.world),
+html[data-flight] footer,
+html:has([data-intro]) main[data-theme="night"] > :not(.world),
+html:has([data-intro]) body > header {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.35s;
+}
+html[data-flight] main[data-theme="night"] > :not(.world) * {
+  pointer-events: none;
+}
+
+body > header {
+  transition: opacity 0.7s var(--ease-out);
+}
+/* The browser paints the first screen while it is still hidden, so it can appear without a pause. */
+html:has([data-opening]) #top,
+html:has([data-opening]) body > header {
+  will-change: opacity;
+}
+/* The scrollbar always has its space. It also counts in vw, so text sized with it would move the page if this changed. */
+html {
+  scrollbar-gutter: stable;
+}
+/* The opening keeps the page still. */
+html:has([data-opening]) {
+  overflow: hidden;
+}
+
+/* The notes of the next island arrive when the camera does. */
+@media (prefers-reduced-motion: no-preference) {
+  .stop-in {
+    animation: lands 0.5s var(--ease-out) backwards;
+  }
 }
 
 /* Viewport (/3d-worlds): a Blender-style editor with a grid floor. */
@@ -447,7 +487,7 @@ html:has(main[data-theme="signal"]:not([style*="display: none"])) {
   --blue: #7fd0ff;
 }
 
-/* Watch faces are drawn on black and screen-blended onto the blueprint. */
+/* Watch faces are drawn on black and screen-blended onto the sheet. */
 main[data-theme="blueprint"] {
   --print-paper: #000000;
 }

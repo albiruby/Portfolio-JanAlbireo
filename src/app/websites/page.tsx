@@ -4,6 +4,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { DISCIPLINES, byDiscipline, projectPath, type Project } from "@/data/projects";
 import { Scramble } from "@/components/Scramble";
 import { AsciiMorph } from "@/components/fx/AsciiMorph";
+import { CraftHero } from "@/components/pages/CraftHero";
 import { PrintImage } from "@/components/fx/PrintImage";
 
 export const metadata: Metadata = {
@@ -20,15 +21,20 @@ export default function WebsitesPage() {
   const sites = byDiscipline("web");
   return (
     <main data-theme="terminal" className="min-h-dvh pb-28">
-      <header id="top" className="mx-auto max-w-[1200px] px-5 pt-28 md:px-10 md:pt-32">
-        <p className="text-xs text-muted">albireo@studio:~/websites</p>
-        <h1 className="mt-4 font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.95]">
-          <Scramble trigger="view" text="Websites" />
-        </h1>
-        <p className="mt-6 max-w-[58ch] text-sm leading-relaxed text-muted md:text-base">{craft.blurb}</p>
-        <AsciiMorph word="Websites" className="mt-10 h-[260px] md:h-[440px]" />
+      {/* The computer from the home page stands right of the title, or above it on an upright screen. */}
+      <header id="top" className="relative">
+        <CraftHero id="web" />
+        <div className="relative mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-end px-5 pb-12 pt-24 md:px-10 md:pb-16 portrait:pt-[56dvh]">
+          <p className="text-xs text-muted">albireo@studio:~/websites</p>
+          <h1 className="mt-4 font-display text-[clamp(2.8rem,7.4vw,6.6rem)] leading-[0.95]">
+            <Scramble trigger="view" text="Websites" />
+          </h1>
+          <p className="mt-6 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted md:text-base landscape:max-w-[min(46ch,48vw)]">{craft.blurb}</p>
+        </div>
+      </header>
 
-        <div className="mt-12 overflow-x-auto rounded-lg border border-line bg-raised/60 p-5 text-xs md:p-7 md:text-sm">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-10">
+        <div className="overflow-x-auto rounded-lg border border-line bg-raised/60 p-5 text-xs md:p-7 md:text-sm">
           <p>
             <span className="text-muted">$</span> ls -l ./websites
           </p>
@@ -62,7 +68,7 @@ export default function WebsitesPage() {
             <span className="text-muted">$</span>
           </p>
         </div>
-      </header>
+      </div>
 
       <ol className="mx-auto mt-24 max-w-[1200px] space-y-28 px-5 md:px-10">
         {sites.map((s, i) => (
@@ -118,6 +124,10 @@ export default function WebsitesPage() {
           </li>
         ))}
       </ol>
+
+      <div className="mx-auto mt-28 max-w-[1200px] px-5 md:px-10">
+        <AsciiMorph word="Websites" className="h-[260px] md:h-[440px]" />
+      </div>
     </main>
   );
 }

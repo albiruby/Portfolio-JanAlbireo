@@ -70,7 +70,7 @@ function Cover({ theme, trail, src, alt }: { theme: Theme; trail: PrintMode; src
   if (theme === "blueprint")
     return (
       <div className="border border-line p-4 md:p-8">
-        <div className="relative aspect-[3/2]">{img({ fit: "contain", hue: 0.6, className: "mix-blend-screen" })}</div>
+        <div className="relative aspect-[3/2]">{img({ fit: "contain", hue: 0.11, className: "mix-blend-screen" })}</div>
       </div>
     );
   return <div className="relative aspect-[3/2] overflow-hidden rounded-md border border-line">{img()}</div>;

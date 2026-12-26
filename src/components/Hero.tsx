@@ -1,17 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, FastForward, GithubLogo, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import { Chars } from "./Chars";
-import { gsap, ScrollTrigger, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/motion";
 import { startSound, stopSound } from "@/lib/sound";
-import { COUNTS, DISCIPLINES, PROFILE, type Discipline } from "@/data/projects";
-import { SceneGuard, StageStill } from "./three/SceneGuard";
+import { drawWorldAs, startHold } from "@/lib/world";
+import { PROFILE } from "@/data/projects";
 import { useInView, useWebGL } from "./three/useInView";
 import type { RenderMode } from "./three/HeroScene";
-
-const HeroScene = dynamic(() => import("./three/HeroScene"), { ssr: false });
 
 const MODES: { id: RenderMode; label: string }[] = [
   { id: 0, label: "Color" },
@@ -20,85 +17,19 @@ const MODES: { id: RenderMode; label: string }[] = [
   { id: 3, label: "Shapes" },
 ];
 
+/** The opening words over the archipelago (World.tsx), and the switches that change how it is drawn. */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
-  const progress = useRef(0);
-  const appear = useRef(0);
-  const modeRef = useRef<RenderMode>(1);
-  const hold = useRef(false);
-  const heldFor = useRef({ since: 0, last: 0 });
   const [sound, setSound] = useState(false);
   const [mode, setMode] = useState<RenderMode>(1);
-  const [hovered, setHovered] = useState<Discipline | null>(null);
-  const tip = useRef<HTMLDivElement>(null);
-  const jump = useRef<HTMLAnchorElement>(null);
   const reduce = useReducedMotion();
   const inView = useInView(section, "0px");
   const gl = useWebGL();
 
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    const state = { appear: 0 };
-    const start = () =>
-      gsap.to(state, {
-        appear: 1,
-        duration: reduce ? 0 : 2.2,
-        ease: "power3.out",
-        onUpdate: () => {
-          appear.current = state.appear;
-        },
-      });
-    if (document.documentElement.dataset.ready) start();
-    else window.addEventListener("albireo:ready", start, { once: true });
-
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
-      onUpdate: (self) => {
-        progress.current = reduce ? 0 : self.progress;
-      },
-    });
-    return () => {
-      window.removeEventListener("albireo:ready", start);
-      st.kill();
-    };
-  }, [reduce]);
-
   const pickMode = (m: RenderMode) => {
-    modeRef.current = m;
+    drawWorldAs(m);
     setMode(m);
   };
-  const onHover = useCallback((id: Discipline | null) => setHovered(id), []);
-  // The hidden anchor goes through the smooth-scroll handler like any in-page link.
-  // Letting go after a long hold is not a click on an island.
-  const onPick = useCallback(() => {
-    if (heldFor.current.last < 300) jump.current?.click();
-  }, []);
-  const press = () => {
-    hold.current = true;
-    heldFor.current.since = performance.now();
-  };
-
-  useEffect(() => {
-    const release = () => {
-      if (!hold.current) return;
-      hold.current = false;
-      heldFor.current.last = performance.now() - heldFor.current.since;
-    };
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    window.addEventListener("keyup", release);
-    window.addEventListener("blur", release);
-    return () => {
-      window.removeEventListener("pointerup", release);
-      window.removeEventListener("pointercancel", release);
-      window.removeEventListener("keyup", release);
-      window.removeEventListener("blur", release);
-    };
-  }, []);
 
   // The soundtrack belongs to the hero: it stops when the hero scrolls away.
   useEffect(() => {
@@ -107,61 +38,13 @@ export function Hero() {
     return stopSound;
   }, [sound, inView]);
 
-  const label = hovered ? DISCIPLINES.find((d) => d.id === hovered)?.label : null;
-
   return (
-    <section
-      ref={section}
-      id="top"
-      className="relative min-h-[100dvh] overflow-hidden"
-      onPointerMove={(e) => {
-        if (tip.current) tip.current.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 14}px, 0)`;
-      }}
-    >
-      <div
-        className="absolute inset-0"
-        onPointerDown={(e) => {
-          if (e.pointerType === "mouse" && !e.button) press();
-        }}
-      >
-        {gl ? (
-          <SceneGuard>
-            <HeroScene
-              progress={progress}
-              appear={appear}
-              active={inView}
-              mode={modeRef}
-              hold={hold}
-              reduce={reduce}
-              onHover={onHover}
-              onPick={onPick}
-            />
-          </SceneGuard>
-        ) : gl === false ? (
-          <StageStill names={["hero"]} show="hero" alt="" />
-        ) : (
-          <div className="h-full w-full bg-[radial-gradient(60%_50%_at_70%_30%,rgb(233_180_76/0.25),transparent),radial-gradient(120%_60%_at_60%_110%,rgb(91_140_255/0.35),transparent)]" />
-        )}
-      </div>
+    <section ref={section} id="top" data-world="hero" className="pointer-events-none relative min-h-[100dvh]">
       {/* Keeps the headline readable where the horizon haze passes behind it. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-bg/70 via-bg/20 to-transparent" />
-
-      {/* Island label that follows the pointer. */}
-      <div
-        ref={tip}
-        aria-hidden
-        className={`pointer-events-none fixed left-0 top-0 z-40 rounded-full bg-fg px-3 py-1.5 font-mono text-xs text-bg transition-opacity duration-200 ${
-          label ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        {label && hovered ? `${label}, ${COUNTS[hovered]} ${COUNTS[hovered] === 1 ? "project" : "projects"}` : ""}
-      </div>
-      <a ref={jump} href="#work" tabIndex={-1} aria-hidden className="sr-only">
-        Work
-      </a>
+      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-bg/70 via-bg/20 to-transparent" />
 
       {/* The copy layer lets the pointer through to the islands; only its controls catch it. */}
-      <div className="pointer-events-none relative mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-between px-5 pb-14 pt-24 md:px-10 md:pb-20">
+      <div className="relative mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col justify-between px-5 pb-14 pt-24 md:px-10 md:pb-20">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Where the gold sun really is: Albireo's sky coordinates (J2000). */}
           <p className="font-mono text-xs leading-5 text-muted">
@@ -174,9 +57,9 @@ export function Hero() {
               {!reduce && (
                 <button
                   type="button"
-                  onPointerDown={press}
+                  onPointerDown={startHold}
                   onKeyDown={(e) => {
-                    if ((e.key === " " || e.key === "Enter") && !e.repeat) press();
+                    if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold();
                   }}
                   onContextMenu={(e) => e.preventDefault()}
                   className="inline-flex touch-none select-none items-center gap-2 rounded-full border border-line bg-bg/40 px-3 py-2 backdrop-blur-sm transition-colors active:border-gold active:text-gold"

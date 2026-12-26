@@ -175,8 +175,8 @@ const G = {
 
 /* ---------- The drawing style: paper-coloured solids with ink edges ---------- */
 
-const PAPER = "#0d2858";
-const INK = "#e8eef9";
+const PAPER = "#101218";
+const INK = "#e9e8e4";
 const GOLD = "#e9b44c";
 type Pen = { color: string; opacity: number };
 const PenContext = createContext<Pen>({ color: INK, opacity: 0.7 });

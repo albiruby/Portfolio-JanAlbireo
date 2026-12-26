@@ -4,6 +4,7 @@ import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { byDiscipline, getProject, projectPath } from "@/data/projects";
 import { shotsOf } from "@/data/shots";
 import { DitherEdge } from "@/components/fx/DitherEdge";
+import { CraftHero } from "@/components/pages/CraftHero";
 import { PrintImage } from "@/components/fx/PrintImage";
 
 export const metadata: Metadata = {
@@ -25,17 +26,19 @@ export default function GamesPage() {
 
   return (
     <main data-theme="arcade" className="min-h-dvh pb-28">
-      <DitherEdge />
-      <header id="top" className="mx-auto max-w-[1200px] px-5 text-center md:px-10">
-        <p className="font-mono text-xs text-muted">Player 1</p>
-        <h1 className="mt-6 font-display text-[clamp(4.5rem,18vw,14rem)] leading-[0.85]">LUMA</h1>
-        <p className="mt-4 font-display text-[clamp(1.2rem,3vw,2rem)] text-gold">Floating Worlds</p>
-        <Link
-          href={projectPath(luma.slug)}
-          className="blink mt-12 inline-block border-2 border-fg px-6 py-3 font-mono text-sm tracking-[0.2em] transition-colors hover:bg-fg hover:text-bg"
-        >
-          PRESS START
-        </Link>
+      {/* The island from the home page floats above the title, like a start screen. */}
+      <header id="top" className="relative">
+        <CraftHero id="game" />
+        <div className="relative mx-auto flex min-h-[100dvh] max-w-[1200px] flex-col items-center justify-end px-5 pb-10 pt-24 text-center md:px-10 md:pb-14 short:justify-center short:pb-4 short:pl-[48%] short:pt-16">
+          <h1 className="font-display text-[clamp(4.5rem,min(18vw,19dvh),12rem)] leading-[0.85]">LUMA</h1>
+          <p className="mt-3 font-display text-[clamp(1.2rem,3vw,2rem)] text-gold">Floating Worlds</p>
+          <Link
+            href={projectPath(luma.slug)}
+            className="blink mt-8 inline-block border-2 border-fg px-6 py-3 font-mono text-sm tracking-[0.2em] transition-colors hover:bg-fg hover:text-bg"
+          >
+            PRESS START
+          </Link>
+        </div>
       </header>
 
       <section aria-label="The game" className="mx-auto mt-24 grid max-w-[1200px] gap-10 px-5 md:px-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">

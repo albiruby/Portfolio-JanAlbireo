@@ -5,17 +5,17 @@ export type Shot = { src: string; w: number; h: number; kind: "wide" | "phone" |
 
 const SHOTS: Record<string, Shot[]> = {
   "samsaragroup": [
-    { src: "/work/shots/samsaragroup-1.webp", w: 1400, h: 942, kind: "wide", alt: "Brands page with the five venues" },
-    { src: "/work/shots/samsaragroup-2.webp", w: 1400, h: 942, kind: "wide", alt: "Svarga brand page" },
-    { src: "/work/shots/samsaragroup-3.webp", w: 1400, h: 942, kind: "wide", alt: "About page" },
+    { src: "/work/shots/samsaragroup-1.webp", w: 1400, h: 933, kind: "wide", alt: "Brands page with the five venues" },
+    { src: "/work/shots/samsaragroup-2.webp", w: 1400, h: 933, kind: "wide", alt: "Svarga brand page" },
+    { src: "/work/shots/samsaragroup-3.webp", w: 1400, h: 933, kind: "wide", alt: "About page" },
     { src: "/work/shots/samsaragroup-4.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
     { src: "/work/shots/samsaragroup-5.webp", w: 640, h: 1385, kind: "phone", alt: "Brands page on a phone" },
     { src: "/work/shots/samsaragroup-6.webp", w: 640, h: 1385, kind: "phone", alt: "Svarga on a phone" },
   ],
   "melodialam": [
-    { src: "/work/shots/melodialam-1.webp", w: 1400, h: 933, kind: "wide", alt: "Stories index" },
-    { src: "/work/shots/melodialam-2.webp", w: 1400, h: 933, kind: "wide", alt: "Melodi Samsara live sessions" },
-    { src: "/work/shots/melodialam-3.webp", w: 1400, h: 933, kind: "wide", alt: "Bicara Melodi interviews" },
+    { src: "/work/shots/melodialam-1.webp", w: 1400, h: 933, kind: "wide", alt: "Baca, the stories page" },
+    { src: "/work/shots/melodialam-2.webp", w: 1400, h: 933, kind: "wide", alt: "Melodi Samsara, the live sessions" },
+    { src: "/work/shots/melodialam-3.webp", w: 1400, h: 933, kind: "wide", alt: "Bicara Melodi, the interviews" },
     { src: "/work/shots/melodialam-4.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
     { src: "/work/shots/melodialam-5.webp", w: 640, h: 1385, kind: "phone", alt: "A story on a phone" },
     { src: "/work/shots/melodialam-6.webp", w: 640, h: 1385, kind: "phone", alt: "Live sessions on a phone" },
@@ -191,3 +191,19 @@ const SHOTS: Record<string, Shot[]> = {
 };
 
 export const shotsOf = (p: Project) => SHOTS[p.slug] ?? [];
+
+/** Pages of a live site at 4:3, shown in turn on the carousel of the home page. The first one is the front page. */
+export type Slide = { src: string; name: string };
+
+const slides = (slug: string, names: string[]): Slide[] => names.map((name, i) => ({ src: `/work/slides/${slug}-${i + 1}.webp`, name }));
+
+const SLIDES: Record<string, Slide[]> = {
+  samsaragroup: slides("samsaragroup", ["Home", "Brands", "Svarga", "Acasa", "Outpace"]),
+  melodialam: slides("melodialam", ["Home", "Live sessions", "Stories", "Interviews", "Discover"]),
+  "warna-kasih-abadi": [
+    { src: "/work/warna-kasih-abadi.webp", name: "Home" },
+    { src: "/work/shots/warna-kasih-abadi-1.webp", name: "Colour catalogue" },
+  ],
+};
+
+export const slidesOf = (p: Project): Slide[] => SLIDES[p.slug] ?? [{ src: p.cover, name: "" }];

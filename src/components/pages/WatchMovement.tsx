@@ -47,7 +47,7 @@ export function WatchMovement() {
           ref={stage}
           id="movement-stage"
           role="img"
-          aria-label="A mechanical watch movement drawn as a blueprint, with its wheels, escapement, balance and hands"
+          aria-label="A mechanical watch movement drawn in thin lines, with its wheels, escapement, balance and hands"
           className={`relative aspect-square border border-line select-none md:aspect-[5/4] ${gl === false ? "" : "cursor-grab active:cursor-grabbing"}`}
         >
           {gl && started && (

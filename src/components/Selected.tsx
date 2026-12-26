@@ -3,18 +3,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, Pause, Play } from "@phosphor-icons/react";
 import { FEATURED, DISCIPLINES, liveLabel, projectPath } from "@/data/projects";
+import { slidesOf } from "@/data/shots";
 import { Scramble } from "./Scramble";
 import { useReducedMotion } from "@/lib/motion";
 
 const STEP = 0.36; // radians between neighbours on the arc
 const N = FEATURED.length;
+const SLIDES = FEATURED.map(slidesOf);
+/** How long one page of a website stays up, and how long the dots take to swap it. */
+const HOLD = 3600;
+const SWAP = 700;
 const label = (id: string) => DISCIPLINES.find((d) => d.id === id)?.label ?? "";
 
 /**
  * Selected projects on a curved arc (arcmarumo-style).
  * Drag, trackpad swipe, arrow keys or the buttons move it; the centre card is the active one.
+ * A website in the centre shows its pages in turn, because one picture says little about a whole site.
  */
 export function Selected() {
   const stage = useRef<HTMLDivElement>(null);
@@ -23,10 +29,46 @@ export function Selected() {
   const target = useRef(1);
   const [active, setActive] = useState(1);
   const reduce = useReducedMotion();
+  /** Which page each card shows. */
+  const [shown, setShown] = useState<number[]>(() => SLIDES.map(() => 0));
+  /** What the visitor chose. Until then pages turn by themselves, unless reduced motion is on. */
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const turning = choice ?? !reduce;
+  const [near, setNear] = useState(false);
+  const swapAt = useRef(-SWAP);
 
   const go = useCallback((i: number) => {
     target.current = Math.max(0, Math.min(N - 1, i));
   }, []);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Turn the pages of the centre card while it is on screen. A picture that is still loading waits for the next turn.
+  useEffect(() => {
+    const count = SLIDES[active]?.length ?? 1;
+    if (!near || !turning || count < 2) return;
+    let swap = 0;
+    const turn = window.setInterval(() => {
+      const next = cards.current[active]?.querySelector<HTMLImageElement>("img[data-next]");
+      if (document.hidden || !next?.complete || !next.naturalWidth) return;
+      swapAt.current = performance.now();
+      // The dots close first, then the page changes behind them.
+      swap = window.setTimeout(
+        () => setShown((all) => all.map((k, i) => (i === active ? (k + 1) % count : k))),
+        reduce ? 0 : SWAP * 0.4,
+      );
+    }, HOLD);
+    return () => {
+      window.clearInterval(turn);
+      window.clearTimeout(swap);
+    };
+  }, [active, near, turning, reduce]);
 
   // Render loop: positions are written straight to the DOM, never through React state.
   useEffect(() => {
@@ -49,7 +91,9 @@ export function Selected() {
         el.style.opacity = vis ? String(Math.max(0, 1 - Math.max(0, Math.abs(o) - 2) / 1.2)) : "0";
         // Off-centre cards fall back into a gold halftone print; the active one is the photo.
         const ht = Math.min(Math.abs(o), 1);
-        el.style.setProperty("--ht", String(ht));
+        const swap = (performance.now() - swapAt.current) / SWAP;
+        const dots = !reduce && ht < 0.5 && swap < 1 ? Math.sin(Math.PI * swap) : 0;
+        el.style.setProperty("--ht", String(Math.max(ht, dots)));
         el.style.filter = `grayscale(${ht}) sepia(${ht * 0.9}) saturate(${1 + ht * 1.6}) brightness(${1 - Math.min(Math.abs(o), 1.5) * 0.3})`;
         el.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
         el.tabIndex = Math.round(o) === 0 ? 0 : -1;
@@ -155,14 +199,22 @@ export function Selected() {
               onClick={() => (i === active ? window.open(proj.live ?? proj.page ?? proj.repo ?? projectPath(proj.slug), "_blank", "noopener") : go(i))}
               className="scanlines absolute left-1/2 top-1/2 aspect-[4/3] w-[clamp(240px,40vw,600px)] overflow-hidden rounded-2xl bg-raised shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] will-change-transform"
             >
-              <Image
-                src={proj.cover}
-                alt=""
-                fill
-                sizes="(max-width: 768px) 80vw, 40vw"
-                className="pointer-events-none object-cover"
-                draggable={false}
-              />
+              {SLIDES[i].map((s, k) => {
+                const up = k === shown[i];
+                const next = i === active && k === (shown[i] + 1) % SLIDES[i].length;
+                return up || next ? (
+                  <Image
+                    key={s.src}
+                    src={s.src}
+                    alt=""
+                    fill
+                    sizes="(max-width: 600px) 240px, (max-width: 1500px) 40vw, 600px"
+                    data-next={up ? undefined : ""}
+                    className={`pointer-events-none object-cover ${proj.discipline === "web" ? "object-left-top" : ""} ${up ? "" : "opacity-0"}`}
+                    draggable={false}
+                  />
+                ) : null;
+              })}
               <span aria-hidden className="halftone-screen" />
             </button>
           ))}
@@ -216,28 +268,41 @@ export function Selected() {
               <GithubLogo size={14} /> Code
             </a>
           )}
-          <span className="mx-1 h-6 w-px bg-line" aria-hidden />
-          <button
-            type="button"
-            onClick={() => go(Math.round(target.current) - 1)}
-            disabled={active === 0}
-            aria-label="Previous project"
-            className="grid size-10 place-items-center rounded-full border border-line transition-colors hover:border-fg/40 disabled:opacity-30"
-          >
-            <ArrowLeft size={16} />
-          </button>
-          <span className="w-14 text-center font-mono text-xs tabular-nums text-muted">
-            {active + 1} / {N}
-          </span>
-          <button
-            type="button"
-            onClick={() => go(Math.round(target.current) + 1)}
-            disabled={active === N - 1}
-            aria-label="Next project"
-            className="grid size-10 place-items-center rounded-full border border-line transition-colors hover:border-fg/40 disabled:opacity-30"
-          >
-            <ArrowRight size={16} />
-          </button>
+          {SLIDES[active]?.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setChoice(!turning)}
+              aria-label={turning ? "Stop turning pages" : "Turn pages"}
+              className="flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm text-muted hover:border-fg/40 active:scale-[0.98]"
+            >
+              {turning ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
+              <span className="min-w-[13ch] text-left">{SLIDES[active][shown[active]].name}</span>
+            </button>
+          )}
+          <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => go(Math.round(target.current) - 1)}
+              disabled={active === 0}
+              aria-label="Previous project"
+              className="grid size-10 place-items-center rounded-full border border-line transition-colors hover:border-fg/40 disabled:opacity-30"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <span className="w-14 text-center font-mono text-xs tabular-nums text-muted">
+              {active + 1} / {N}
+            </span>
+            <button
+              type="button"
+              onClick={() => go(Math.round(target.current) + 1)}
+              disabled={active === N - 1}
+              aria-label="Next project"
+              className="grid size-10 place-items-center rounded-full border border-line transition-colors hover:border-fg/40 disabled:opacity-30"
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

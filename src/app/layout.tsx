@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { HalftoneCursor } from "@/components/fx/HalftoneCursor";
+import { Flight } from "@/components/fx/Flight";
 import { PageTransition } from "@/components/fx/PageTransition";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Gravity } from "@/components/Gravity";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="grain" aria-hidden />
         <HalftoneCursor />
         <PageTransition />
+        <Flight />
         <TabTitle />
         <CommandPalette />
         <Gravity />
