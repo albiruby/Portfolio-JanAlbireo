@@ -33,7 +33,7 @@ export default function WorldsPage() {
       <MakingOf />
       <section aria-labelledby="cubes" className="mx-auto mt-28 max-w-[1400px] px-5 md:mt-36 md:px-10">
         <h2 id="cubes" className="mx-auto max-w-[20ch] text-center font-display text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.05]">
-          One pile of cubes, four things to build
+          One pile of cubes, endless builds
         </h2>
         <div className="mt-10">
           <VoxelStage />

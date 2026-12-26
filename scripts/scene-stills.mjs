@@ -36,7 +36,7 @@ const SHOTS = [
   ["/3d-worlds", SMALL, ".craft-hero canvas", [["craft-3d-small"]]],
   ["/games", WIDE, ".craft-hero canvas", [["craft-game-wide"]]],
   ["/games", SMALL, ".craft-hero canvas", [["craft-game-small"]]],
-  ["/3d-worlds", WIDE, "[aria-labelledby='cubes'] canvas", [["voxel-island", "Island"], ["voxel-watch", "Watch"], ["voxel-website", "Website"], ["voxel-gamepad", "Gamepad"]], ["[aria-labelledby='cubes'] button", "[aria-labelledby='cubes']"]],
+  ["/3d-worlds", WIDE, "[aria-labelledby='cubes'] canvas", [["voxel-island", "Island"], ["voxel-watch", "Watch"], ["voxel-website", "Website"], ["voxel-gamepad", "Gamepad"], ["voxel-rocket", "Rocket"], ["voxel-castle", "Castle"], ["voxel-swan", "Swan"], ["voxel-robot", "Robot"], ["voxel-car", "Car"]], ["[aria-labelledby='cubes'] button", "[aria-labelledby='cubes']"]],
   ["/3d-worlds", WIDE, "#making-stage canvas", [["making-model", "Modelling"], ["making-sculpt", "Sculpting"], ["making-unwrap", "UV unwrap"], ["making-texture", "Texturing"], ["making-rig", "Rigging"], ["making-animate", "Animating"], ["making-light", "Lighting"], ["making-render", "Rendering"]], ["#making-stage", "main"]],
   ["/", WIDE, "#craft-panel-3d canvas", [["island-wire", "Wireframe"], ["island-clay", "Clay"], ["island-color", "Rendered"]], ["#craft-tab-3d", "#craft-panel-3d"]],
   ["/village", WIDE, STAGE, [["village-spring", "Spring"], ["village-summer", "Summer"], ["village-autumn", "Autumn"], ["village-winter", "Winter"]], ["main:not(:has([inert])) [aria-label='Fly to'] button:nth-child(2)", "main"]],
