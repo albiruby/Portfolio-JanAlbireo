@@ -9,6 +9,7 @@ import { Flight } from "@/components/fx/Flight";
 import { PageTransition } from "@/components/fx/PageTransition";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Gravity } from "@/components/Gravity";
+import { Critters } from "@/components/critters/Critters";
 import { TabTitle } from "@/components/TabTitle";
 import "./globals.css";
 
@@ -38,7 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="min-h-dvh overflow-x-clip">
+      <body className="relative min-h-dvh overflow-x-clip">
         <SmoothScroll />
         <Nav />
         {children}
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <TabTitle />
         <CommandPalette />
         <Gravity />
+        <Critters />
       </body>
     </html>
   );

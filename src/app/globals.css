@@ -135,6 +135,21 @@ html.lenis body {
   }
 }
 
+/* The animals. A letter one of them carries is a copy; the real one only turns invisible. */
+.critter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.critter[data-kind="letter"] {
+  white-space: pre;
+}
+::highlight(albireo-stolen) {
+  color: transparent;
+  text-shadow: none;
+}
+
 /* Odometer digits. */
 .odo {
   display: inline-flex;

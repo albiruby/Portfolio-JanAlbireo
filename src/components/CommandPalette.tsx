@@ -3,10 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, DownloadSimple, FileText, GithubLogo, LinkedinLogo, MagnifyingGlass, Shuffle, StackSimple, type Icon } from "@phosphor-icons/react";
+import { ArrowRight, Bird, DownloadSimple, FileText, GithubLogo, LinkedinLogo, MagnifyingGlass, Shuffle, StackSimple, type Icon } from "@phosphor-icons/react";
 import { CRAFT, PROFILE, PROJECTS, disciplineLabel, projectPath } from "@/data/projects";
 import { useReducedMotion } from "@/lib/motion";
 import { announceLeave } from "./fx/PageTransition";
+import { cue } from "./critters/Critters";
 import { dropPage } from "./Gravity";
 
 const EVENT = "albireo:palette";
@@ -88,7 +89,7 @@ export function CommandPalette() {
 
   const found = useMemo(() => {
     const tricks: Entry[] = [
-      ...(reduce ? [] : [{ title: "Drop this page", kind: "Trick", words: "gravity fall physics break", icon: StackSimple, run: dropPage }]),
+      ...(reduce ? [] : [{ title: "Drop this page", kind: "Trick", words: "gravity fall physics break", icon: StackSimple, run: dropPage }, { title: "Release the goose", kind: "Trick", words: "animals steal letter dog chaos", icon: Bird, run: () => cue("rescue") }]),
       { title: "Surprise me", kind: "Trick", words: "random project", icon: Shuffle },
       { title: "Get in touch", kind: "Contact", words: "contact hire message", icon: ArrowRight, path: "/#contact" },
       { title: "Download CV", kind: "PDF", words: "resume", icon: DownloadSimple, run: away(PROFILE.cvFile) },
@@ -96,7 +97,7 @@ export function CommandPalette() {
       { title: "LinkedIn", kind: "Opens new tab", icon: LinkedinLogo, run: away(PROFILE.linkedin) },
     ];
     const q = query.trim().toLowerCase();
-    if (!q) return [...tricks.slice(0, reduce ? 1 : 2), ...PAGES, ...tricks.slice(reduce ? 1 : 2)];
+    if (!q) return [...tricks.slice(0, reduce ? 1 : 3), ...PAGES, ...tricks.slice(reduce ? 1 : 3)];
     return [...tricks, ...PAGES, ...WORK]
       .map((e) => ({ e, s: score(e, q) }))
       .filter((x) => x.s)

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FileText, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { CRAFT, DISCIPLINES, PROFILE } from "@/data/projects";
 import { DropButton } from "./CommandPalette";
+import { CrittersButton } from "./critters/Critters";
 import { FooterName } from "./fx/FooterField";
 import { Mark } from "./Nav";
 
@@ -89,6 +90,7 @@ export function Footer() {
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-muted md:flex-row">
           <span>&copy; {PROFILE.name}</span>
           <DropButton className="self-start transition-colors hover:text-fg" />
+          <CrittersButton className="self-start transition-colors hover:text-fg" />
           <a href="#top" className="transition-colors hover:text-fg">
             Back to top
           </a>
