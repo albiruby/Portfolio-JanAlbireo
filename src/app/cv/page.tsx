@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DownloadSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
-import { PROFILE } from "@/data/projects";
+import { GITHUB_OPEN, PROFILE } from "@/data/projects";
 import { CV, EDUCATION, EXPERIENCE, INTERESTS, LANGUAGES, SELECTED, SKILLS, TRAINING } from "@/data/cv";
 import { CvPortrait } from "@/components/pages/CvPortrait";
 
@@ -91,7 +91,7 @@ export default function CvPage() {
                 <span>{CV.location}</span>
                 <a href={PROFILE.site} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.site)}</a>
                 <a href={PROFILE.linkedin} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.linkedin)}</a>
-                <a href={PROFILE.github} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.github)}</a>
+                {GITHUB_OPEN && <a href={PROFILE.github} className="tap min-w-0 wrap-anywhere hover:text-fg">{bare(PROFILE.github)}</a>}
               </p>
             </div>
             <CvPortrait />

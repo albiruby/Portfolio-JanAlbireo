@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, Pause, Play } from "@phosphor-icons/react";
-import { FEATURED, DISCIPLINES, liveLabel, projectPath } from "@/data/projects";
+import { GITHUB_OPEN, FEATURED, DISCIPLINES, liveLabel, projectPath } from "@/data/projects";
 import { slidesOf } from "@/data/shots";
 import { Scramble } from "./Scramble";
 import { useReducedMotion } from "@/lib/motion";
@@ -196,7 +196,7 @@ export function Selected() {
               type="button"
               aria-label={`${proj.title}, ${i + 1} of ${N}`}
               aria-current={i === active}
-              onClick={() => (i === active ? window.open(proj.live ?? proj.page ?? proj.repo ?? projectPath(proj.slug), "_blank", "noopener") : go(i))}
+              onClick={() => (i === active ? window.open(proj.live || proj.page || (GITHUB_OPEN && proj.repo) || projectPath(proj.slug), "_blank", "noopener") : go(i))}
               className="scanlines absolute left-1/2 top-1/2 aspect-[4/3] w-[clamp(240px,40vw,600px)] overflow-hidden rounded-2xl bg-raised shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] will-change-transform"
             >
               {SLIDES[i].map((s, k) => {

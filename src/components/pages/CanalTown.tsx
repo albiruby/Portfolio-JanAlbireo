@@ -4,6 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Poi
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Boat, GithubLogo, Hammer, Minus, Moon, Pause, PersonSimpleWalk, Play, Plus, SpeakerHigh, SpeakerSlash, SunHorizon, X } from "@phosphor-icons/react";
+import { getProject } from "@/data/projects";
 import { useReducedMotion } from "@/lib/motion";
 import { NO_WEBGL, SceneGuard } from "../three/SceneGuard";
 import { useInView, useWebGL } from "../three/useInView";
@@ -13,7 +14,7 @@ import { Stick } from "./Stick";
 
 const CanalScene = dynamic(() => import("../three/canal/CanalScene"), { ssr: false });
 
-const REPO = "https://github.com/albiruby/3D-Model---Blender/tree/main/Golden%20Hour%20Canal%20Town";
+const REPO = getProject("golden-hour-canal-town")?.repo;
 /** The hour of the Blender file on the evening dial. Kept here so the page does not load the engine for a number. */
 const GOLDEN = 0.32;
 
@@ -537,9 +538,11 @@ export function CanalTown() {
               <Hammer size={18} aria-hidden /> Watch it build
             </button>
           )}
-          <a href={REPO} target="_blank" rel="noreferrer" className={second}>
-            <GithubLogo size={18} aria-hidden /> Scripts and renders
-          </a>
+          {REPO && (
+            <a href={REPO} target="_blank" rel="noreferrer" className={second}>
+              <GithubLogo size={18} aria-hidden /> Scripts and renders
+            </a>
+          )}
         </div>
         <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {[

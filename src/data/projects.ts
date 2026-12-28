@@ -23,11 +23,15 @@ export type Project = {
   featured?: boolean;
 };
 
-const GH = "https://github.com/albiruby";
+/** GitHub is off while the code there still holds private data. Set this to the profile address to bring every link back. */
+const GH: string = "";
+/** Until then the buttons stay, and open the 404 page. There must be no page at this address. */
+const CLOSED = "/github";
+export const GITHUB_OPEN = GH !== "";
 
 export const PROFILE = {
   name: "Jan Albireo",
-  github: GH,
+  github: GH || CLOSED,
   /** Set this to a public address to switch the contact CTA to email. */
   email: "",
   linkedin: "https://linkedin.com/in/janalbireogd",
@@ -47,25 +51,25 @@ export const DISCIPLINES: {
     id: "web",
     label: "Websites",
     blurb: "Brand sites, editorial platforms and member apps on Next.js, Sanity and Supabase.",
-    repo: GH,
+    repo: GH || CLOSED,
   },
   {
     id: "watch",
     label: "Watch faces",
     blurb: "Garmin Connect IQ watch faces, data fields and device apps written in Monkey C.",
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
   },
   {
     id: "3d",
     label: "3D worlds",
     blurb: "Procedural Blender productions built with Python, from island dioramas to interiors.",
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
   },
   {
     id: "game",
     label: "Games",
     blurb: "Puzzle, driving, diving and arena games, plus two playable worlds on Roblox.",
-    repo: `${GH}/luma-floating-worlds`,
+    repo: GH ? `${GH}/luma-floating-worlds` : CLOSED,
   },
 ];
 
@@ -78,7 +82,7 @@ export const PROJECTS: Project[] = [
     discipline: "web",
     summary: "One codebase for five hospitality brands, with content editors working in Sanity.",
     stack: ["Next.js 16", "Sanity", "Tailwind v4", "Vercel"],
-    repo: `${GH}/samsaragroup-website`,
+    repo: GH ? `${GH}/samsaragroup-website` : CLOSED,
     live: "https://samsaragroup.vercel.app",
     featured: true,
     ...w("samsaragroup"),
@@ -89,7 +93,7 @@ export const PROJECTS: Project[] = [
     discipline: "web",
     summary: "An Indonesian music media platform: stories, live sessions, interviews and demo submissions.",
     stack: ["Next.js", "Sanity", "Playwright"],
-    repo: `${GH}/melodialam-website`,
+    repo: GH ? `${GH}/melodialam-website` : CLOSED,
     live: "https://melodialam-website.vercel.app",
     featured: true,
     ...w("melodialam"),
@@ -100,7 +104,7 @@ export const PROJECTS: Project[] = [
     discipline: "web",
     summary: "A paint maker's catalogue with 77 colour codes, line filters and downloadable data sheets.",
     stack: ["React 19", "Vite", "Tailwind v4"],
-    repo: `${GH}/warna-kasih-abadi-website`,
+    repo: GH ? `${GH}/warna-kasih-abadi-website` : CLOSED,
     featured: true,
     ...w("warna-kasih-abadi"),
   },
@@ -110,7 +114,7 @@ export const PROJECTS: Project[] = [
     discipline: "web",
     summary: "Member app with phone and PIN sign-in, invitations, outlet packages and an admin area.",
     stack: ["Next.js 16", "Supabase", "pnpm monorepo"],
-    repo: `${GH}/samsara-member-website`,
+    repo: GH ? `${GH}/samsara-member-website` : CLOSED,
     live: "https://samsara-member-website.vercel.app",
     ...w("samsara-member"),
   },
@@ -152,7 +156,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "Kawung, Parang and Mega Mendung patterns that fill in as you walk toward your daily goal.",
     stack: ["Monkey C", "Connect IQ"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     featured: true,
     ...w("nusantara-batik"),
   },
@@ -162,7 +166,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "A pixel-art aquarium watch face whose reef reacts to your step count.",
     stack: ["Monkey C", "Pixel art"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     featured: true,
     ...w("tiny-reef"),
   },
@@ -172,7 +176,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "Activity-goal watch face with six faces, four looks and a needle on a goal track.",
     stack: ["Monkey C", "Forerunner 165"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("pulseform"),
   },
   {
@@ -181,7 +185,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "Race-pacing data field: lap pace, projected finish and the pace still needed.",
     stack: ["Monkey C", "Data field"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("racepilot"),
   },
   {
@@ -190,7 +194,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "Guided recovery sessions that run on the watch.",
     stack: ["Monkey C", "Device app"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("restora"),
   },
   {
@@ -199,7 +203,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "A studio for designing watch faces and data fields, from canvas to build.",
     stack: ["TypeScript", "Connect IQ"],
-    repo: `${GH}/WatchCraft`,
+    repo: GH ? `${GH}/WatchCraft` : CLOSED,
     ...w("watchcraft"),
   },
   {
@@ -208,7 +212,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "A pocket aquarium where your runs turn into coins for the tank.",
     stack: ["Monkey C", "Device app"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("fish-tank"),
   },
   {
@@ -217,7 +221,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "Swim, transition, run: a multisport app with button-only controls.",
     stack: ["Monkey C", "Forerunner 165"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("aquathlon-165"),
   },
   {
@@ -226,7 +230,7 @@ export const PROJECTS: Project[] = [
     discipline: "watch",
     summary: "A cozy cat sanctuary: adopt, play, build and join seasonal events.",
     stack: ["Monkey C", "Device app"],
-    repo: `${GH}/garminwatchiqapp`,
+    repo: GH ? `${GH}/garminwatchiqapp` : CLOSED,
     ...w("pawtrail"),
   },
   {
@@ -246,7 +250,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A Mediterranean canal town in late afternoon light, raised from an empty file by Python. It also runs live on this site.",
     stack: ["Blender 5.2", "Python", "Cycles", "WebGL"],
-    repo: `${GH}/3D-Model---Blender/tree/main/Golden%20Hour%20Canal%20Town`,
+    repo: GH ? `${GH}/3D-Model---Blender/tree/main/Golden%20Hour%20Canal%20Town` : CLOSED,
     page: "/canal-town",
     enter: "Enter the town",
     featured: true,
@@ -258,7 +262,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "Low-poly island diorama with five zones, four animals and a lighthouse headland.",
     stack: ["Blender 5.2", "Python", "EEVEE"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     featured: true,
     ...w("tropico"),
   },
@@ -268,7 +272,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A bedroom-corner office rebuilt from one photo: 546 objects, no image textures.",
     stack: ["Blender 5.2", "Cycles"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     featured: true,
     ...w("kamar-kerjaku"),
   },
@@ -278,7 +282,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A domed city on a procedural seabed: 789 objects, coral, kelp, submarines and signal towers.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("abyssal-living-city"),
   },
   {
@@ -287,7 +291,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A hard-surface reactor with a luminous core, containment rings and a structural frame.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("giant-energy-reactor"),
   },
   {
@@ -296,7 +300,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A 15-second vertical event ad: chrome ribbon, gothic-industrial stage, original audio.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("neon-ritual"),
   },
   {
@@ -305,7 +309,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A 15-second orbit through a lotus pavilion festival courtyard and turquoise lagoon.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("paradise-after-dark"),
   },
   {
@@ -314,7 +318,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A miniature island town with ten building types, people, boats, a harbour and a farm.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("tropical-island-civilization"),
   },
   {
@@ -323,7 +327,7 @@ export const PROJECTS: Project[] = [
     discipline: "3d",
     summary: "A home office modelled from a photo and rendered in a clay pass and a colour pass.",
     stack: ["Blender", "Python"],
-    repo: `${GH}/3D-Model---Blender`,
+    repo: GH ? `${GH}/3D-Model---Blender` : CLOSED,
     ...w("workspace-room"),
   },
   {
@@ -332,7 +336,7 @@ export const PROJECTS: Project[] = [
     discipline: "game",
     summary: "Isometric 3D puzzle adventure: five heroes, six worlds, 60 stages and a stage editor.",
     stack: ["React 19", "React Three Fiber", "Web Audio"],
-    repo: `${GH}/luma-floating-worlds`,
+    repo: GH ? `${GH}/luma-floating-worlds` : CLOSED,
     featured: true,
     ...w("luma"),
   },

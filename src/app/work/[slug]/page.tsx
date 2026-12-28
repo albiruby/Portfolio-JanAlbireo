@@ -13,6 +13,7 @@ import {
   projectPath,
   type Discipline,
   type Theme,
+  GITHUB_OPEN,
 } from "@/data/projects";
 import { Scramble } from "@/components/Scramble";
 import { PrintImage } from "@/components/fx/PrintImage";
@@ -166,10 +167,12 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               <dd className="mt-2">{p.stack.join(", ")}</dd>
             </div>
           )}
-          <div>
-            <dt className="font-mono text-xs text-muted">Source</dt>
-            <dd className="mt-2 break-all">{p.repo ? decodeURI(p.repo.replace("https://", "")) : "Not public"}</dd>
-          </div>
+          {GITHUB_OPEN && p.repo && (
+            <div>
+              <dt className="font-mono text-xs text-muted">Source</dt>
+              <dd className="mt-2 break-all">{decodeURI(p.repo.replace("https://", ""))}</dd>
+            </div>
+          )}
         </dl>
 
         <Gallery shots={shotsOf(p)} title={GALLERY[p.discipline]} />

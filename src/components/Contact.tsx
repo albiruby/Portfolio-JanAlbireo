@@ -9,14 +9,14 @@ import { useWorld } from "./World";
 
 /**
  * The trip ends here: the camera pulls back from the archipelago until only Albireo's two stars are left,
- * and the two halves of the question meet under them. Contact goes to GitHub until a public email is set
+ * and the two halves of the question meet under them. Contact goes to LinkedIn until a public email is set
  * in PROFILE.
  */
 export function Contact() {
   const section = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const travels = useWorld() !== false;
-  const href = PROFILE.email ? `mailto:${PROFILE.email}` : PROFILE.github;
+  const href = PROFILE.email ? `mailto:${PROFILE.email}` : PROFILE.linkedin;
 
   useEffect(() => {
     if (reduce || !section.current) return;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { DISCIPLINES, byDiscipline, projectPath, type Project } from "@/data/projects";
+import { DISCIPLINES, GITHUB_OPEN, byDiscipline, projectPath, type Project } from "@/data/projects";
 import { Scramble } from "@/components/Scramble";
 import { AsciiMorph } from "@/components/fx/AsciiMorph";
 import { CraftHero } from "@/components/pages/CraftHero";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const craft = DISCIPLINES.find((d) => d.id === "web")!;
 
-const status = (p: Project) => (p.live ? "online" : p.repo ? "source only" : "prototype");
+const status = (p: Project) => (p.live ? "online" : GITHUB_OPEN && p.repo ? "source only" : "offline");
 
 /** Websites as an amber CRT terminal: a directory listing, then each site on its own glass. */
 export default function WebsitesPage() {
