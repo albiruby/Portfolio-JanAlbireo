@@ -99,6 +99,17 @@ export const PROJECTS: Project[] = [
     ...w("melodialam"),
   },
   {
+    slug: "evolve-tcg",
+    title: "Evolve TCG",
+    discipline: "web",
+    summary: "A trading card event organizer's site in two languages, with mall floor plans you can walk through in 3D.",
+    stack: ["Next.js 16", "React 19", "Three.js", "TypeScript"],
+    repo: GH ? `${GH}/evolvetcgwebsite` : CLOSED,
+    live: "https://evolvetcgwebsite.vercel.app",
+    featured: true,
+    ...w("evolve-tcg"),
+  },
+  {
     slug: "warna-kasih-abadi",
     title: "Warna Kasih Abadi",
     discipline: "web",

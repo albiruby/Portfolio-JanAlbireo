@@ -20,6 +20,15 @@ const SHOTS: Record<string, Shot[]> = {
     { src: "/work/shots/melodialam-5.webp", w: 640, h: 1385, kind: "phone", alt: "A story on a phone" },
     { src: "/work/shots/melodialam-6.webp", w: 640, h: 1385, kind: "phone", alt: "Live sessions on a phone" },
   ],
+  "evolve-tcg": [
+    { src: "/work/shots/evolve-tcg-1.webp", w: 1400, h: 933, kind: "wide", alt: "Walking up to the gate of Vol. 5 in 3D" },
+    { src: "/work/shots/evolve-tcg-2.webp", w: 1400, h: 933, kind: "wide", alt: "The Vol. 4 floor plan with its tenants" },
+    { src: "/work/shots/evolve-tcg-3.webp", w: 1400, h: 933, kind: "wide", alt: "Event page for Vol. 4" },
+    { src: "/work/shots/evolve-tcg-4.webp", w: 1400, h: 933, kind: "wide", alt: "Events page with all five editions" },
+    { src: "/work/shots/evolve-tcg-5.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
+    { src: "/work/shots/evolve-tcg-6.webp", w: 640, h: 1385, kind: "phone", alt: "Walking the floor with a thumb stick" },
+    { src: "/work/shots/evolve-tcg-7.webp", w: 640, h: 1385, kind: "phone", alt: "Events on a phone" },
+  ],
   "warna-kasih-abadi": [
     { src: "/work/shots/warna-kasih-abadi-1.webp", w: 1400, h: 933, kind: "wide", alt: "Colour catalogue with filters" },
     { src: "/work/shots/warna-kasih-abadi-2.webp", w: 640, h: 1385, kind: "phone", alt: "Home page on a phone" },
@@ -200,6 +209,7 @@ const slides = (slug: string, names: string[]): Slide[] => names.map((name, i) =
 const SLIDES: Record<string, Slide[]> = {
   samsaragroup: slides("samsaragroup", ["Home", "Brands", "Svarga", "Acasa", "Outpace"]),
   melodialam: slides("melodialam", ["Home", "Live sessions", "Stories", "Interviews", "Discover"]),
+  "evolve-tcg": slides("evolve-tcg", ["Home", "Walk the floor", "Floor plan", "Events", "Event page"]),
   "warna-kasih-abadi": [
     { src: "/work/warna-kasih-abadi.webp", name: "Home" },
     { src: "/work/shots/warna-kasih-abadi-1.webp", name: "Colour catalogue" },
